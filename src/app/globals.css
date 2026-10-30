@@ -39,6 +39,13 @@
   --grass-stripe: light-dark(oklch(0.75 0.085 140), oklch(0.215 0.024 150));
   --gravel: light-dark(oklch(0.84 0.04 80), oklch(0.36 0.025 75));
   --car: oklch(0.95 0.004 270);
+
+  /* Tyre compound markings. Hard (white) and medium (yellow) darken in light mode to stay visible. */
+  --tyre-soft: oklch(0.62 0.22 27);
+  --tyre-medium: light-dark(oklch(0.74 0.15 85), oklch(0.84 0.16 90));
+  --tyre-hard: light-dark(oklch(0.55 0.005 270), oklch(0.95 0 0));
+  --tyre-inter: oklch(0.68 0.17 150);
+  --tyre-wet: oklch(0.6 0.16 250);
 }
 
 :root[data-theme="light"] {

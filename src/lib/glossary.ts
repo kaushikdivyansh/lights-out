@@ -222,6 +222,48 @@ export const glossary = {
     definition: `How soft a tyre’s rubber is. ${season.tyres.supplier} makes ${dry[0]} (hardest) to ${dry[dry.length - 1]} (softest) and brings three to each race, called hard, medium and soft. Softer is faster but wears out sooner.`,
     chapter: "tyres",
   },
+  stint: {
+    term: "Stint",
+    group: "weekend",
+    definition: "The laps a driver does on one set of tyres, from leaving the pits until the next stop.",
+    chapter: "tyres",
+  },
+  degradation: {
+    term: "Degradation",
+    group: "weekend",
+    definition: "How much slower a tyre gets as it wears. Teams call it “deg”: high deg means lap times fall away quickly.",
+    chapter: "tyres",
+  },
+  cliff: {
+    term: "The cliff",
+    group: "weekend",
+    definition: "The point where a worn tyre suddenly loses its grip and lap times drop off sharply, instead of fading gradually.",
+    chapter: "tyres",
+  },
+  graining: {
+    term: "Graining",
+    group: "weekend",
+    definition: "Little rolls of rubber that tear off the tread and stick back on to it, so the tyre slides on them. It often clears after a few laps.",
+    chapter: "tyres",
+  },
+  blistering: {
+    term: "Blistering",
+    group: "weekend",
+    definition: "Bubbles that form when the inside of a tyre gets too hot, leaving chunks missing from the tread.",
+    chapter: "tyres",
+  },
+  intermediate: {
+    term: "Intermediate",
+    group: "weekend",
+    definition: "The green-marked tyre with shallow grooves, for a damp track or light rain. Full wets (blue) have deeper grooves for heavy rain.",
+    chapter: "tyres",
+  },
+  crossover: {
+    term: "Crossover",
+    group: "weekend",
+    definition: "The moment a drying (or wetting) track makes the next type of tyre faster, and everyone starts thinking about pitting.",
+    chapter: "tyres",
+  },
   "pit-stop": {
     term: "Pit stop",
     group: "weekend",

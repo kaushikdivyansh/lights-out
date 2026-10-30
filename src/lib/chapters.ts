@@ -33,7 +33,7 @@ export const chapters: Chapter[] = [
     slug: "tyres",
     title: "Tyres",
     blurb: "Soft, medium, hard, and the ones for rain. How rubber decides races.",
-    ready: false,
+    ready: true,
   },
   {
     number: "05",
