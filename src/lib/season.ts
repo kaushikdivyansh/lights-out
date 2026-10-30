@@ -47,6 +47,16 @@ export const season = {
       { name: "Intermediate", color: "green" },
       { name: "Wet", color: "blue" },
     ],
+    /** Sets per driver on a normal weekend. The dry split is the usual one; it can vary. */
+    allocation: { dry: 13, drySplit: { soft: 8, medium: 3, hard: 2 }, intermediate: 4, wet: 3 },
+    /** In a dry race every driver must use at least this many different dry compounds. */
+    compoundsPerDryRace: 2,
+    /** Real 2026 choices, showing that "soft" means a different rubber at each track. */
+    examples: [
+      { race: "Japanese GP", hard: "C1", medium: "C2", soft: "C3" },
+      { race: "United States GP", hard: "C2", medium: "C3", soft: "C4" },
+      { race: "Monaco GP", hard: "C3", medium: "C4", soft: "C5" },
+    ],
   },
 
   /** Session order on a normal and a sprint weekend. Practice sessions are an hour. */
