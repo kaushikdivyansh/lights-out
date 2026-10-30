@@ -1,0 +1,67 @@
+/*
+  Season facts in one place, so the yearly update is one edit.
+  Anything a chapter states about the current rules, grid, tyres or points
+  should come from here rather than being written into the copy.
+*/
+
+export type PowerUnit = "Mercedes" | "Ferrari" | "Honda" | "Red Bull Ford" | "Audi";
+
+export type Team = {
+  slug: string;
+  name: string;
+  powerUnit: PowerUnit;
+  drivers: readonly [string, string];
+};
+
+export const season = {
+  year: 2026,
+  /** Shown to readers next to any season fact. */
+  asOf: "the start of the 2026 season",
+
+  car: {
+    wheelbaseMm: 3400,
+    widthMm: 1900,
+    minWeightKg: 768,
+  },
+
+  points: {
+    race: [25, 18, 15, 12, 10, 8, 6, 4, 2, 1],
+    sprint: [8, 7, 6, 5, 4, 3, 2, 1],
+    /** The bonus point for the fastest lap was scrapped from 2025. */
+    fastestLap: 0,
+    sprintWeekends: 6,
+    sprintDistanceKm: 100,
+  },
+
+  tyres: {
+    supplier: "Pirelli",
+    /** Hardest to softest. Pirelli dropped the C6 for 2026. */
+    dry: ["C1", "C2", "C3", "C4", "C5"],
+    /** Each race weekend gets three of the dry compounds, named by colour. */
+    perWeekend: [
+      { name: "Hard", color: "white" },
+      { name: "Medium", color: "yellow" },
+      { name: "Soft", color: "red" },
+    ],
+    wet: [
+      { name: "Intermediate", color: "green" },
+      { name: "Wet", color: "blue" },
+    ],
+  },
+
+  powerUnits: ["Mercedes", "Ferrari", "Honda", "Red Bull Ford", "Audi"] satisfies readonly PowerUnit[],
+
+  teams: [
+    { slug: "mclaren", name: "McLaren", powerUnit: "Mercedes", drivers: ["Lando Norris", "Oscar Piastri"] },
+    { slug: "mercedes", name: "Mercedes", powerUnit: "Mercedes", drivers: ["George Russell", "Kimi Antonelli"] },
+    { slug: "red-bull", name: "Red Bull", powerUnit: "Red Bull Ford", drivers: ["Max Verstappen", "Isack Hadjar"] },
+    { slug: "ferrari", name: "Ferrari", powerUnit: "Ferrari", drivers: ["Charles Leclerc", "Lewis Hamilton"] },
+    { slug: "williams", name: "Williams", powerUnit: "Mercedes", drivers: ["Alex Albon", "Carlos Sainz"] },
+    { slug: "racing-bulls", name: "Racing Bulls", powerUnit: "Red Bull Ford", drivers: ["Liam Lawson", "Arvid Lindblad"] },
+    { slug: "aston-martin", name: "Aston Martin", powerUnit: "Honda", drivers: ["Fernando Alonso", "Lance Stroll"] },
+    { slug: "haas", name: "Haas", powerUnit: "Ferrari", drivers: ["Esteban Ocon", "Oliver Bearman"] },
+    { slug: "audi", name: "Audi", powerUnit: "Audi", drivers: ["Nico Hülkenberg", "Gabriel Bortoleto"] },
+    { slug: "alpine", name: "Alpine", powerUnit: "Mercedes", drivers: ["Pierre Gasly", "Franco Colapinto"] },
+    { slug: "cadillac", name: "Cadillac", powerUnit: "Ferrari", drivers: ["Sergio Pérez", "Valtteri Bottas"] },
+  ] satisfies readonly Team[],
+} as const;

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BankingDiagram } from "@/components/corners/BankingDiagram";
 import { CornerSim, type Step } from "@/components/corners/CornerSim";
-import { SpeedText, SpeedUnitLabel, SpeedValue } from "@/components/units";
+import { RichText } from "@/components/RichText";
+import { Term } from "@/components/Term";
+import { SpeedUnitLabel, SpeedValue } from "@/components/units";
 import { anatomyCorner, cornerTypes } from "@/lib/corners";
 import { simulateCorner } from "@/lib/track/sim";
 
@@ -15,7 +17,7 @@ const steps: Step[] = [
   {
     key: "brake",
     title: "Braking point",
-    body: "The last possible moment to hit the brakes. Drivers pick a marker, like a board or a patch of tarmac, then stamp on the pedal and feel up to 5 g throw them forward.",
+    body: "The last possible moment to hit the brakes. Drivers pick a marker, like a board or a patch of tarmac, then stamp on the pedal and feel up to [[g-force|5 g]] throw them forward.",
   },
   {
     key: "turnIn",
@@ -25,7 +27,7 @@ const steps: Step[] = [
   {
     key: "apex",
     title: "Apex",
-    body: "The point where the car gets closest to the inside of the corner, usually riding the kerb. It’s also about where the car is slowest.",
+    body: "The point where the car gets closest to the inside of the corner, usually riding the [[kerb]]. It’s also about where the car is slowest.",
   },
   {
     key: "exit",
@@ -63,9 +65,13 @@ export default function CornersPage() {
           ))}
         </ul>
         <p className="mt-6 max-w-xl text-sm leading-relaxed text-pretty text-ink-3">
-          New for 2026: watch the wings. On the straights they open into <span className="text-throttle">Straight Mode</span>{" "}
-          to cut drag, then snap back to Corner Mode for grip the moment the driver brakes or lifts. It replaces DRS,
-          and every driver gets it, not just the one chasing.
+          New for 2026: watch the wings. On the straights they open into{" "}
+          <span className="text-throttle">
+            <Term slug="straight-mode">Straight Mode</Term>
+          </span>{" "}
+          to cut <Term slug="drag">drag</Term>, then snap back to <Term slug="corner-mode">Corner Mode</Term> for grip the
+          moment the driver brakes or lifts. Every driver gets it. Together with{" "}
+          <Term slug="overtake-mode">Overtake Mode</Term>, it replaces <Term slug="drs">DRS</Term>.
         </p>
       </header>
 
@@ -76,7 +82,7 @@ export default function CornersPage() {
           </h2>
           <p className="mt-3 leading-relaxed text-pretty text-ink-2">
             Watch the car: it doesn’t follow the middle of the road. It starts on the outside, cuts to the inside,
-            then drifts back out. This <em className="text-ink not-italic">racing line</em> makes the bend as gentle as
+            then drifts back out. This <Term slug="racing-line">racing line</Term> makes the bend as gentle as
             possible, and a gentler bend can be taken faster. Every corner is driven in four beats.
           </p>
         </div>
@@ -107,7 +113,7 @@ export default function CornersPage() {
                 </h3>
                 <p className="mt-1 text-ink-3">{c.tagline}</p>
                 <p className="mt-4 leading-relaxed text-pretty text-ink-2">
-                  <SpeedText text={c.body} />
+                  <RichText text={c.body} />
                 </p>
                 <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line">
                   <Stat label="Slowest point" value={<SpeedValue kmh={c.sim.minKmh} />} unit={<SpeedUnitLabel />} />
@@ -157,8 +163,9 @@ export default function CornersPage() {
             Slow, medium, fast
           </h2>
           <p className="mt-3 leading-relaxed text-pretty text-ink-2">
-            Engineers sort corners by their minimum speed, because each band needs a different car. Slow corners reward
-            traction and a nimble front end. Fast ones reward downforce. No car is best at everything, which is why the
+            Engineers sort corners by their minimum speed, because each band needs a different car. Slow corners reward{" "}
+            <Term slug="traction">traction</Term> and a nimble front end. Fast ones reward{" "}
+            <Term slug="downforce">downforce</Term>. No car is best at everything, which is why the
             pecking order changes from track to track.
           </p>
         </div>

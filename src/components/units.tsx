@@ -75,28 +75,6 @@ export function SpeedUnitLabel() {
   return <>{unitLabel(useSpeedUnit())}</>;
 }
 
-/**
- * Prose with speeds written as {{300}} (km/h). Each becomes "300 km/h" or, in
- * mph, a round "180 mph": copy says things like "over 300 km/h", so it rounds down.
- */
-export function SpeedText({ text }: { text: string }) {
-  const unit = useSpeedUnit();
-  return (
-    <>
-      {text.split(/\{\{(\d+)\}\}/).map((part, i) => {
-        if (i % 2 === 0) return part;
-        const kmh = Number(part);
-        const value = unit === "mph" ? Math.floor(convertSpeed(kmh, unit) / 10) * 10 : kmh;
-        return (
-          <span key={i} className="whitespace-nowrap">
-            {value} {unitLabel(unit)}
-          </span>
-        );
-      })}
-    </>
-  );
-}
-
 const OPTIONS: { key: SpeedUnit; label: string }[] = [
   { key: "kmh", label: "km/h" },
   { key: "mph", label: "mph" },

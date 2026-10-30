@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { UnitToggle } from "@/components/units";
+import { season } from "@/lib/season";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -43,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <footer className="border-t border-line">
           <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-ink-3 sm:flex-row sm:justify-between sm:px-6">
             <p>An independent fan guide. Not affiliated with Formula 1 or the FIA.</p>
-            <p className="label">Speeds shown are simulated</p>
+            <p className="label">Speeds are simulated · Facts as of {season.asOf}</p>
           </div>
         </footer>
       </body>
