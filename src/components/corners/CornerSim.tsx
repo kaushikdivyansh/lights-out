@@ -582,7 +582,7 @@ export function CornerSim({ data, variant = "card", steps, label }: Props) {
 }
 
 /** The car's interpolated state at time t. */
-function stateAt(sm: Samples, t: number) {
+export function stateAt(sm: Samples, t: number) {
   const n = sm.t.length;
   let lo = 0;
   let hi = n - 1;

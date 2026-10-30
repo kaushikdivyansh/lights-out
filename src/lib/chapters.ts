@@ -26,7 +26,7 @@ export const chapters: Chapter[] = [
     slug: "handling",
     title: "Handling",
     blurb: "Understeer, oversteer, and what a driver means by a car that won’t turn.",
-    ready: false,
+    ready: true,
   },
   {
     number: "04",
