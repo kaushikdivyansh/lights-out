@@ -1,16 +1,21 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { ChapterFooter } from "@/components/ChapterFooter";
 import { BankingDiagram } from "@/components/corners/BankingDiagram";
 import { CornerSim, type Step } from "@/components/corners/CornerSim";
+import { JsonLd } from "@/components/JsonLd";
 import { RichText } from "@/components/RichText";
 import { Term } from "@/components/Term";
 import { SpeedUnitLabel, SpeedValue } from "@/components/units";
+import { WatchFor } from "@/components/WatchFor";
+import { getChapter } from "@/lib/chapters";
 import { anatomyCorner, cornerTypes } from "@/lib/corners";
+import { chapterJsonLd } from "@/lib/structured-data";
 import { simulateCorner } from "@/lib/track/sim";
 
 export const metadata: Metadata = {
   title: "Corners",
   description: "Hairpins, chicanes, esses, sweepers and kinks: the kinds of corner in Formula 1 and how drivers attack each one.",
+  alternates: { canonical: "/corners" },
 };
 
 const steps: Step[] = [
@@ -36,6 +41,12 @@ const steps: Step[] = [
   },
 ];
 
+const watchFor = [
+  "The [[braking-point|braking zones]] at the end of long straights. That’s where most overtakes happen: the chasing car brakes a few metres later and dives down the inside.",
+  "Cars riding the [[kerb|kerbs]] through chicanes. Every bit of kerb a driver uses is steering they don’t have to do, so the best lines bounce right over them.",
+  "On the onboard camera, the rear wing at the start of a straight. It flicks open into [[straight-mode|Straight Mode]], then snaps shut the moment the driver brakes for the next corner.",
+];
+
 const legend = [
   { color: "var(--brake)", label: "Braking" },
   { color: "var(--coast)", label: "Cornering" },
@@ -49,6 +60,7 @@ export default function CornersPage() {
 
   return (
     <article className="mx-auto max-w-6xl px-4 sm:px-6">
+      <JsonLd data={chapterJsonLd(getChapter("corners")!)} />
       <header className="max-w-2xl pt-16 pb-12 sm:pt-24">
         <p className="label">Chapter 01</p>
         <h1 className="mt-4 text-5xl font-semibold tracking-[-0.035em] text-balance sm:text-6xl">Corners</h1>
@@ -66,7 +78,7 @@ export default function CornersPage() {
         </ul>
         <p className="mt-6 max-w-xl text-sm leading-relaxed text-pretty text-ink-3">
           New for 2026: watch the wings. On the straights they open into{" "}
-          <span className="text-throttle">
+          <span className="text-throttle-ink">
             <Term slug="straight-mode">Straight Mode</Term>
           </span>{" "}
           to cut <Term slug="drag">drag</Term>, then snap back to <Term slug="corner-mode">Corner Mode</Term> for grip the
@@ -199,13 +211,8 @@ export default function CornersPage() {
         </ol>
       </section>
 
-      <nav aria-label="Next chapter" className="border-t border-line py-16">
-        <p className="label">Up next · Chapter 02</p>
-        <p className="mt-3 text-2xl font-semibold tracking-[-0.02em] text-ink-3">Handling: understeer and oversteer</p>
-        <Link href="/" className="mt-4 inline-block text-sm text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">
-          Back to all chapters
-        </Link>
-      </nav>
+      <WatchFor items={watchFor} />
+      <ChapterFooter slug="corners" />
     </article>
   );
 }

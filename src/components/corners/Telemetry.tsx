@@ -84,7 +84,7 @@ export function AeroLight({ lightRef }: { lightRef: Ref<HTMLSpanElement> }) {
     <span
       ref={lightRef}
       data-mode="corner"
-      className="group/aero label flex items-center gap-1.5 rounded-full border border-line-strong px-2 py-1 text-[10px] whitespace-nowrap transition-colors duration-150 data-[mode=straight]:border-throttle/50 data-[mode=straight]:text-throttle"
+      className="group/aero label flex items-center gap-1.5 rounded-full border border-line-strong px-2 py-1 text-[10px] whitespace-nowrap transition-colors duration-150 data-[mode=straight]:border-throttle/50 data-[mode=straight]:text-throttle-ink"
     >
       <span className="size-1.5 rounded-full bg-ink-3 transition-colors duration-150 group-data-[mode=straight]/aero:bg-throttle" />
       {/* "mode" drops off on phones so the row fits */}

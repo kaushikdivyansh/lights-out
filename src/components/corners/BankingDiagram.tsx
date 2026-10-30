@@ -126,7 +126,7 @@ export function BankingDiagram() {
                 type="button"
                 onClick={() => setTarget(p.deg)}
                 aria-pressed={target === p.deg}
-                className={`relative rounded-full border px-3 py-1.5 text-xs transition-colors before:absolute before:-inset-y-2 before:inset-x-0 before:content-[''] ${
+                className={`relative rounded-full border px-3 py-1.5 text-xs transition-colors before:absolute before:-inset-y-2.5 before:inset-x-0 before:content-[''] ${
                   target === p.deg ? "border-ink bg-ink text-bg" : "border-line-strong text-ink-2 hover:text-ink"
                 }`}
               >

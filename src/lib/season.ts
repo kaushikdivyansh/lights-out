@@ -49,6 +49,37 @@ export const season = {
     ],
   },
 
+  /** Session order on a normal and a sprint weekend. Practice sessions are an hour. */
+  weekend: {
+    standard: [
+      { day: "Friday", sessions: [{ name: "Practice 1", kind: "practice" }, { name: "Practice 2", kind: "practice" }] },
+      { day: "Saturday", sessions: [{ name: "Practice 3", kind: "practice" }, { name: "Qualifying", kind: "qualifying" }] },
+      { day: "Sunday", sessions: [{ name: "Grand Prix", kind: "race" }] },
+    ],
+    sprint: [
+      { day: "Friday", sessions: [{ name: "Practice 1", kind: "practice" }, { name: "Sprint Qualifying", kind: "qualifying" }] },
+      { day: "Saturday", sessions: [{ name: "Sprint", kind: "race" }, { name: "Qualifying", kind: "qualifying" }] },
+      { day: "Sunday", sessions: [{ name: "Grand Prix", kind: "race" }] },
+    ],
+  },
+
+  /** 22 cars: six drop out after Q1 and six more after Q2, leaving ten to fight for pole. */
+  qualifying: {
+    cars: 22,
+    outPerRound: 6,
+    minutes: { Q1: 18, Q2: 15 },
+  },
+
+  race: {
+    /** Grands prix run the fewest laps that cover 305 km (Monaco is shorter). */
+    distanceKm: 305,
+  },
+
+  pitLane: {
+    speedLimitKmh: 80,
+    monacoKmh: 60,
+  },
+
   powerUnits: ["Mercedes", "Ferrari", "Honda", "Red Bull Ford", "Audi"] satisfies readonly PowerUnit[],
 
   teams: [

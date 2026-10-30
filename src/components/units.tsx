@@ -92,7 +92,7 @@ export function UnitToggle() {
             type="button"
             aria-pressed={on}
             onClick={() => setSpeedUnit(o.key)}
-            className={`relative rounded-full px-2.5 py-1 font-mono text-[11px] font-medium transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-2 before:content-[''] ${
+            className={`relative rounded-full px-2.5 py-1 font-mono text-[11px] font-medium transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-[''] ${
               on ? "bg-ink text-bg" : "text-ink-2 hover:text-ink"
             }`}
           >

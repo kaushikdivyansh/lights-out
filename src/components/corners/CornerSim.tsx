@@ -14,6 +14,13 @@ export const PHASE_COLOR: Record<Phase, string> = {
   throttle: "var(--throttle)",
 };
 
+/** For text: darker in light mode so labels stay readable. */
+const PHASE_TEXT: Record<Phase, string> = {
+  brake: "var(--brake-ink)",
+  balance: "var(--coast-ink)",
+  throttle: "var(--throttle-ink)",
+};
+
 export const PHASE_LABEL: Record<Phase, string> = {
   brake: "Braking",
   balance: "Cornering",
@@ -227,7 +234,7 @@ export function CornerSim({ data, variant = "card", steps, label }: Props) {
       gTrailRef.current?.setAttribute("points", gTrail.current.join(" "));
       if (phaseRef.current) {
         phaseRef.current.textContent = PHASE_LABEL[st.phase];
-        phaseRef.current.style.color = color;
+        phaseRef.current.style.color = PHASE_TEXT[st.phase];
       }
       // The wrapper fills the trace, so translate percentages are fractions of the trace.
       const dot = traceDotRef.current;
@@ -484,7 +491,7 @@ export function CornerSim({ data, variant = "card", steps, label }: Props) {
                   type="button"
                   aria-pressed={on}
                   onClick={() => setMode(m.key)}
-                  className={`relative rounded-full px-2.5 py-1 text-xs font-medium transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-2 before:content-[''] ${
+                  className={`relative rounded-full px-2.5 py-1 text-xs font-medium transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-[''] ${
                     on ? "bg-ink text-bg" : "text-ink-2 hover:text-ink"
                   }`}
                 >
@@ -500,7 +507,7 @@ export function CornerSim({ data, variant = "card", steps, label }: Props) {
           <Pedals throttleRef={throttleRef} brakeRef={brakeRef} />
           <GCircle dotRef={gDotRef} trailRef={gTrailRef} />
           <div className="ml-auto flex min-w-0 flex-col items-end justify-between gap-3 self-stretch py-1">
-            <span ref={phaseRef} className="label" style={{ color: PHASE_COLOR.throttle }}>
+            <span ref={phaseRef} className="label" style={{ color: PHASE_TEXT.throttle }}>
               Throttle
             </span>
             <AeroLight lightRef={aeroLightRef} />
