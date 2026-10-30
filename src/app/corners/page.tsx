@@ -1,21 +1,28 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { ChapterFooter } from "@/components/ChapterFooter";
 import { BankingDiagram } from "@/components/corners/BankingDiagram";
 import { CornerSim, type Step } from "@/components/corners/CornerSim";
-import { SpeedText, SpeedUnitLabel, SpeedValue } from "@/components/units";
+import { JsonLd } from "@/components/JsonLd";
+import { RichText } from "@/components/RichText";
+import { Term } from "@/components/Term";
+import { SpeedUnitLabel, SpeedValue } from "@/components/units";
+import { WatchFor } from "@/components/WatchFor";
+import { getChapter } from "@/lib/chapters";
 import { anatomyCorner, cornerTypes } from "@/lib/corners";
+import { chapterJsonLd } from "@/lib/structured-data";
 import { simulateCorner } from "@/lib/track/sim";
 
 export const metadata: Metadata = {
   title: "Corners",
   description: "Hairpins, chicanes, esses, sweepers and kinks: the kinds of corner in Formula 1 and how drivers attack each one.",
+  alternates: { canonical: "/corners" },
 };
 
 const steps: Step[] = [
   {
     key: "brake",
     title: "Braking point",
-    body: "The last possible moment to hit the brakes. Drivers pick a marker, like a board or a patch of tarmac, then stamp on the pedal and feel up to 5 g throw them forward.",
+    body: "The last possible moment to hit the brakes. Drivers pick a marker, like a board or a patch of tarmac, then stamp on the pedal and feel up to [[g-force|5 g]] throw them forward.",
   },
   {
     key: "turnIn",
@@ -25,13 +32,19 @@ const steps: Step[] = [
   {
     key: "apex",
     title: "Apex",
-    body: "The point where the car gets closest to the inside of the corner, usually riding the kerb. It’s also about where the car is slowest.",
+    body: "The point where the car gets closest to the inside of the corner, usually riding the [[kerb]]. It’s also about where the car is slowest.",
   },
   {
     key: "exit",
     title: "Exit",
     body: "The driver unwinds the steering, squeezes the throttle and lets the car run out to the edge. A good exit means more speed all the way down the next straight.",
   },
+];
+
+const watchFor = [
+  "The [[braking-point|braking zones]] at the end of long straights. That’s where most overtakes happen: the chasing car brakes a few metres later and dives down the inside.",
+  "Cars riding the [[kerb|kerbs]] through chicanes. Every bit of kerb a driver uses is steering they don’t have to do, so the best lines bounce right over them.",
+  "On the onboard camera, the rear wing at the start of a straight. It flicks open into [[straight-mode|Straight Mode]], then snaps shut the moment the driver brakes for the next corner.",
 ];
 
 const legend = [
@@ -47,6 +60,7 @@ export default function CornersPage() {
 
   return (
     <article className="mx-auto max-w-6xl px-4 sm:px-6">
+      <JsonLd data={chapterJsonLd(getChapter("corners")!)} />
       <header className="max-w-2xl pt-16 pb-12 sm:pt-24">
         <p className="label">Chapter 01</p>
         <h1 className="mt-4 text-5xl font-semibold tracking-[-0.035em] text-balance sm:text-6xl">Corners</h1>
@@ -63,9 +77,13 @@ export default function CornersPage() {
           ))}
         </ul>
         <p className="mt-6 max-w-xl text-sm leading-relaxed text-pretty text-ink-3">
-          New for 2026: watch the wings. On the straights they open into <span className="text-throttle">Straight Mode</span>{" "}
-          to cut drag, then snap back to Corner Mode for grip the moment the driver brakes or lifts. It replaces DRS,
-          and every driver gets it, not just the one chasing.
+          New for 2026: watch the wings. On the straights they open into{" "}
+          <span className="text-throttle-ink">
+            <Term slug="straight-mode">Straight Mode</Term>
+          </span>{" "}
+          to cut <Term slug="drag">drag</Term>, then snap back to <Term slug="corner-mode">Corner Mode</Term> for grip the
+          moment the driver brakes or lifts. Every driver gets it. Together with{" "}
+          <Term slug="overtake-mode">Overtake Mode</Term>, it replaces <Term slug="drs">DRS</Term>.
         </p>
       </header>
 
@@ -76,7 +94,7 @@ export default function CornersPage() {
           </h2>
           <p className="mt-3 leading-relaxed text-pretty text-ink-2">
             Watch the car: it doesn’t follow the middle of the road. It starts on the outside, cuts to the inside,
-            then drifts back out. This <em className="text-ink not-italic">racing line</em> makes the bend as gentle as
+            then drifts back out. This <Term slug="racing-line">racing line</Term> makes the bend as gentle as
             possible, and a gentler bend can be taken faster. Every corner is driven in four beats.
           </p>
         </div>
@@ -107,7 +125,7 @@ export default function CornersPage() {
                 </h3>
                 <p className="mt-1 text-ink-3">{c.tagline}</p>
                 <p className="mt-4 leading-relaxed text-pretty text-ink-2">
-                  <SpeedText text={c.body} />
+                  <RichText text={c.body} />
                 </p>
                 <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line">
                   <Stat label="Slowest point" value={<SpeedValue kmh={c.sim.minKmh} />} unit={<SpeedUnitLabel />} />
@@ -157,8 +175,9 @@ export default function CornersPage() {
             Slow, medium, fast
           </h2>
           <p className="mt-3 leading-relaxed text-pretty text-ink-2">
-            Engineers sort corners by their minimum speed, because each band needs a different car. Slow corners reward
-            traction and a nimble front end. Fast ones reward downforce. No car is best at everything, which is why the
+            Engineers sort corners by their minimum speed, because each band needs a different car. Slow corners reward{" "}
+            <Term slug="traction">traction</Term> and a nimble front end. Fast ones reward{" "}
+            <Term slug="downforce">downforce</Term>. No car is best at everything, which is why the
             pecking order changes from track to track.
           </p>
         </div>
@@ -192,13 +211,8 @@ export default function CornersPage() {
         </ol>
       </section>
 
-      <nav aria-label="Next chapter" className="border-t border-line py-16">
-        <p className="label">Up next · Chapter 02</p>
-        <p className="mt-3 text-2xl font-semibold tracking-[-0.02em] text-ink-3">Handling: understeer and oversteer</p>
-        <Link href="/" className="mt-4 inline-block text-sm text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">
-          Back to all chapters
-        </Link>
-      </nav>
+      <WatchFor items={watchFor} />
+      <ChapterFooter slug="corners" />
     </article>
   );
 }

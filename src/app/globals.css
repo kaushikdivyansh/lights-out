@@ -1,34 +1,52 @@
 @import "tailwindcss";
 
 /*
-  Design tokens. The site is dark-only: it reads like a pit-wall screen,
-  and the telemetry colours below are tuned against this background.
+  Design tokens, light and dark. Each token holds both values via light-dark(),
+  and color-scheme picks one: the system setting by default, or the reader's
+  choice saved by the theme toggle (applied as data-theme before first paint).
+
+  Track colours (asphalt, grass, kerbs) stay realistic in both themes. The
+  phase colours (--brake, --throttle, --coast) are paint for graphics; their
+  -ink variants are darker in light mode so text stays readable.
 */
 :root {
-  color-scheme: dark;
+  color-scheme: light dark;
 
-  --bg: oklch(0.145 0.004 270);
-  --surface: oklch(0.185 0.005 270);
-  --surface-2: oklch(0.225 0.006 270);
-  --line: oklch(1 0 0 / 0.08);
-  --line-strong: oklch(1 0 0 / 0.16);
+  --bg: light-dark(oklch(0.985 0.002 270), oklch(0.145 0.004 270));
+  --surface: light-dark(oklch(1 0 0), oklch(0.185 0.005 270));
+  --surface-2: light-dark(oklch(0.955 0.003 270), oklch(0.225 0.006 270));
+  --line: light-dark(oklch(0.2 0.01 270 / 0.1), oklch(1 0 0 / 0.08));
+  --line-strong: light-dark(oklch(0.2 0.01 270 / 0.18), oklch(1 0 0 / 0.16));
+  --shadow: light-dark(oklch(0.2 0.01 270 / 0.18), oklch(0 0 0 / 0.6));
 
-  --ink: oklch(0.97 0.002 270);
-  --ink-2: oklch(0.76 0.008 270);
-  --ink-3: oklch(0.58 0.01 270);
+  --ink: light-dark(oklch(0.2 0.006 270), oklch(0.97 0.002 270));
+  --ink-2: light-dark(oklch(0.4 0.008 270), oklch(0.76 0.008 270));
+  --ink-3: light-dark(oklch(0.52 0.01 270), oklch(0.58 0.01 270));
 
-  --signal: oklch(0.64 0.22 27);
-  --brake: oklch(0.64 0.22 27);
-  --throttle: oklch(0.8 0.17 150);
-  --coast: oklch(0.84 0.15 85);
-  --asphalt: oklch(0.27 0.004 270);
-  --asphalt-edge: oklch(0.36 0.004 270);
+  --signal: light-dark(oklch(0.58 0.22 27), oklch(0.64 0.22 27));
+  --brake: light-dark(oklch(0.6 0.22 27), oklch(0.64 0.22 27));
+  --throttle: light-dark(oklch(0.68 0.17 150), oklch(0.8 0.17 150));
+  --coast: light-dark(oklch(0.78 0.15 80), oklch(0.84 0.15 85));
+  --brake-ink: light-dark(oklch(0.52 0.2 27), oklch(0.64 0.22 27));
+  --throttle-ink: light-dark(oklch(0.48 0.13 150), oklch(0.8 0.17 150));
+  --coast-ink: light-dark(oklch(0.52 0.12 70), oklch(0.84 0.15 85));
+
+  --asphalt: light-dark(oklch(0.36 0.004 270), oklch(0.27 0.004 270));
+  --asphalt-edge: light-dark(oklch(0.5 0.004 270), oklch(0.36 0.004 270));
   --kerb-red: oklch(0.6 0.2 27);
-  --kerb-white: oklch(0.95 0 0);
-  --grass: oklch(0.2 0.02 150);
-  --grass-stripe: oklch(0.215 0.024 150);
-  --gravel: oklch(0.36 0.025 75);
+  --kerb-white: oklch(0.96 0 0);
+  --grass: light-dark(oklch(0.78 0.08 140), oklch(0.2 0.02 150));
+  --grass-stripe: light-dark(oklch(0.75 0.085 140), oklch(0.215 0.024 150));
+  --gravel: light-dark(oklch(0.84 0.04 80), oklch(0.36 0.025 75));
   --car: oklch(0.95 0.004 270);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -44,6 +62,9 @@
   --color-brake: var(--brake);
   --color-throttle: var(--throttle);
   --color-coast: var(--coast);
+  --color-brake-ink: var(--brake-ink);
+  --color-throttle-ink: var(--throttle-ink);
+  --color-coast-ink: var(--coast-ink);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
@@ -85,6 +106,25 @@ h1,
 h2,
 h3 {
   text-wrap: balance;
+}
+
+/* Show the icon for the theme currently in effect (see ThemeToggle). */
+.when-dark {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .when-dark {
+    display: inline;
+  }
+  :root:not([data-theme="light"]) .when-light {
+    display: none;
+  }
+}
+:root[data-theme="dark"] .when-dark {
+  display: inline;
+}
+:root[data-theme="dark"] .when-light {
+  display: none;
 }
 
 @layer components {

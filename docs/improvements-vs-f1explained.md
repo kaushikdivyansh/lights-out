@@ -45,7 +45,7 @@ Our chapters are about driving craft and the car. They cover what a beginner nee
 Their points table still says the driver with the fastest lap gets a bonus point. That was dropped for 2025, which makes them look stale.
 - Keep season facts (teams, drivers, power units, points, tyre range) in one typed data file, e.g. `src/lib/season.ts`, so a yearly update is one edit.
 - Show a "Facts current as of <season/date>" line.
-- **Fix our own copy:** the Tyres blurb in `src/lib/chapters.ts` says "Five compounds." Check Pirelli's current dry-compound range (believed to be six, C1–C6, since 2025) and correct it.
+- ~~Fix our own copy: the Tyres blurb said "Five compounds."~~ Done. Note: Pirelli dropped the C6 for 2026, so the dry range is five again (C1–C5); it now lives in `season.ts`.
 - Check every rule claim against the current FIA sporting regulations before a chapter ships.
 
 ### 6. Put jargon help inline, not in a separate glossary
@@ -66,6 +66,11 @@ Their teams section is a grid of driver names and flags.
 - Mobile first: interactives must work with touch (drag targets of at least 44px, no hover-only info).
 - Accessibility: keyboard-operable interactives, aria labels, sufficient contrast in dark and light themes.
 - Performance: keep animations to `transform` and `opacity`, lazy-load heavy interactives below the fold, and watch Core Web Vitals.
+
+## Status (2026-10-30)
+
+- Done: items 5 and 6 (`season.ts`, `glossary.ts`, inline term cards linking to term pages), item 2 (per-chapter metadata, OG images, JSON-LD, `/glossary` and `/glossary/[slug]`, sitemap, robots), item 4 (Chapter 02 "Your first race"), item 3 for the chapters built so far, and the light theme from item 9.
+- Still to do: items 1 and 3 for Chapters 03–07 (one at a time, review after each), item 7 (quizzes and progress), item 8 (Teams chapter), and from item 9 lazy-loading heavy interactives and measuring Core Web Vitals.
 
 ## Suggested order
 1. Fix the tyres blurb and set up `season.ts` and `glossary.ts` (items 5 and 6 data).
