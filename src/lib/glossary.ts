@@ -148,6 +148,30 @@ export const glossary = {
     definition: "When the rear tyres lose grip first, so the back of the car slides out and the car turns more than the driver asked.",
     chapter: "handling",
   },
+  balance: {
+    term: "Balance",
+    group: "car",
+    definition: "How evenly grip is shared between the front and rear tyres. A balanced car slides at both ends at once; an unbalanced one understeers or oversteers.",
+    chapter: "handling",
+  },
+  "counter-steer": {
+    term: "Counter-steer",
+    group: "car",
+    definition: "Steering the opposite way to the corner to catch a car whose rear is sliding out. Also called opposite lock.",
+    chapter: "handling",
+  },
+  "grip-circle": {
+    term: "Grip circle",
+    group: "car",
+    definition: "A way to picture a tyre’s grip: it can brake, turn or accelerate, but the total can’t go outside a circle. Asking for too much of both at once makes it slide.",
+    chapter: "handling",
+  },
+  "lock-up": {
+    term: "Lock-up",
+    group: "car",
+    definition: "When a tyre stops turning under braking and skids, with a puff of smoke. It wears a flat spot into the tyre that causes vibration for the rest of the stint.",
+    chapter: "handling",
+  },
   telemetry: {
     term: "Telemetry",
     group: "car",

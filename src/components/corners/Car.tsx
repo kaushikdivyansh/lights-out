@@ -21,6 +21,12 @@ const HALF_WIDTH = season.car.widthMm / 2000;
 const FRONT_TYRE = { width: 0.28, diameter: 0.7 };
 const REAR_TYRE = { width: 0.375, diameter: 0.72 };
 
+/** Contact-patch centres in car space, for drawing skid marks. */
+export const WHEELS = {
+  front: { x: FRONT_AXLE, y: HALF_WIDTH - FRONT_TYRE.width / 2 },
+  rear: { x: REAR_AXLE, y: HALF_WIDTH - REAR_TYRE.width / 2 },
+};
+
 const CARBON = "#101013";
 const CARBON_EDGE = "#24242a";
 const ACCENT = "var(--signal)";
