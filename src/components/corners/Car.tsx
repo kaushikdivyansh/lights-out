@@ -1,4 +1,5 @@
 import type { Ref } from "react";
+import { season } from "@/lib/season";
 
 /*
   A top-down 2026-spec F1 car in metres, nose pointing along +x, drawn to the
@@ -15,8 +16,8 @@ import type { Ref } from "react";
 export const CAR_LENGTH = 4.98;
 
 const FRONT_AXLE = 1.55;
-const REAR_AXLE = -1.85; // 3.40 m wheelbase
-const HALF_WIDTH = 0.95; // 1.90 m overall
+const REAR_AXLE = FRONT_AXLE - season.car.wheelbaseMm / 1000;
+const HALF_WIDTH = season.car.widthMm / 2000;
 const FRONT_TYRE = { width: 0.28, diameter: 0.7 };
 const REAR_TYRE = { width: 0.375, diameter: 0.72 };
 

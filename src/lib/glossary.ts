@@ -1,0 +1,212 @@
+import { season } from "./season";
+
+/*
+  Every piece of jargon the site uses, defined once. Chapter copy marks terms
+  inline (see RichText) and the definitions show on hover or tap; a glossary
+  page can list the same entries later.
+
+  Keep each definition to one or two plain sentences a complete beginner can
+  follow without knowing any other term.
+*/
+
+export type GlossaryEntry = {
+  term: string;
+  definition: string;
+  /** The chapter that explains it properly, if there is one yet. */
+  chapter?: string;
+};
+
+const dry = season.tyres.dry;
+
+export const glossary = {
+  // Corners
+  "racing-line": {
+    term: "Racing line",
+    definition: "The fastest path through a corner: start on the outside, cut to the inside, finish on the outside. It makes the bend as gentle as possible.",
+    chapter: "corners",
+  },
+  "braking-point": {
+    term: "Braking point",
+    definition: "The spot where a driver hits the brakes for a corner. Braking a few metres later than a rival is how many overtakes happen.",
+    chapter: "corners",
+  },
+  "turn-in": {
+    term: "Turn-in",
+    definition: "The moment the driver starts steering into a corner.",
+    chapter: "corners",
+  },
+  apex: {
+    term: "Apex",
+    definition: "The point where the car comes closest to the inside of a corner, usually riding the kerb. It's normally where the car is slowest.",
+    chapter: "corners",
+  },
+  "track-out": {
+    term: "Track-out",
+    definition: "The point on a corner's exit where the car runs back out to the edge of the track.",
+    chapter: "corners",
+  },
+  hairpin: {
+    term: "Hairpin",
+    definition: "A corner that turns almost all the way back on itself, like a U-turn. The slowest corners in F1.",
+    chapter: "corners",
+  },
+  chicane: {
+    term: "Chicane",
+    definition: "A quick left-right (or right-left) squiggle, often added to slow cars down before a dangerous section.",
+    chapter: "corners",
+  },
+  esses: {
+    term: "Esses",
+    definition: "A series of linked bends that flick one way then the other, like the letter S.",
+    chapter: "corners",
+  },
+  sweeper: {
+    term: "Sweeper",
+    definition: "A long, fast, flowing corner taken at high speed, held by downforce rather than braking.",
+    chapter: "corners",
+  },
+  kink: {
+    term: "Kink",
+    definition: "A slight bend so gentle that drivers take it flat out.",
+    chapter: "corners",
+  },
+  "double-apex": {
+    term: "Double apex",
+    definition: "A long corner driven as two, touching the inside kerb twice.",
+    chapter: "corners",
+  },
+  banking: {
+    term: "Banking",
+    definition: "A corner whose road tilts inwards, like a velodrome, so the car can go round faster.",
+    chapter: "corners",
+  },
+  kerb: {
+    term: "Kerb",
+    definition: "The raised red-and-white strip along the edge of the track in corners. Drivers ride over it to straighten their line.",
+    chapter: "corners",
+  },
+  "gravel-trap": {
+    term: "Gravel trap",
+    definition: "A bed of loose gravel beyond the edge of a corner that slows down a car that runs off the track.",
+    chapter: "corners",
+  },
+
+  // Car and physics
+  downforce: {
+    term: "Downforce",
+    definition: "Air pushing the car down onto the track, made by the wings and floor. More downforce means more grip, and it grows quickly with speed.",
+  },
+  drag: {
+    term: "Drag",
+    definition: "Air resistance pushing back against the car and slowing it down. The same wings that make downforce also make drag.",
+  },
+  "g-force": {
+    term: "g-force",
+    definition: "How hard the driver is pushed, measured against gravity. 5 g sideways means a force five times their own weight.",
+  },
+  traction: {
+    term: "Traction",
+    definition: "The grip the rear tyres have to put the engine's power down without spinning.",
+  },
+  understeer: {
+    term: "Understeer",
+    definition: "When the front tyres lose grip first, so the car won't turn as much as the driver asks and runs wide.",
+    chapter: "handling",
+  },
+  oversteer: {
+    term: "Oversteer",
+    definition: "When the rear tyres lose grip first, so the back of the car slides out and the car turns more than the driver asked.",
+    chapter: "handling",
+  },
+  telemetry: {
+    term: "Telemetry",
+    definition: "Live data sent from the car to the team: speed, throttle, brakes, tyre temperatures and hundreds more readings.",
+  },
+
+  // 2026 rules
+  "corner-mode": {
+    term: "Corner Mode",
+    definition: "The normal setting for the 2026 cars' moving wings: angled steeply for maximum downforce and grip.",
+  },
+  "straight-mode": {
+    term: "Straight Mode",
+    definition: "New for 2026: on set stretches of straight, every driver can flatten the front and rear wings to cut drag. They snap back to Corner Mode as soon as the driver brakes or lifts.",
+  },
+  "overtake-mode": {
+    term: "Overtake Mode",
+    definition: "New for 2026: a driver within one second of the car ahead at a detection point gets extra electrical energy to deploy on the next lap. It's the main overtaking aid now that DRS is gone.",
+  },
+  boost: {
+    term: "Boost",
+    definition: "A button that lets a driver spend stored battery energy for extra power, anywhere on the lap, for attacking or defending.",
+  },
+  recharge: {
+    term: "Recharge",
+    definition: "Refilling the battery by harvesting energy when the car brakes or the driver lifts off the throttle.",
+  },
+  drs: {
+    term: "DRS",
+    definition: "Drag Reduction System: a flap in the rear wing a chasing driver could open on straights to help overtake. Used from 2011 to 2025, then replaced by active aero and Overtake Mode.",
+  },
+  "power-unit": {
+    term: "Power unit",
+    definition: `F1's name for the engine: a 1.6-litre turbocharged V6 working with an electric motor. From ${season.year} the electric side supplies about half the power.`,
+  },
+
+  // Tyres and race weekend
+  compound: {
+    term: "Compound",
+    definition: `How soft a tyre's rubber is. ${season.tyres.supplier} makes ${dry[0]} (hardest) to ${dry[dry.length - 1]} (softest) and brings three to each race, called hard, medium and soft. Softer is faster but wears out sooner.`,
+    chapter: "tyres",
+  },
+  "pit-stop": {
+    term: "Pit stop",
+    definition: "When a car comes into the pit lane for fresh tyres. The crew changes all four in around two seconds.",
+    chapter: "tyres",
+  },
+  undercut: {
+    term: "Undercut",
+    definition: "Pitting before a rival, then using the speed of fresh tyres to be ahead once they've made their own stop.",
+    chapter: "tyres",
+  },
+  overcut: {
+    term: "Overcut",
+    definition: "Staying out longer than a rival who has pitted, hoping clear track and a good rhythm make up the time.",
+    chapter: "tyres",
+  },
+  qualifying: {
+    term: "Qualifying",
+    definition: "The Saturday session that sets the starting order. It runs in three knockout rounds, Q1, Q2 and Q3, with the slowest drivers dropping out after each of the first two.",
+  },
+  "pole-position": {
+    term: "Pole position",
+    definition: "First place on the starting grid, earned by setting the fastest lap in qualifying.",
+  },
+  sprint: {
+    term: "Sprint",
+    definition: `A short race of about ${season.points.sprintDistanceKm} km held on ${season.points.sprintWeekends} weekends a season, with points for the top ${season.points.sprint.length}.`,
+  },
+  "safety-car": {
+    term: "Safety car",
+    definition: "A road car that leads the field at reduced speed after a crash or hazard. No overtaking is allowed until it pulls in.",
+  },
+  vsc: {
+    term: "Virtual Safety Car",
+    definition: "A slower-speed period with no physical safety car: every driver must stick to a set slower pace and nobody may overtake.",
+  },
+} satisfies Record<string, GlossaryEntry>;
+
+export type TermSlug = keyof typeof glossary;
+
+/**
+ * How a term reads mid-sentence: "Apex" becomes "apex", but names that are
+ * capitalised throughout ("Corner Mode", "DRS") stay as they are.
+ */
+export function inlineName(slug: TermSlug) {
+  const { term } = glossary[slug];
+  return term.slice(1) === term.slice(1).toLowerCase() ? term.toLowerCase() : term;
+}
+
+export function isTermSlug(slug: string): slug is TermSlug {
+  return slug in glossary;
+}

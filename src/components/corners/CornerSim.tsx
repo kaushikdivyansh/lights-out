@@ -3,6 +3,7 @@
 import { useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Markers, Phase, SimResult } from "@/lib/track/sim";
+import { RichText } from "@/components/RichText";
 import { convertSpeed, unitLabel, useSpeedUnit } from "@/components/units";
 import { CAR_LENGTH, Car, CarGhost } from "./Car";
 import { AeroLight, GAUGE_MAX_KMH, G_CIRCLE_MAX, GCircle, Pedals, SpeedGauge } from "./Telemetry";
@@ -561,7 +562,7 @@ export function CornerSim({ data, variant = "card", steps, label }: Props) {
                     <span className={`font-medium transition-colors ${on ? "text-ink" : "text-ink-2"}`}>{step.title}</span>
                   </span>
                   <span className={`mt-1.5 block pl-9 text-sm leading-relaxed text-pretty ${on ? "text-ink-2" : "text-ink-3"}`}>
-                    {step.body}
+                    <RichText text={step.body} plain />
                   </span>
                 </button>
               </li>
