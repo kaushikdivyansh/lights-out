@@ -12,6 +12,8 @@ import { anatomyCorner, cornerTypes } from "@/lib/corners";
 import { chapterJsonLd } from "@/lib/structured-data";
 import { simulateCorner } from "@/lib/track/sim";
 
+const chapter = getChapter("corners")!;
+
 export const metadata: Metadata = {
   title: "Corners",
   description: "Hairpins, chicanes, esses, sweepers and kinks: the kinds of corner in Formula 1 and how drivers attack each one.",
@@ -60,9 +62,9 @@ export default function CornersPage() {
 
   return (
     <article className="mx-auto max-w-6xl px-4 sm:px-6">
-      <JsonLd data={chapterJsonLd(getChapter("corners")!)} />
+      <JsonLd data={chapterJsonLd(chapter)} />
       <header className="max-w-2xl pt-16 pb-12 sm:pt-24">
-        <p className="label">Chapter 01</p>
+        <p className="label">Chapter {chapter.number}</p>
         <h1 className="mt-4 text-5xl font-semibold tracking-[-0.035em] text-balance sm:text-6xl">Corners</h1>
         <p className="mt-5 text-lg leading-relaxed text-pretty text-ink-2">
           A race track is a string of straights joined by corners. Straights are simple: flat out. Corners are where

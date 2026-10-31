@@ -4,7 +4,9 @@ Handoff notes for building out this site (working name "Lights Out", final name 
 
 ## Context
 
-- **Our site:** Next.js 16 + Tailwind v4 + `motion`. A visual guide to F1 for complete beginners. Chapters live in `src/lib/chapters.ts`: Corners (ready), Handling, Tyres, The car, Driving styles, The teams.
+- **Our site:** Next.js 16 + Tailwind v4 + `motion`. A visual guide to F1 for complete beginners. Chapters live in `src/lib/chapters.ts`, in two parts (reordered 2026-10-31 so a beginner learns to follow a race before the driving craft):
+  - *Follow a race:* 01 Your first race, 02 The car, 03 The teams, 04 Tyres.
+  - *Understand the driving:* 05 Corners, 06 Handling, 07 Driving styles.
 - **f1explained.com:** a single page with hash anchors. Eight topic cards open modals of about 150 words of plain text each (What is F1, Teams, Tyres & Strategy, DRS & Overtaking, Flags & Rules, Pit Stops, Qualifying, Safety). Also has a 2026 teams/drivers grid, a race-weekend timeline, a points table, a 10-question quiz and a searchable glossary of about 24 terms. Emoji icons; no SVG, video, canvas or diagrams. Good meta description, OG image and JSON-LD.
 
 ## What to do better
@@ -70,7 +72,8 @@ Their teams section is a grid of driver names and flags.
 ## Status (2026-10-30)
 
 - Done: items 5 and 6 (`season.ts`, `glossary.ts`, inline term cards linking to term pages), item 2 (per-chapter metadata, OG images, JSON-LD, `/glossary` and `/glossary/[slug]`, sitemap, robots), item 4 (Chapter 02 "Your first race"), item 3 for the chapters built so far, and the light theme from item 9.
-- Still to do: items 1 and 3 for Chapters 03–07 (one at a time, review after each), item 7 (quizzes and progress), item 8 (Teams chapter), and from item 9 lazy-loading heavy interactives and measuring Core Web Vitals.
+- Since then: Handling, Tyres and The car are built (items 1 and 3), and the chapters are reordered into the two parts above, with the home page starting at Your first race.
+- Still to do: The teams (item 8, next in reading order) and Driving styles, item 7 (quizzes and progress), and from item 9 lazy-loading heavy interactives and measuring Core Web Vitals.
 
 ## Suggested order
 1. Fix the tyres blurb and set up `season.ts` and `glossary.ts` (items 5 and 6 data).
