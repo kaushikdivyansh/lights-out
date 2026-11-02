@@ -13,7 +13,7 @@ Opaque frames are a fraction of the size of transparent ones, and lossy alpha
 bands the soft shadows. The web player maps scroll position to a frame number.
 
 Pass --only 0,10,20 to render just those frames, --clips-only for the wing clips,
-or --resume to pick up an interrupted run.
+--resume to pick up an interrupted run, or --hero for the wide home-page hero.
 """
 
 import argparse
@@ -73,6 +73,9 @@ STEPS = [
     dict(id="together", explode=0, focus=[], cam=(-5.6, -5.4, 1.95), target=(0.1, 0, 0.4)),
 ]
 CLIPS = {"front-wing": 2, "rear-wing": 7}
+
+# The home page hero: the assembled car in a wide frame (--hero).
+HERO = dict(cam=(7.9, -5.6, 1.55), target=(0.05, 0, 0.45), size=(2400, 1000))
 
 
 def smooth(t):
@@ -207,21 +210,21 @@ def render(path_png):
     bpy.ops.render.render(write_still=True)
 
 
-def encode(png, out_dir, name):
-    size = bpy.context.scene.render.resolution_x
+def encode(png, out_dir, name, small_width=SMALL_SIZE):
+    r = bpy.context.scene.render
     for theme, bg in BACKGROUNDS.items():
         flat = png.replace(".png", f"_{theme}.png")
         subprocess.run(
-            ["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", f"color=c=0x{bg}:s={size}x{size}", "-i", png,
+            ["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", f"color=c=0x{bg}:s={r.resolution_x}x{r.resolution_y}", "-i", png,
              "-filter_complex", "[0][1]overlay=shortest=1:format=auto,format=rgb24", "-frames:v", "1", flat],
             check=True,
         )
-        for label, q, resize in (("lg", 80, None), ("sm", 74, SMALL_SIZE)):
+        for label, q, resize in (("lg", 80, None), ("sm", 74, small_width)):
             d = os.path.join(out_dir, theme, label)
             os.makedirs(d, exist_ok=True)
             args = ["cwebp", "-quiet", "-m", "6", "-q", str(q), "-sharp_yuv"]
             if resize:
-                args += ["-resize", str(resize), str(resize)]
+                args += ["-resize", str(resize), "0"]
             subprocess.run(args + [flat, "-o", os.path.join(d, name + ".webp")], check=True)
 
 
@@ -236,6 +239,8 @@ def main():
     ap.add_argument("--clips-only", action="store_true")
     ap.add_argument("--no-clips", action="store_true")
     ap.add_argument("--resume", action="store_true", help="skip frames already written in every set")
+    ap.add_argument("--hero", action="store_true", help="render only the wide home-page hero")
+    ap.add_argument("--hero-out", default=os.path.join(HERE, "..", "public", "car", "hero"))
     args = ap.parse_args(argv)
 
     B.reset_scene()
@@ -249,6 +254,16 @@ def main():
     cam = make_camera()
     os.makedirs(args.work, exist_ok=True)
     out = os.path.abspath(args.out)
+
+    if args.hero:
+        scene.render.resolution_x, scene.render.resolution_y = HERO["size"]
+        pose(parts, state_at(0))
+        aim(cam, Vector(HERO["cam"]), Vector(HERO["target"]))
+        png = os.path.join(args.work, "hero.png")
+        render(png)
+        encode(png, os.path.abspath(args.hero_out), "hero", small_width=HERO["size"][0] // 2)
+        print("DONE hero", flush=True)
+        return
 
     total = (len(STEPS) - 1) * FRAMES_PER_STEP + 1
 

@@ -1,59 +1,81 @@
+/*
+  The chapters in reading order, in two parts. A beginner first learns to follow
+  a race (what happens on a Sunday, the car, who is racing, tyre strategy), then
+  why drivers do what they do. Numbers follow this order; URLs use the slug, so
+  reordering never breaks a link.
+*/
+
+export type Part = { id: "follow" | "driving"; title: string; blurb: string };
+
+export const parts: Part[] = [
+  { id: "follow", title: "Follow a race", blurb: "What happens on a race weekend, the car, the teams, and the tyre strategy that decides it." },
+  { id: "driving", title: "Understand the driving", blurb: "Why every corner is driven differently, what a car that won’t turn feels like, and how drivers differ." },
+];
+
 export type Chapter = {
   number: string;
   slug: string;
   title: string;
   blurb: string;
+  part: Part["id"];
   ready: boolean;
 };
 
 export const chapters: Chapter[] = [
   {
     number: "01",
-    slug: "corners",
-    title: "Corners",
-    blurb: "Hairpins, chicanes, esses and sweepers. Why every corner is driven differently.",
+    slug: "first-race",
+    title: "Your first race",
+    blurb: "Practice, qualifying, flags, safety cars and pit stops: everything you need to follow a Sunday.",
+    part: "follow",
     ready: true,
   },
   {
     number: "02",
-    slug: "first-race",
-    title: "Your first race",
-    blurb: "Practice, qualifying, flags, safety cars and pit stops: everything you need to follow a Sunday.",
+    slug: "the-car",
+    title: "The car",
+    blurb: "Take a modern F1 car apart, piece by piece, as you scroll.",
+    part: "follow",
     ready: true,
   },
   {
     number: "03",
-    slug: "handling",
-    title: "Handling",
-    blurb: "Understeer, oversteer, and what a driver means by a car that won’t turn.",
-    ready: true,
+    slug: "teams",
+    title: "The teams",
+    blurb: "Where every team on the grid came from, and what they’ve won.",
+    part: "follow",
+    ready: false,
   },
   {
     number: "04",
     slug: "tyres",
     title: "Tyres",
     blurb: "Soft, medium, hard, and the ones for rain. How rubber decides races.",
+    part: "follow",
     ready: true,
   },
   {
     number: "05",
-    slug: "the-car",
-    title: "The car",
-    blurb: "Take a modern F1 car apart, piece by piece, as you scroll.",
+    slug: "corners",
+    title: "Corners",
+    blurb: "Hairpins, chicanes, esses and sweepers. Why every corner is driven differently.",
+    part: "driving",
     ready: true,
   },
   {
     number: "06",
-    slug: "driving-styles",
-    title: "Driving styles",
-    blurb: "Late brakers, smooth operators, and why two drivers can’t share a setup.",
-    ready: false,
+    slug: "handling",
+    title: "Handling",
+    blurb: "Understeer, oversteer, and what a driver means by a car that won’t turn.",
+    part: "driving",
+    ready: true,
   },
   {
     number: "07",
-    slug: "teams",
-    title: "The teams",
-    blurb: "Where every team on the grid came from, and what they’ve won.",
+    slug: "driving-styles",
+    title: "Driving styles",
+    blurb: "Late brakers, smooth operators, and why two drivers can’t share a setup.",
+    part: "driving",
     ready: false,
   },
 ];
@@ -66,4 +88,10 @@ export function getChapter(slug: string) {
 export function nextChapter(slug: string) {
   const i = chapters.findIndex((c) => c.slug === slug);
   return i >= 0 ? chapters[i + 1] : undefined;
+}
+
+/** The first chapter after this one that is ready to read. */
+export function nextReadyChapter(slug: string) {
+  const i = chapters.findIndex((c) => c.slug === slug);
+  return i >= 0 ? chapters.slice(i + 1).find((c) => c.ready) : undefined;
 }
