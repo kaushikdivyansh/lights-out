@@ -73,7 +73,8 @@ Their teams section is a grid of driver names and flags.
 
 - Done: items 5 and 6 (`season.ts`, `glossary.ts`, inline term cards linking to term pages), item 2 (per-chapter metadata, OG images, JSON-LD, `/glossary` and `/glossary/[slug]`, sitemap, robots), item 4 (Chapter 02 "Your first race"), item 3 for the chapters built so far, and the light theme from item 9.
 - Since then: Handling, Tyres and The car are built (items 1 and 3), and the chapters are reordered into the two parts above, with the home page starting at Your first race.
-- Still to do: The teams (item 8, next in reading order) and Driving styles, item 7 (quizzes and progress), and from item 9 lazy-loading heavy interactives and measuring Core Web Vitals.
+- The teams (item 8) is built: a team explorer, a family tree of every name each factory raced under, a titles and wins chart, and the engine families. Roster and team principals live in `season.ts`; histories in `src/lib/teams.ts`.
+- Still to do: Driving styles, item 7 (quizzes and progress), and from item 9 lazy-loading heavy interactives and measuring Core Web Vitals.
 
 ## Suggested order
 1. Fix the tyres blurb and set up `season.ts` and `glossary.ts` (items 5 and 6 data).

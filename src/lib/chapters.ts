@@ -44,7 +44,7 @@ export const chapters: Chapter[] = [
     title: "The teams",
     blurb: "Where every team on the grid came from, and what they’ve won.",
     part: "follow",
-    ready: false,
+    ready: true,
   },
   {
     number: "04",

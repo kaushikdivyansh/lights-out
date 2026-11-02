@@ -9,13 +9,14 @@ import { season } from "./season";
   follow without knowing any other term.
 */
 
-export type GlossaryGroup = "corners" | "car" | "rules" | "weekend";
+export type GlossaryGroup = "corners" | "car" | "rules" | "weekend" | "teams";
 
 export const GLOSSARY_GROUPS: { key: GlossaryGroup; title: string }[] = [
   { key: "corners", title: "Corners and the track" },
   { key: "car", title: "The car and physics" },
   { key: "rules", title: "New for 2026" },
   { key: "weekend", title: "Tyres and race weekends" },
+  { key: "teams", title: "Teams and the championship" },
 ];
 
 export type GlossaryEntry = {
@@ -307,6 +308,44 @@ export const glossary = {
     group: "weekend",
     definition: "A slower-speed period with no physical safety car: every driver must stick to a set slower pace and nobody may overtake.",
   },
+
+  // Teams ("constructors" rather than "constructor", which every JS object already has)
+  constructors: {
+    term: "Constructor",
+    group: "teams",
+    definition: "F1’s word for a team, because every team must design and build its own car. The Constructors’ Championship adds up the points of both its drivers.",
+    chapter: "teams",
+  },
+  "team-principal": {
+    term: "Team principal",
+    group: "teams",
+    definition: "The person in charge of a team: they run the factory and the race crew and make the big calls, from strategy to which drivers to hire.",
+    chapter: "teams",
+  },
+  "works-team": {
+    term: "Works team",
+    group: "teams",
+    definition: "A team that builds its own engine, or is the official partner of the company that does. It gets the engine designed around its car.",
+    chapter: "teams",
+  },
+  "customer-team": {
+    term: "Customer team",
+    group: "teams",
+    definition: "A team that buys its engine from another maker. The engine is the same, but the car around it is the team’s own.",
+    chapter: "teams",
+  },
+  teammate: {
+    term: "Teammate",
+    group: "teams",
+    definition: "The other driver in the same team. With the same car, they’re the one rival a driver can be measured against fairly.",
+    chapter: "teams",
+  },
+  "cost-cap": {
+    term: "Cost cap",
+    group: "teams",
+    definition: `The most a team may spend on its car in a season: $${season.costCapMillionUsd} million in ${season.year}. Drivers’ pay and a few other costs don’t count.`,
+    chapter: "teams",
+  },
 } satisfies Record<string, GlossaryEntry>;
 
 export type TermSlug = keyof typeof glossary;
@@ -321,5 +360,5 @@ export function inlineName(slug: TermSlug) {
 }
 
 export function isTermSlug(slug: string): slug is TermSlug {
-  return slug in glossary;
+  return Object.hasOwn(glossary, slug);
 }
