@@ -11,6 +11,7 @@ import { RichText } from "@/components/RichText";
 import { WatchFor } from "@/components/WatchFor";
 import { getChapter } from "@/lib/chapters";
 import { season } from "@/lib/season";
+import { grid } from "@/lib/teams";
 import { chapterJsonLd } from "@/lib/structured-data";
 
 const chapter = getChapter("first-race")!;
@@ -220,6 +221,54 @@ function PointsChart() {
           ))}
         </ol>
       </div>
+      <SeasonExample />
+    </div>
+  );
+}
+
+/** A real season's top five, to show what those points add up to over a year. */
+function SeasonExample() {
+  const { year, standings } = points.example;
+  const [champion, runnerUp] = standings;
+  const mostWins = standings.reduce((a, b) => (b.wins > a.wins ? b : a));
+  const surname = (name: string) => name.split(" ").slice(1).join(" ");
+  const wins = (n: number) => `${n} ${n === 1 ? "win" : "wins"}`;
+  // small numbers in a sentence read better as words
+  const word = (n: number) => ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] ?? String(n);
+  const margin = champion.points - runnerUp.points;
+  return (
+    <div className="border-t border-line pt-5 md:col-span-2">
+      <p className="label">How it adds up: the {year} title</p>
+      <ol className="mt-4 flex flex-col gap-2.5">
+        {standings.map((s, i) => (
+          <li key={s.driver} className="grid grid-cols-[1.5rem_5.25rem_1fr_auto] items-center gap-3 text-sm sm:grid-cols-[1.5rem_8rem_1fr_auto_3.5rem]">
+            <span className="tnum font-mono text-xs text-ink-3">P{i + 1}</span>
+            {/* on a phone the wins sit under the name, so the bar keeps its room */}
+            <span className="min-w-0">
+              <span className="block truncate sm:hidden">{surname(s.driver)}</span>
+              <span className="block text-xs text-ink-3 tnum sm:hidden">{wins(s.wins)}</span>
+              <span className="hidden truncate sm:block">{s.driver}</span>
+            </span>
+            <span className="h-2 overflow-hidden rounded-full bg-surface-2">
+              <span
+                className="block h-full rounded-full"
+                style={{ width: `${(s.points / champion.points) * 100}%`, background: grid.find((t) => t.slug === s.team)?.color }}
+              />
+            </span>
+            <span className="tnum text-right font-mono text-xs">
+              {s.points}
+              <span aria-hidden className="text-ink-3"> pts</span>
+              <span className="sr-only"> points</span>
+            </span>
+            <span className="hidden text-right text-xs text-ink-3 tnum sm:block">{wins(s.wins)}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-4 text-sm text-ink-2">
+        {mostWins === champion
+          ? `${surname(champion.driver)} won the most races and the title, ${word(margin)} points clear.`
+          : `${surname(mostWins.driver)} won the most races, ${word(mostWins.wins)}, but ${surname(champion.driver)} took the title by ${word(margin)} points. Scoring every weekend counts as much as winning.`}
+      </p>
     </div>
   );
 }

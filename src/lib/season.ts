@@ -36,6 +36,22 @@ export const season = {
     fastestLap: 0,
     sprintWeekends: 6,
     sprintDistanceKm: 100,
+    /**
+     * A real title fight, to show how the points add up: the top five of the
+     * 2025 drivers' championship, from formula1.com/en/results/2025. Verstappen
+     * won the most races and still lost the title by two points. `team` is a
+     * slug from `teams` below.
+     */
+    example: {
+      year: 2025,
+      standings: [
+        { driver: "Lando Norris", team: "mclaren", points: 423, wins: 7 },
+        { driver: "Max Verstappen", team: "red-bull", points: 421, wins: 8 },
+        { driver: "Oscar Piastri", team: "mclaren", points: 410, wins: 7 },
+        { driver: "George Russell", team: "mercedes", points: 319, wins: 2 },
+        { driver: "Charles Leclerc", team: "ferrari", points: 242, wins: 0 },
+      ],
+    },
   },
 
   tyres: {
