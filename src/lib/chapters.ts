@@ -40,7 +40,7 @@ export const chapters: Chapter[] = [
     slug: "the-car",
     title: "The car",
     blurb: "Take a modern F1 car apart, piece by piece, as you scroll.",
-    ready: false,
+    ready: true,
   },
   {
     number: "06",

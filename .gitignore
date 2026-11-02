@@ -42,3 +42,8 @@ next-env.d.ts
 
 # local editor / agent config
 /.claude/launch.json
+
+# Blender: downloaded assets and render output (scripts are committed)
+/blender/assets/
+/blender/out/
+/blender/__pycache__/
