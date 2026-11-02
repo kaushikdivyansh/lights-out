@@ -17,3 +17,31 @@ export const TYRE_COLOR = {
   inter: "var(--tyre-inter)",
   wet: "var(--tyre-wet)",
 } as const;
+
+export type TyreRenderName = "soft" | "medium" | "hard" | "plain" | "inter" | "wet";
+
+/**
+ * A rendered tyre (blender/render_tyres.py): the same wheel as on the car, in a
+ * compound colour. Each theme has its own image, laid over that theme's card
+ * colour, and CSS shows the one in effect. Decorative by default: every tyre on
+ * the site sits next to a text label saying what it is.
+ */
+export function TyreRender({ name, alt = "", className = "" }: { name: TyreRenderName; alt?: string; className?: string }) {
+  return (
+    <>
+      {(["light", "dark"] as const).map((theme) => (
+        // eslint-disable-next-line @next/next/no-img-element -- pre-sized WebPs, no optimisation needed
+        <img
+          key={theme}
+          src={`/tyres/${theme}/${name}.webp`}
+          width={480}
+          height={480}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+          className={`${theme === "light" ? "when-light" : "when-dark"} h-auto ${className}`}
+        />
+      ))}
+    </>
+  );
+}
