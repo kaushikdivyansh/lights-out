@@ -1,8 +1,8 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { MiniCar } from "./MiniCar";
+import { PlayButton, usePlayback } from "@/components/Playback";
 import { season } from "@/lib/season";
 
 /*
@@ -58,37 +58,19 @@ const ease = (v: number) => {
 };
 
 export function PitStopTimeline() {
-  const reduced = useReducedMotion();
-  const [playing, setPlaying] = useState(false);
   const [t, setT] = useState(0);
-  const start = useRef(0);
-
-  useEffect(() => {
-    if (!playing) return;
-    let raf = 0;
-    start.current = performance.now() - (t / PLAYBACK) * 1000;
-    const tick = (now: number) => {
-      const next = ((now - start.current) / 1000) * PLAYBACK;
-      if (next >= TOTAL) {
-        setT(TOTAL);
-        setPlaying(false);
-        return;
-      }
-      setT(next);
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-    // Restart only when play is pressed; t is read once to resume.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playing]);
+  const clock = useRef(0);
+  const { ref, playing, setPlaying } = usePlayback({
+    onFrame: (dt) => {
+      clock.current = Math.min(TOTAL, clock.current + dt * PLAYBACK);
+      setT(clock.current);
+      return clock.current < TOTAL;
+    },
+  });
 
   const play = () => {
-    if (reduced) {
-      setT(TOTAL);
-      return;
-    }
-    if (t >= TOTAL) setT(0);
+    clock.current = t >= TOTAL ? 0 : t;
+    setT(clock.current);
     setPlaying(true);
   };
 
@@ -102,7 +84,7 @@ export function PitStopTimeline() {
   const current = PHASES.find((_, i) => t < PHASES.slice(0, i + 1).reduce((a, p) => a + p.seconds, 0)) ?? PHASES[2];
 
   return (
-    <div className="max-w-3xl overflow-hidden rounded-2xl border border-line bg-surface">
+    <div ref={ref} className="max-w-3xl overflow-hidden rounded-2xl border border-line bg-surface">
       {/* framed on the box, so the crew read; the car drives in from the left edge and out on the right */}
       <svg viewBox="105 40 190 58" className="block h-auto w-full select-none" role="img" aria-label="A car driving down the pit lane, stopping in its box while the crew change all four tyres, and leaving">
         <rect width="400" height="110" fill="var(--bg)" />
@@ -161,13 +143,33 @@ export function PitStopTimeline() {
       </svg>
 
       <div className="border-t border-line p-4">
-        {/* the timeline, to scale */}
-        <div className="relative flex h-3 overflow-hidden rounded-full bg-surface-2">
-          {PHASES.map((p) => (
-            <span key={p.key} className="h-full border-r border-surface last:border-r-0" style={{ width: `${(p.seconds / TOTAL) * 100}%`, background: p.color, opacity: 0.55 }} />
-          ))}
-          {/* progress: scaled rather than resized, so it doesn't trigger layout every frame */}
-          <span className="absolute inset-0 origin-left bg-ink/25" style={{ transform: `scaleX(${t / TOTAL})` }} />
+        {/* the timeline, to scale, and a scrubber over it */}
+        <div className="relative rounded-full has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-4 has-[input:focus-visible]:outline-ink">
+          <div className="relative flex h-3 overflow-hidden rounded-full bg-surface-2">
+            {PHASES.map((p) => (
+              <span key={p.key} className="h-full border-r border-surface last:border-r-0" style={{ width: `${(p.seconds / TOTAL) * 100}%`, background: p.color, opacity: 0.55 }} />
+            ))}
+            {/* progress: scaled rather than resized, so it doesn't trigger layout every frame */}
+            <span className="absolute inset-0 origin-left bg-ink/25" style={{ transform: `scaleX(${t / TOTAL})` }} />
+          </div>
+          {/* the playhead rides on a full-width layer, so a percentage translate moves it across the bar */}
+          <span aria-hidden className="pointer-events-none absolute inset-0" style={{ transform: `translateX(${(t / TOTAL) * 100}%)` }}>
+            <span className="absolute top-1/2 left-0 size-3.5 -translate-1/2 rounded-full bg-ink shadow-sm ring-2 ring-surface" />
+          </span>
+          <input
+            type="range"
+            min={0}
+            max={TOTAL}
+            step={0.1}
+            value={t}
+            onChange={(e) => {
+              setPlaying(false);
+              setT(Number(e.target.value));
+            }}
+            aria-label="Time in the pit lane"
+            aria-valuetext={`${t.toFixed(1)} seconds: ${current.label}`}
+            className="absolute inset-x-0 top-1/2 h-11 w-full -translate-y-1/2 cursor-pointer opacity-0"
+          />
         </div>
         <ol className="mt-3 grid grid-cols-3 gap-3 text-sm">
           {PHASES.map((p) => (
@@ -192,14 +194,13 @@ export function PitStopTimeline() {
             <span className="font-mono text-xs text-ink-3">s</span>
           </p>
         </div>
-        <button
-          type="button"
-          onClick={play}
-          disabled={playing}
-          className="relative before:absolute before:-inset-1.5 before:content-[''] h-8 min-w-[8.5rem] rounded-full bg-ink px-4 text-xs font-medium text-bg transition-transform duration-150 active:scale-[0.97] disabled:opacity-60"
-        >
-          {playing ? "Pitting…" : t >= TOTAL ? "Replay pit stop" : "Box, box!"}
-        </button>
+        <PlayButton
+          playing={playing}
+          ended={t >= TOTAL}
+          onClick={playing ? () => setPlaying(false) : play}
+          // the radio call only makes sense before the car comes in
+          labels={{ play: t > 0 ? "Play" : "Box, box!", pause: "Pause", replay: "Replay pit stop" }}
+        />
       </div>
     </div>
   );

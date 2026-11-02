@@ -3,6 +3,7 @@
 import { useReducedMotion } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
 import { MiniCar } from "./MiniCar";
+import { PlayButton, usePlayback } from "@/components/Playback";
 import { grid } from "@/lib/teams";
 
 /*
@@ -59,9 +60,6 @@ export function SafetyCarSim() {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const reduced = useReducedMotion();
   const [mode, setMode] = useState<Mode>("green");
-  const [inView, setInView] = useState(false);
-  const [paused, setPaused] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
   const carRefs = useRef<(SVGGElement | null)[]>([]);
   const scRef = useRef<SVGGElement>(null);
   const spreadRef = useRef<HTMLSpanElement>(null);
@@ -96,12 +94,25 @@ export function SafetyCarSim() {
     if (spreadRef.current) spreadRef.current.textContent = ((s.pos[0] - s.pos[s.pos.length - 1]) / RACE_MS).toFixed(1);
   };
 
+  const {
+    ref: rootRef,
+    playing,
+    setPlaying,
+  } = usePlayback({
+    autoplay: true,
+    onFrame: (dt) => {
+      const sub = (dt * TIME_SCALE) / 4;
+      for (let k = 0; k < 4; k++) step(sub);
+      draw();
+    },
+  });
+
   const choose = (m: Mode) => {
     if (m === "sc" && modeRef.current !== "sc") sim.current.sc = sim.current.pos[0] + 260; // pulls out just ahead of the leader
     modeRef.current = m;
     setMode(m);
-    if (reduced) {
-      // No animation: jump straight to how the field looks a minute or so later.
+    if (reduced && !playing) {
+      // Not moving: jump straight to how the field looks a minute or so later.
       for (let i = 0; i < 2000; i++) step(0.05);
       draw();
     }
@@ -114,30 +125,8 @@ export function SafetyCarSim() {
     draw();
   };
 
-  useEffect(() => {
-    const el = rootRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.2 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  useEffect(() => {
-    draw();
-    if (!inView || reduced || paused) return;
-    let raf = 0;
-    let last = -1;
-    const tick = (now: number) => {
-      if (last < 0) last = now;
-      const dt = (Math.min(0.05, (now - last) / 1000) * TIME_SCALE) / 4;
-      last = now;
-      for (let k = 0; k < 4; k++) step(dt);
-      draw();
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [inView, reduced, paused]);
+  // place the cars before they move
+  useEffect(() => draw(), []);
 
   return (
     <div ref={rootRef} className="max-w-3xl overflow-hidden rounded-2xl border border-line bg-surface">
@@ -171,25 +160,7 @@ export function SafetyCarSim() {
           >
             Spread them out again
           </button>
-          {!reduced && (
-            <button
-              type="button"
-              onClick={() => setPaused((p) => !p)}
-              aria-label={paused ? "Play animation" : "Pause animation"}
-              className="relative before:absolute before:-inset-1.5 before:content-[''] grid size-8 shrink-0 place-items-center rounded-full border border-line-strong text-ink-2 transition-[color,transform] duration-150 hover:text-ink active:scale-[0.94]"
-            >
-              {paused ? (
-                <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden>
-                  <path d="M2.5 1.2v7.6a.5.5 0 0 0 .76.43l6.1-3.8a.5.5 0 0 0 0-.86l-6.1-3.8A.5.5 0 0 0 2.5 1.2Z" fill="currentColor" />
-                </svg>
-              ) : (
-                <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden>
-                  <rect x="1.5" y="1" width="2.4" height="8" rx="0.6" fill="currentColor" />
-                  <rect x="6.1" y="1" width="2.4" height="8" rx="0.6" fill="currentColor" />
-                </svg>
-              )}
-            </button>
-          )}
+          <PlayButton playing={playing} onClick={() => setPlaying(!playing)} />
         </div>
       </div>
 

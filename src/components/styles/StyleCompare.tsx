@@ -1,9 +1,9 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Car } from "@/components/corners/Car";
 import { stateAt } from "@/components/corners/CornerSim";
+import { PlayButton, usePlayback } from "@/components/Playback";
 import { SpeedUnitLabel, SpeedValue } from "@/components/units";
 import type { SimResult } from "@/lib/track/sim";
 
@@ -28,35 +28,25 @@ const CAR_SCALE = 1.7; // drawn larger than life so the cars read at this zoom
 const CHART = { w: 600, h: 150, padL: 8, padR: 8, padT: 10, padB: 6 };
 
 export function StyleCompare({ corners }: { corners: StyleCorner[] }) {
-  const reduced = useReducedMotion();
   const uid = useId().replace(/:/g, "");
   const [cornerId, setCornerId] = useState(corners[0].id);
   // the clip starts just before the braking zone, where the cars come into frame
   const startOf = (c: StyleCorner) => c.u.samples.t[Math.max(0, c.u.markers.brake - 9)];
   const [t, setT] = useState(() => startOf(corners[0]));
-  const [playing, setPlaying] = useState(false);
   const corner = corners.find((c) => c.id === cornerId)!;
   const end = Math.max(corner.u.duration, corner.v.duration);
   const start = startOf(corner);
 
   // Play from wherever the scrubber was when Play was pressed, a little faster
   // than real time, and stop at the end.
-  const startAt = useRef(0);
-  useEffect(() => {
-    if (!playing) return;
-    let raf = 0;
-    let last = performance.now();
-    let clock = startAt.current;
-    const tick = (now: number) => {
-      clock = Math.min(end, clock + ((now - last) / 1000) * PLAYBACK);
-      last = now;
-      setT(clock);
-      if (clock >= end) setPlaying(false);
-      else raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [playing, end]);
+  const clock = useRef(0);
+  const { ref, playing, setPlaying } = usePlayback({
+    onFrame: (dt) => {
+      clock.current = Math.min(end, clock.current + dt * PLAYBACK);
+      setT(clock.current);
+      return clock.current < end;
+    },
+  });
 
   const pick = (id: string) => {
     setCornerId(id);
@@ -64,13 +54,8 @@ export function StyleCompare({ corners }: { corners: StyleCorner[] }) {
     setT(startOf(corners.find((c) => c.id === id)!));
   };
   const play = () => {
-    // with reduced motion, skip the animation and show where the cars finish
-    if (reduced) {
-      setT(end);
-      return;
-    }
-    startAt.current = t >= end ? start : t;
-    setT(startAt.current);
+    clock.current = t >= end ? start : t;
+    setT(clock.current);
     setPlaying(true);
   };
 
@@ -90,7 +75,7 @@ export function StyleCompare({ corners }: { corners: StyleCorner[] }) {
   const trace = (r: SimResult) => r.samples.s.map((s, i) => `${cx(s).toFixed(1)},${cy(r.samples.kmh[i]).toFixed(1)}`).join(" ");
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+    <div ref={ref} className="overflow-hidden rounded-2xl border border-line bg-surface">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
         <div role="group" aria-label="Corner" className="flex rounded-full border border-line-strong p-0.5">
           {corners.map((c) => (
@@ -157,13 +142,7 @@ export function StyleCompare({ corners }: { corners: StyleCorner[] }) {
       </svg>
 
       <div className="flex flex-wrap items-center gap-3 border-t border-line px-4 py-3">
-        <button
-          type="button"
-          onClick={playing ? () => setPlaying(false) : play}
-          className="inline-flex h-11 min-w-24 items-center justify-center gap-2 rounded-full bg-ink px-4 text-xs font-medium text-bg transition-transform duration-150 ease-out active:scale-[0.97]"
-        >
-          {playing ? "Pause" : t >= end ? "Replay" : "Play"}
-        </button>
+        <PlayButton playing={playing} ended={t >= end} onClick={playing ? () => setPlaying(false) : play} labels={{ play: "Play", pause: "Pause", replay: "Replay" }} />
         <input
           type="range"
           min={start}
@@ -179,7 +158,7 @@ export function StyleCompare({ corners }: { corners: StyleCorner[] }) {
           className="h-11 min-w-40 flex-1 accent-[var(--ink)]"
         />
         {/* fixed width on wider screens, so the scrubber doesn't stretch as this text changes */}
-        <p className="w-full text-sm text-ink-2 tnum sm:w-56 sm:text-right" aria-live={reduced || !playing ? "polite" : "off"}>
+        <p className="w-full text-sm text-ink-2 tnum sm:w-56 sm:text-right" aria-live={playing ? "off" : "polite"}>
           {t >= end
             ? winner
               ? `${STYLES[winner].name} is quicker by ${Math.abs(corner.u.duration - corner.v.duration).toFixed(2)} s`

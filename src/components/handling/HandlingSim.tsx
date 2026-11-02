@@ -4,6 +4,7 @@ import { useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { CAR_LENGTH, Car, WHEELS } from "@/components/corners/Car";
 import { stateAt } from "@/components/corners/CornerSim";
+import { PlayButton, usePlayback } from "@/components/Playback";
 import type { SimResult } from "@/lib/track/sim";
 
 /*
@@ -46,11 +47,7 @@ export function HandlingSim({ data, label }: Props) {
   // Front wing: more wing = more front grip = towards oversteer.
   const [wing, setWing] = useState(0.15);
   const balance = (wing - 0.5) * 2;
-  const [choice, setChoice] = useState<boolean | null>(null);
-  const playing = choice ?? !reduced;
-  const [inView, setInView] = useState(false);
 
-  const rootRef = useRef<HTMLDivElement>(null);
   const carRef = useRef<SVGGElement>(null);
   const wheelLRef = useRef<SVGGElement>(null);
   const wheelRRef = useRef<SVGGElement>(null);
@@ -175,45 +172,37 @@ export function HandlingSim({ data, label }: Props) {
     [carScale, duration, samples, shape],
   );
 
-  useEffect(() => {
-    const el = rootRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.2 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  // Balance changes take effect from the next lap; when paused, redraw now.
-  useEffect(() => {
-    balanceRef.current = balance;
-    if (!playing || !inView) draw(timeRef.current);
-  }, [balance, playing, inView, draw]);
-
-  useEffect(() => {
-    // With reduced motion, rest on the moment the slide is biggest.
-    if (reduced && timeRef.current === 0) {
-      const peak = shape.rot.indexOf(Math.max(...shape.rot));
-      timeRef.current = samples.t[peak];
-    }
-    draw(timeRef.current);
-    if (!playing || !inView) return;
-    let raf = 0;
-    let last = -1;
-    const tick = (now: number) => {
-      if (last < 0) last = now;
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
+  const {
+    ref: rootRef,
+    playing,
+    running,
+    setPlaying,
+  } = usePlayback({
+    autoplay: true,
+    onFrame: (dt) => {
       timeRef.current += dt * RATE;
       if (timeRef.current > duration + HOLD) {
         timeRef.current = 0;
         skids.current = freshSkids();
       }
       draw(timeRef.current);
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [playing, inView, draw, duration, reduced, samples.t, shape.rot]);
+    },
+  });
+
+  // Balance changes take effect from the next lap; when paused, redraw now.
+  useEffect(() => {
+    balanceRef.current = balance;
+    if (!running) draw(timeRef.current);
+  }, [balance, running, draw]);
+
+  // With reduced motion, rest on the moment the slide is biggest.
+  useEffect(() => {
+    if (reduced && timeRef.current === 0) {
+      const peak = shape.rot.indexOf(Math.max(...shape.rot));
+      timeRef.current = samples.t[peak];
+    }
+    draw(timeRef.current);
+  }, [draw, reduced, samples.t, shape.rot]);
 
   const preset = (w: number) => {
     setWing(w);
@@ -221,7 +210,7 @@ export function HandlingSim({ data, label }: Props) {
     timeRef.current = 0;
     skids.current = freshSkids();
     // If paused, show the reset now (picking the current preset again changes no state).
-    if (!playing || !inView) {
+    if (!running) {
       balanceRef.current = (w - 0.5) * 2;
       draw(0);
     }
@@ -253,23 +242,7 @@ export function HandlingSim({ data, label }: Props) {
             </button>
           ))}
         </div>
-        <button
-          type="button"
-          onClick={() => setChoice(!playing)}
-          aria-label={playing ? "Pause animation" : "Play animation"}
-          className="relative grid size-8 shrink-0 place-items-center rounded-full border border-line-strong text-ink-2 transition-[color,transform] duration-150 before:absolute before:-inset-1.5 before:content-[''] hover:text-ink active:scale-[0.94]"
-        >
-          {playing ? (
-            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden>
-              <rect x="1.5" y="1" width="2.4" height="8" rx="0.6" fill="currentColor" />
-              <rect x="6.1" y="1" width="2.4" height="8" rx="0.6" fill="currentColor" />
-            </svg>
-          ) : (
-            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden>
-              <path d="M2.5 1.2v7.6a.5.5 0 0 0 .76.43l6.1-3.8a.5.5 0 0 0 0-.86l-6.1-3.8A.5.5 0 0 0 2.5 1.2Z" fill="currentColor" />
-            </svg>
-          )}
-        </button>
+        <PlayButton playing={playing} onClick={() => setPlaying(!playing)} />
       </div>
 
       <div className="relative">
