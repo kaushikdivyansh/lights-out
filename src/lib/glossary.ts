@@ -161,6 +161,24 @@ export const glossary = {
     definition: "Steering the opposite way to the corner to catch a car whose rear is sliding out. Also called opposite lock.",
     chapter: "handling",
   },
+  "trail-braking": {
+    term: "Trail braking",
+    group: "car",
+    definition: "Easing off the brake while turning into a corner, rather than finishing all the braking in a straight line. It keeps weight on the front tyres so the car turns in.",
+    chapter: "driving-styles",
+  },
+  "pointy-front": {
+    term: "Pointy front end",
+    group: "car",
+    definition: "A car that turns in very quickly with only a little steering. It feels sharp, but the back of the car can snap away.",
+    chapter: "driving-styles",
+  },
+  setup: {
+    term: "Setup",
+    group: "car",
+    definition: "How a team adjusts the car for a track and a driver: wing angles, suspension stiffness, ride height and more. Small changes alter how the car feels.",
+    chapter: "driving-styles",
+  },
   "grip-circle": {
     term: "Grip circle",
     group: "car",
@@ -204,6 +222,18 @@ export const glossary = {
     term: "Recharge",
     group: "rules",
     definition: "Refilling the battery by harvesting energy when the car brakes or the driver lifts off the throttle.",
+  },
+  "lift-and-coast": {
+    term: "Lift and coast",
+    group: "rules",
+    definition: "Lifting off the throttle a little before the braking zone and coasting, so the car can recharge its battery (or save fuel and brakes). It costs a little time on that straight.",
+    chapter: "driving-styles",
+  },
+  "super-clipping": {
+    term: "Super clipping",
+    group: "rules",
+    definition: "New for 2026: near the end of some straights the car recharges its battery even with the throttle flat, so it slows down before the driver brakes.",
+    chapter: "driving-styles",
   },
   drs: {
     term: "DRS",
