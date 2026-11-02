@@ -1,8 +1,8 @@
 "use client";
 
 import { useReducedMotion } from "motion/react";
-import { useEffect, useId, useRef, useState } from "react";
-import { Car } from "@/components/corners/Car";
+import { useEffect, useRef, useState } from "react";
+import { MiniCar } from "./MiniCar";
 import { season } from "@/lib/season";
 
 /*
@@ -58,7 +58,6 @@ const ease = (v: number) => {
 };
 
 export function PitStopTimeline() {
-  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const reduced = useReducedMotion();
   const [playing, setPlaying] = useState(false);
   const [t, setT] = useState(0);
@@ -143,7 +142,7 @@ export function PitStopTimeline() {
         })}
 
         <g transform={`translate(${LANE.from + along * (LANE.to - LANE.from)} ${BOX.y}) scale(${CAR_SCALE})`}>
-          <Car uid={uid} />
+          <MiniCar />
         </g>
 
         {/* the crew wait either side of the car's path, step in as it stops, and step back to let it go */}

@@ -2,7 +2,7 @@
 
 import { useReducedMotion } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
-import { Car } from "@/components/corners/Car";
+import { MiniCar } from "./MiniCar";
 import { grid } from "@/lib/teams";
 
 /*
@@ -238,7 +238,7 @@ export function SafetyCarSim() {
             }}
           >
             <g transform={`scale(${CAR_SCALE})`}>
-              <Car uid={`${uid}-${team.slug}`} livery={team.color} />
+              <MiniCar livery={team.color} />
             </g>
           </g>
         ))}

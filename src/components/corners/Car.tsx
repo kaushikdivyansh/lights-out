@@ -37,53 +37,10 @@ type Props = {
   leftWheel?: Ref<SVGGElement>;
   rightWheel?: Ref<SVGGElement>;
   brakeGlow?: Ref<SVGGElement>;
-  /**
-   * Paint the bodywork in a team colour (any CSS colour). The lighting is kept by
-   * mixing the colour towards black and white. Without it, the site's own white
-   * and red car.
-   */
-  livery?: string;
 };
 
-/** The body and accent gradients' stops: offset and colour. */
-function liveryStops(livery: string | undefined) {
-  if (!livery) {
-    return {
-      body: [
-        [0, "oklch(0.6 0.005 270)"],
-        [0.28, "oklch(0.9 0.004 270)"],
-        [0.42, "oklch(0.99 0.002 270)"],
-        [0.62, "oklch(0.86 0.004 270)"],
-        [1, "oklch(0.5 0.006 270)"],
-      ],
-      accent: [
-        [0, "oklch(0.45 0.17 27)"],
-        [0.4, "oklch(0.7 0.21 27)"],
-        [1, "oklch(0.4 0.15 27)"],
-      ],
-    } as const;
-  }
-  const mix = (amount: number, toward: "black" | "white") => `color-mix(in oklch, ${livery}, ${toward} ${amount}%)`;
-  return {
-    body: [
-      [0, mix(45, "black")],
-      [0.28, mix(8, "white")],
-      [0.42, mix(30, "white")],
-      [0.62, livery],
-      [1, mix(50, "black")],
-    ],
-    // the accent goes dark on a team car, like the carbon and sponsor panels on real liveries
-    accent: [
-      [0, "#0c0c0e"],
-      [0.4, "#2a2a30"],
-      [1, "#0c0c0e"],
-    ],
-  } as const;
-}
-
-export function Car({ uid, leftWheel, rightWheel, brakeGlow, livery }: Props) {
+export function Car({ uid, leftWheel, rightWheel, brakeGlow }: Props) {
   const id = (name: string) => `${uid}-car-${name}`;
-  const stops = liveryStops(livery);
   const url = (name: string) => `url(#${id(name)})`;
   const frontY = HALF_WIDTH - FRONT_TYRE.width / 2;
   const rearY = HALF_WIDTH - REAR_TYRE.width / 2;
@@ -93,14 +50,16 @@ export function Car({ uid, leftWheel, rightWheel, brakeGlow, livery }: Props) {
       <defs>
         {/* bodywork: rounded, lit from the top-left */}
         <linearGradient id={id("body")} gradientUnits="userSpaceOnUse" x1="0" y1="-0.7" x2="0" y2="0.7">
-          {stops.body.map(([offset, color]) => (
-            <stop key={offset} offset={offset} style={{ stopColor: color }} />
-          ))}
+          <stop offset="0" stopColor="oklch(0.6 0.005 270)" />
+          <stop offset="0.28" stopColor="oklch(0.9 0.004 270)" />
+          <stop offset="0.42" stopColor="oklch(0.99 0.002 270)" />
+          <stop offset="0.62" stopColor="oklch(0.86 0.004 270)" />
+          <stop offset="1" stopColor="oklch(0.5 0.006 270)" />
         </linearGradient>
         <linearGradient id={id("accent")} gradientUnits="userSpaceOnUse" x1="0" y1="-0.7" x2="0" y2="0.7">
-          {stops.accent.map(([offset, color]) => (
-            <stop key={offset} offset={offset} style={{ stopColor: color }} />
-          ))}
+          <stop offset="0" stopColor="oklch(0.45 0.17 27)" />
+          <stop offset="0.4" stopColor="oklch(0.7 0.21 27)" />
+          <stop offset="1" stopColor="oklch(0.4 0.15 27)" />
         </linearGradient>
         <linearGradient id={id("tyre")} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#060607" />
