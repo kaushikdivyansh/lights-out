@@ -13,7 +13,8 @@ Opaque frames are a fraction of the size of transparent ones, and lossy alpha
 bands the soft shadows. The web player maps scroll position to a frame number.
 
 Pass --only 0,10,20 to render just those frames, --clips-only for the wing clips,
---resume to pick up an interrupted run, or --hero for the wide home-page hero.
+--resume to pick up an interrupted run, --hero for the wide home-page hero, or
+--labels to write where each step's labels point (src/lib/car-labels.json).
 """
 
 import argparse
@@ -22,7 +23,10 @@ import os
 import subprocess
 import sys
 
+import json
+
 import bpy
+from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -73,6 +77,109 @@ STEPS = [
     dict(id="together", explode=0, focus=[], cam=(-5.6, -5.4, 1.95), target=(0.1, 0, 0.4)),
 ]
 CLIPS = {"front-wing": 2, "rear-wing": 7}
+
+# Labels drawn over each step's pose on the page: what they say, and the objects
+# they point at (by name or name prefix; the right-hand side faces the camera).
+# The anchor is the top-centre of those objects' combined bounding box.
+LABELS = {
+    "apart": [
+        ("Front wing", ["fw_main"]),
+        ("Nose", ["nose"]),
+        ("Survival cell", ["survival_cell"]),
+        ("Power unit", ["pu_crankcase"]),
+        ("Engine cover", ["engine_cover"]),
+        ("Sidepods", ["sidepod_r"]),
+        ("Floor", ["floor"]),
+        ("Rear wing", ["rw_main"]),
+        ("Wheels", ["tyre_front_r"]),
+    ],
+    "front-wing": [
+        ("Main plane", ["fw_main"]),
+        ("Moving flaps", ["fw_flap2_-1"]),
+        ("Endplate", ["fw_endplate_-1"]),
+        ("Nose", ["nose"]),
+    ],
+    "cell": [
+        ("Halo", ["halo"]),
+        ("Driver", ["helmet"]),
+        ("Mirror", ["mirror_-1"]),
+        ("Survival cell", ["survival_cell"]),
+    ],
+    "power-unit": [
+        ("V6 engine", ["pu_bank_-1", "pu_bank_1"]),
+        ("Turbo", ["pu_turbo"]),
+        ("Electric motor", ["pu_mgu_k"]),
+        ("Battery", ["pu_battery"]),
+        ("Gearbox", ["gearbox"]),
+    ],
+    "sidepods": [
+        ("Radiator inlet", ["sidepod_inlet_r"]),
+        ("Cooling louvres", ["louvre_r_"]),
+        ("Sidepod", ["sidepod_r"]),
+    ],
+    "floor": [
+        ("Floor board", ["floor_board_-1"]),
+        ("Plank", ["plank"]),
+        ("Diffuser", ["diffuser"]),
+    ],
+    "rear-wing": [
+        ("Moving flap", ["rw_flap"]),
+        ("Main plane", ["rw_main"]),
+        ("Endplate", ["rw_endplate_-1"]),
+        ("Rain light", ["rain_light"]),
+    ],
+    "wheels": [
+        ("Tyre", ["tyre_front_r"]),
+        ("Brake disc", ["brake_front_r"]),
+        ("Brake duct", ["brake_scoop_front_r"]),
+    ],
+}
+
+
+def label_anchors(cam, step_id):
+    """
+    Where each of a step's labels points, as a fraction of the frame (0,0 top left).
+    The point is on the part where the camera can see it: cast a ray from the camera
+    at points across the part, keep the ones that reach it before anything else, and
+    take the one nearest the middle of what's visible. (The middle of the part's
+    bounding box can float off it: the floor's lands on the sidepod.) Faded parts are
+    see-through in the render, so rays pass through them.
+    """
+    scene = bpy.context.scene
+    faded = [o for o in scene.objects if o.type == "MESH" and o.get("dim", 0.0) >= 0.5 and not o.hide_viewport]
+    for o in faded:
+        o.hide_viewport = True
+    bpy.context.view_layer.update()
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    eye = cam.matrix_world.translation
+    out = []
+    try:
+        for text, names in LABELS.get(step_id, []):
+            objs = [o for o in scene.objects if any(o.name == n or o.name.startswith(n) for n in names)]
+            assert objs, f"no objects for label {text!r}"
+            ours = {o.name for o in objs}
+            seen = []
+            for o in objs:
+                mesh = o.evaluated_get(depsgraph).to_mesh()
+                every = max(1, len(mesh.polygons) // 600)
+                for poly in list(mesh.polygons)[::every]:
+                    d = o.matrix_world @ poly.center - eye
+                    hit, loc, _, _, obj, _ = scene.ray_cast(depsgraph, eye, d.normalized(), distance=d.length + 0.01)
+                    if hit and obj.name in ours:
+                        seen.append(loc.copy())
+                o.evaluated_get(depsgraph).to_mesh_clear()
+            if not seen:
+                print(f"  {step_id}: {text!r} is hidden, pointing at its middle", flush=True)
+                seen = [sum((o.matrix_world.translation for o in objs), Vector()) / len(objs)]
+            on_screen = [world_to_camera_view(scene, cam, p) for p in seen]
+            mid = sum(on_screen, Vector()) / len(on_screen)
+            p = min(on_screen, key=lambda q: (q.x - mid.x) ** 2 + (q.y - mid.y) ** 2)
+            out.append({"text": text, "x": round(p.x, 4), "y": round(1 - p.y, 4), "inFrame": bool(p.z > 0 and 0.02 < p.x < 0.98 and 0.02 < p.y < 0.98)})
+    finally:
+        for o in faded:
+            o.hide_viewport = False
+    return out
+
 
 # The home page hero: the assembled car in a wide frame (--hero).
 HERO = dict(cam=(7.9, -5.6, 1.55), target=(0.05, 0, 0.45), size=(2400, 1000))
@@ -240,6 +347,8 @@ def main():
     ap.add_argument("--no-clips", action="store_true")
     ap.add_argument("--resume", action="store_true", help="skip frames already written in every set")
     ap.add_argument("--hero", action="store_true", help="render only the wide home-page hero")
+    ap.add_argument("--labels", action="store_true", help="only write where each step's labels point (no rendering)")
+    ap.add_argument("--labels-out", default=os.path.join(HERE, "..", "src", "lib", "car-labels.json"))
     ap.add_argument("--hero-out", default=os.path.join(HERE, "..", "public", "car", "hero"))
     args = ap.parse_args(argv)
 
@@ -254,6 +363,20 @@ def main():
     cam = make_camera()
     os.makedirs(args.work, exist_ok=True)
     out = os.path.abspath(args.out)
+
+    if args.labels:
+        labels = {}
+        for i, step in enumerate(STEPS):
+            st = state_at(i * FRAMES_PER_STEP)
+            pose(parts, st)
+            aim(cam, st["cam"], st["target"])
+            if step["id"] in LABELS:
+                labels[step["id"]] = label_anchors(cam, step["id"])
+        with open(os.path.abspath(args.labels_out), "w") as f:
+            json.dump(labels, f, indent=2)
+            f.write("\n")
+        print("DONE labels", flush=True)
+        return
 
     if args.hero:
         scene.render.resolution_x, scene.render.resolution_y = HERO["size"]
