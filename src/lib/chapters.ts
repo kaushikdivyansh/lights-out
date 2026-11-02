@@ -76,7 +76,7 @@ export const chapters: Chapter[] = [
     title: "Driving styles",
     blurb: "Late brakers, smooth operators, and why two drivers can’t share a setup.",
     part: "driving",
-    ready: false,
+    ready: true,
   },
 ];
 

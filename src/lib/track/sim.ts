@@ -65,18 +65,32 @@ const V_TOP = 93; // ~335 km/h
 const POWER_TO_MASS = 940; // W/kg, roughly 750 kW over 800 kg
 const DRAG = 0.00105; // drag deceleration per (m/s)^2
 const FRAME_ASPECT = 16 / 10;
+// How strongly a V-shaped line avoids turning away from the middle of a bend.
+// Tuned so the two lines come out level in a hairpin onto a long straight, while
+// the U line is clearly faster through a fast corner: neither style always wins.
+const V_SHARPNESS = 8;
+const V_APEX = 0.55; // where in the bend the turning bunches up (0 entry, 1 exit)
+const V_SPREAD = 0.4; // how wide that zone is, as a share of the bend
 
 type Pt = { x: number; y: number };
 
+/**
+ * How the driver shapes the corner. "u" is the minimum-curvature line: one
+ * round, even arc that carries speed. "v" brakes deeper in a straight line,
+ * turns the car sharply around the apex and straightens the exit early, so it
+ * can get back on the power sooner.
+ */
+export type CornerStyle = "u" | "v";
+
 export function simulateCorner(
   segments: readonly Segment[],
-  opts: { entryKmh: number; halfWidth?: number; ds?: number },
+  opts: { entryKmh: number; halfWidth?: number; ds?: number; style?: CornerStyle },
 ): SimResult {
   const halfWidth = opts.halfWidth ?? 6.5;
   const ds = opts.ds ?? 2;
 
   const center = buildCenterline(segments, ds);
-  const { offsets, clamped } = minimumCurvatureLine(center, halfWidth - 1.1);
+  const { offsets, clamped } = minimumCurvatureLine(center, halfWidth - 1.1, opts.style === "v" ? vWeights(center.curvature) : undefined);
 
   // Rotate everything so the corner fills a 16:10 frame.
   const rot = bestRotation(center.pts, halfWidth);
@@ -100,16 +114,27 @@ export function simulateCorner(
   const kappa = smooth(lineCurvature(line, 2), 4);
   const vLim = kappa.map((k) => cornerSpeed(Math.abs(k)));
 
+  // With a style, the tyres share their grip between turning and braking or
+  // accelerating (the grip circle): the harder the car corners, the less it can
+  // brake or accelerate. That trade-off is what separates a V line from a U.
+  // Without one, the original, simpler model is kept so earlier chapters don't change.
+  const share = (i: number, speed: number) => {
+    if (!opts.style) return 1;
+    const lat = speed ** 2 * Math.abs(kappa[i]);
+    const max = G * (MU + AERO * speed ** 2);
+    return Math.sqrt(Math.max(0.04, 1 - (lat / max) ** 2));
+  };
+
   const v = new Array<number>(n);
   v[0] = Math.min(opts.entryKmh / 3.6, vLim[0]);
   for (let i = 1; i < n; i++) {
     const step = s[i] - s[i - 1];
-    const a = Math.max(0, Math.min(G * 1.3, POWER_TO_MASS / Math.max(v[i - 1], 1)) - DRAG * v[i - 1] ** 2);
+    const a = Math.max(0, Math.min(G * 1.3 * share(i - 1, v[i - 1]), POWER_TO_MASS / Math.max(v[i - 1], 1)) - DRAG * v[i - 1] ** 2);
     v[i] = Math.min(vLim[i], Math.sqrt(v[i - 1] ** 2 + 2 * a * step), V_TOP);
   }
   for (let i = n - 2; i >= 0; i--) {
     const step = s[i + 1] - s[i];
-    const brake = G * (2.0 + 4.5e-4 * v[i + 1] ** 2);
+    const brake = G * (2.0 + 4.5e-4 * v[i + 1] ** 2) * share(i + 1, v[i + 1]);
     v[i] = Math.min(v[i], Math.sqrt(v[i + 1] ** 2 + 2 * brake * step));
   }
 
@@ -304,7 +329,7 @@ function buildCenterline(segments: readonly Segment[], ds: number) {
  * box-constrained QP solved with an active-set loop. The system is
  * pentadiagonal, so every solve is O(n).
  */
-function minimumCurvatureLine(center: ReturnType<typeof buildCenterline>, limit: number) {
+function minimumCurvatureLine(center: ReturnType<typeof buildCenterline>, limit: number, weights?: number[]) {
   const { pts, heading, curvature } = center;
   const n = pts.length;
   const nx = heading.map((h) => -Math.sin(h));
@@ -327,7 +352,7 @@ function minimumCurvatureLine(center: ReturnType<typeof buildCenterline>, limit:
   for (let j = 1; j < n - 1; j++) {
     const dx = pts[j - 1].x - 2 * pts[j].x + pts[j + 1].x;
     const dy = pts[j - 1].y - 2 * pts[j].y + pts[j + 1].y;
-    addTerm([j - 1, j, j + 1], [1, -2, 1], dx, dy, 1);
+    addTerm([j - 1, j, j + 1], [1, -2, 1], dx, dy, weights?.[j] ?? 1);
   }
   for (let i = 0; i < n; i++) A[i][W] += 1e-6;
 
@@ -349,6 +374,23 @@ function minimumCurvatureLine(center: ReturnType<typeof buildCenterline>, limit:
   o = solveActiveSet(A, b, state, pinned, limit, W);
 
   return { offsets: Array.from(o), clamped: Array.from(state) };
+}
+
+/**
+ * Curvature weights for a V-shaped line: turning is cheap in the middle of each
+ * bend and grows steadily dearer towards its ends and along the straights, so
+ * the optimiser bunches the steering up around the apex.
+ */
+function vWeights(curvature: number[]) {
+  const arcs = runsOf(curvature).filter((r) => r.value !== 0);
+  return curvature.map((_, j) => {
+    let d = Infinity;
+    for (const a of arcs) {
+      const mid = a.from + V_APEX * (a.to - a.from);
+      d = Math.min(d, Math.abs(j - mid) / Math.max(1, V_SPREAD * (a.to - a.from)));
+    }
+    return 1 + V_SHARPNESS * Math.min(1.6, d) ** 2;
+  });
 }
 
 function solveActiveSet(A: Float64Array[], b: Float64Array, state: Int8Array, pinned: Uint8Array, limit: number, W: number) {
