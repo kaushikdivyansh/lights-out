@@ -332,7 +332,7 @@ export function CornerSim({ data, variant = "card", steps, label }: Props) {
       ))}
 
       {/* white edge lines, asphalt, grain and the darker rubbered-in racing line */}
-      <path d={data.centerPath} fill="none" stroke="oklch(0.92 0 0 / 0.8)" strokeWidth={data.halfWidth * 2 + 0.6} strokeLinejoin="round" />
+      <path d={data.centerPath} fill="none" stroke="var(--track-edge)" strokeWidth={data.halfWidth * 2 + 0.6} strokeLinejoin="round" />
       <path d={data.centerPath} fill="none" stroke="var(--asphalt)" strokeWidth={data.halfWidth * 2} strokeLinejoin="round" />
       <path d={data.centerPath} fill="none" stroke={`url(#${uid}-grain)`} strokeWidth={data.halfWidth * 2} strokeLinejoin="round" />
       <path d={data.linePath} fill="none" stroke="black" strokeOpacity={0.22} strokeWidth={2.2} strokeLinecap="round" />

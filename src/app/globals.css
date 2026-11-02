@@ -8,6 +8,11 @@
   Track colours (asphalt, grass, kerbs) stay realistic in both themes. The
   phase colours (--brake, --throttle, --coast) are paint for graphics; their
   -ink variants are darker in light mode so text stays readable.
+
+  Driver inputs use one scheme everywhere: brake red, throttle green, coast
+  yellow, steering blue. Two things compared side by side (two lines, two
+  drivers) are series 1, blue, and series 2, orange: a pair that stays apart
+  for colour-blind readers too, and the graphics label them as well.
 */
 :root {
   color-scheme: light dark;
@@ -30,6 +35,13 @@
   --brake-ink: light-dark(oklch(0.52 0.2 27), oklch(0.64 0.22 27));
   --throttle-ink: light-dark(oklch(0.48 0.13 150), oklch(0.8 0.17 150));
   --coast-ink: light-dark(oklch(0.52 0.12 70), oklch(0.84 0.15 85));
+  --steer: light-dark(oklch(0.55 0.15 245), oklch(0.72 0.13 240));
+
+  /* Series paint stays bright, since it is drawn on the track in both themes; -ink is for lines and text on the card. */
+  --series-1: oklch(0.72 0.15 240);
+  --series-2: oklch(0.78 0.16 65);
+  --series-1-ink: light-dark(oklch(0.52 0.15 245), oklch(0.72 0.15 240));
+  --series-2-ink: light-dark(oklch(0.6 0.16 55), oklch(0.78 0.16 65));
 
   --asphalt: light-dark(oklch(0.36 0.004 270), oklch(0.27 0.004 270));
   --asphalt-edge: light-dark(oklch(0.5 0.004 270), oklch(0.36 0.004 270));
@@ -39,6 +51,14 @@
   --grass-stripe: light-dark(oklch(0.75 0.085 140), oklch(0.215 0.024 150));
   --gravel: light-dark(oklch(0.84 0.04 80), oklch(0.36 0.025 75));
   --car: oklch(0.95 0.004 270);
+  /* the white line painted along each edge of the track */
+  --track-edge: oklch(0.92 0 0 / 0.8);
+
+  /* Hardware drawn as it looks in life, so the same in both themes: tyres, carbon, the start-light gantry. */
+  --rubber: oklch(0.155 0.004 286);
+  --carbon: oklch(0.195 0.006 286);
+  --carbon-edge: oklch(0.285 0.009 286);
+  --lamp-red: oklch(0.62 0.24 27);
 
   /* Tyre compound markings. Hard (white) and medium (yellow) darken in light mode to stay visible. */
   --tyre-soft: oklch(0.62 0.22 27);
@@ -72,6 +92,14 @@
   --color-brake-ink: var(--brake-ink);
   --color-throttle-ink: var(--throttle-ink);
   --color-coast-ink: var(--coast-ink);
+  --color-steer: var(--steer);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-1-ink: var(--series-1-ink);
+  --color-series-2-ink: var(--series-2-ink);
+  --color-rubber: var(--rubber);
+  --color-carbon: var(--carbon);
+  --color-carbon-edge: var(--carbon-edge);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);

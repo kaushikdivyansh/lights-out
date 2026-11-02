@@ -55,17 +55,17 @@ export function StartLights() {
 
   return (
     <div className="overflow-hidden rounded-2xl border border-line bg-surface">
-      <div className="flex justify-center gap-3 bg-[#0c0c0e] px-4 py-6 sm:gap-5" role="img" aria-label={`${lit} of 5 start lights on`}>
+      <div className="flex justify-center gap-3 bg-rubber px-4 py-6 sm:gap-5" role="img" aria-label={`${lit} of 5 start lights on`}>
         {Array.from({ length: 5 }, (_, i) => (
-          <div key={i} className="flex flex-col gap-2 rounded-lg bg-[#1a1a1e] p-2 sm:p-2.5">
+          <div key={i} className="flex flex-col gap-2 rounded-lg bg-carbon p-2 sm:p-2.5">
             {[0, 1].map((row) => (
               <span
                 key={row}
                 className="size-7 rounded-full transition-[background-color,box-shadow] duration-75 sm:size-9"
                 style={
                   i < lit
-                    ? { background: "oklch(0.62 0.24 27)", boxShadow: "0 0 18px oklch(0.62 0.24 27 / 0.7)" }
-                    : { background: "#2a2a2f" }
+                    ? { background: "var(--lamp-red)", boxShadow: "0 0 18px color-mix(in oklch, var(--lamp-red) 70%, transparent)" }
+                    : { background: "var(--carbon-edge)" }
                 }
               />
             ))}

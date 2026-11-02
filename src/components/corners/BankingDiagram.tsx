@@ -153,9 +153,9 @@ function CarRear() {
   return (
     <g>
       <ellipse cx="0" cy="0" rx="66" ry="4" fill="black" opacity="0.4" />
-      <rect x="-64" y="-30" width="26" height="30" rx="6" fill="#151517" stroke="#2c2c30" />
-      <rect x="38" y="-30" width="26" height="30" rx="6" fill="#151517" stroke="#2c2c30" />
-      <rect x="-56" y="-9" width="112" height="4" rx="1" fill="#26262a" />
+      <rect x="-64" y="-30" width="26" height="30" rx="6" fill="var(--carbon)" stroke="var(--carbon-edge)" />
+      <rect x="38" y="-30" width="26" height="30" rx="6" fill="var(--carbon)" stroke="var(--carbon-edge)" />
+      <rect x="-56" y="-9" width="112" height="4" rx="1" fill="var(--carbon-edge)" />
       <path d="M-38 -7 L-31 -26 L31 -26 L38 -7 Z" fill="var(--surface-2)" stroke="var(--line-strong)" />
       <path d="M-11 -26 L-7 -46 L7 -46 L11 -26 Z" fill="var(--surface-2)" stroke="var(--line-strong)" />
       <rect x="-42" y="-62" width="84" height="9" rx="2" fill="var(--surface-2)" stroke="var(--line-strong)" />

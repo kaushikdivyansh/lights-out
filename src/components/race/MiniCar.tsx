@@ -6,8 +6,8 @@
   a browser slow to repaint when they move every frame.
 */
 
-const CARBON = "#141417";
-const TYRE = "#0b0b0d";
+const CARBON = "var(--carbon)";
+const TYRE = "var(--rubber)";
 
 // Pirelli 2026 sizes: front 0.705 m tall by 0.28 m wide, rear 0.71 m by 0.375 m.
 const TYRES = [
@@ -15,7 +15,7 @@ const TYRES = [
   { x: -1.85, y: 0.7625, l: 0.71, w: 0.375 },
 ];
 
-export function MiniCar({ livery = "oklch(0.93 0.004 270)" }: { livery?: string }) {
+export function MiniCar({ livery = "var(--car)" }: { livery?: string }) {
   return (
     <g>
       {TYRES.flatMap((t) =>
@@ -29,7 +29,8 @@ export function MiniCar({ livery = "oklch(0.93 0.004 270)" }: { livery?: string 
       {/* nose, chassis and sidepods in the team colour */}
       <path
         d="M2.45 -0.08 C1.9 -0.12 1.4 -0.2 0.9 -0.26 L0.55 -0.62 L-0.6 -0.62 C-1.2 -0.5 -1.7 -0.28 -2.05 -0.16 L-2.05 0.16 C-1.7 0.28 -1.2 0.5 -0.6 0.62 L0.55 0.62 L0.9 0.26 C1.4 0.2 1.9 0.12 2.45 0.08 Z"
-        fill={livery}
+        // a style, not an attribute: team colours are light-dark() pairs
+        style={{ fill: livery }}
       />
       {/* front wing, rear wing and the cockpit with the driver's helmet */}
       <rect x="2.2" y="-0.86" width="0.28" height="1.72" rx="0.04" fill={CARBON} />

@@ -1,4 +1,5 @@
 import { season, type Team } from "./season";
+import { teamColor } from "./color";
 
 /*
   Where each team on the grid came from. Most teams have raced under several
@@ -16,7 +17,7 @@ export const STATS_THROUGH = 2025;
 export type Era = { name: string; from: number; to: number };
 
 export type TeamHistory = {
-  /** Livery colour, for swatches and bars only (never behind text). */
+  /** Livery colour as CSS (a light-dark() pair, see color.ts), for swatches and bars only (never behind text). */
   color: string;
   base: string;
   lineage: Era[];
@@ -55,7 +56,7 @@ const NOW = season.year;
 */
 const HISTORIES: Record<(typeof season.teams)[number]["slug"], TeamHistory> = {
   mclaren: {
-    color: "#ff8000",
+    color: teamColor("#ff8000"),
     base: "Woking, England",
     lineage: [{ name: "McLaren", from: 1966, to: NOW }],
     constructorTitles: titles("McLaren", 1974, 1984, 1985, 1988, 1989, 1990, 1991, 1998, 2024, 2025),
@@ -74,7 +75,7 @@ const HISTORIES: Record<(typeof season.teams)[number]["slug"], TeamHistory> = {
       "Founded by the New Zealand driver Bruce McLaren and racing since 1966. In 1988 its drivers, Ayrton Senna and Alain Prost, won 15 of the 16 races, then fell out spectacularly. After a long dry spell McLaren is back on top: constructors’ champions in 2024 and 2025, when Lando Norris won the drivers’ title by just two points.",
   },
   mercedes: {
-    color: "#27f4d2",
+    color: teamColor("#27f4d2"),
     base: "Brackley, England",
     lineage: [
       { name: "Tyrrell", from: 1970, to: 1998 },
@@ -100,7 +101,7 @@ const HISTORIES: Record<(typeof season.teams)[number]["slug"], TeamHistory> = {
       "It began as Tyrrell in 1970, then became BAR and Honda. When Honda pulled out, its bosses bought the team, renamed it Brawn and won both titles in its only season, 2009. Mercedes took over and won eight constructors’ titles in a row (2014 to 2021), most of them with Lewis Hamilton. In 2026, Kimi Antonelli became the youngest world champion ever, aged 20.",
   },
   "red-bull": {
-    color: "#3671c6",
+    color: teamColor("#3671c6"),
     base: "Milton Keynes, England",
     lineage: [
       { name: "Stewart", from: 1997, to: 1999 },
@@ -117,7 +118,7 @@ const HISTORIES: Record<(typeof season.teams)[number]["slug"], TeamHistory> = {
       "Three-time champion Jackie Stewart started it in 1997. Ford renamed it Jaguar, and in 2004 the drinks company Red Bull bought it. It won four titles in a row with Sebastian Vettel (2010 to 2013) and four more with Max Verstappen (2021 to 2024). Its long-time boss, Christian Horner, left in 2025, and from 2026 it builds its own engines with Ford.",
   },
   ferrari: {
-    color: "#e8002d",
+    color: teamColor("#e8002d"),
     base: "Maranello, Italy",
     lineage: [{ name: "Ferrari", from: 1950, to: NOW }],
     constructorTitles: titles("Ferrari", 1961, 1964, 1975, 1976, 1977, 1979, 1982, 1983, 1999, 2000, 2001, 2002, 2003, 2004, 2007, 2008),
@@ -137,7 +138,7 @@ const HISTORIES: Record<(typeof season.teams)[number]["slug"], TeamHistory> = {
       "The only team to have raced in every season of the championship, and the most successful of all. Its fans, the tifosi, turn every Italian race red. Michael Schumacher won five titles in a row here (2000 to 2004), but Ferrari hasn’t been champion since 2008. Lewis Hamilton, a seven-time champion, joined in 2025.",
   },
   williams: {
-    color: "#1868db",
+    color: teamColor("#1868db"),
     base: "Grove, England",
     lineage: [{ name: "Williams", from: 1977, to: NOW }],
     constructorTitles: titles("Williams", 1980, 1981, 1986, 1987, 1992, 1993, 1994, 1996, 1997),
@@ -155,7 +156,7 @@ const HISTORIES: Record<(typeof season.teams)[number]["slug"], TeamHistory> = {
       "Founded by Frank Williams and the engineer Patrick Head in 1977, and still in its factory at Grove. In the 1980s and 90s it was the team to beat, with nine constructors’ titles and seven different drivers’ champions. The Williams family sold it in 2020. It hasn’t won a race since 2012, but fifth place in 2025 was its best finish since 2017.",
   },
   "racing-bulls": {
-    color: "#6c98ff",
+    color: teamColor("#6c98ff"),
     base: "Faenza, Italy",
     lineage: [
       { name: "Minardi", from: 1985, to: 2005 },
@@ -174,7 +175,7 @@ const HISTORIES: Record<(typeof season.teams)[number]["slug"], TeamHistory> = {
       "Red Bull’s second team, where its young drivers learn the ropes. It began as Minardi, a much-loved Italian underdog that never won a race, until Red Bull bought it in 2005. Sebastian Vettel won here in 2008, aged 21, and Pierre Gasly in 2020, both at Monza. Drivers often swap between the two Red Bull teams, sometimes mid-season.",
   },
   "aston-martin": {
-    color: "#229971",
+    color: teamColor("#229971"),
     base: "Silverstone, England",
     lineage: [
       { name: "Jordan", from: 1991, to: 2005 },
@@ -194,7 +195,7 @@ const HISTORIES: Record<(typeof season.teams)[number]["slug"], TeamHistory> = {
       "It started life in 1991 as Jordan, the upstart that gave Michael Schumacher his first race. Four names later, the billionaire Lawrence Stroll, whose son Lance drives for the team, renamed it Aston Martin in 2021. For 2026 it is Honda’s works team, run by the car designer Adrian Newey.",
   },
   haas: {
-    color: "#b6babd",
+    color: teamColor("#b6babd"),
     base: "Kannapolis, USA",
     lineage: [{ name: "Haas", from: 2016, to: NOW }],
     constructorTitles: [],
@@ -204,7 +205,7 @@ const HISTORIES: Record<(typeof season.teams)[number]["slug"], TeamHistory> = {
       "An American team owned by Gene Haas, who runs a machine-tool company and a NASCAR team. It arrived in 2016, scored points in its first race, and works closely with Ferrari, buying its engine and other parts. From 2026 it also has a partnership with Toyota. It hasn’t won a race yet.",
   },
   audi: {
-    color: "#f50537",
+    color: teamColor("#f50537"),
     base: "Hinwil, Switzerland",
     lineage: [
       { name: "Sauber", from: 1993, to: 2005 },
@@ -221,7 +222,7 @@ const HISTORIES: Record<(typeof season.teams)[number]["slug"], TeamHistory> = {
       "Peter Sauber’s Swiss team has raced since 1993. As BMW Sauber it won one race, in Canada in 2008, then went back to being Sauber before stints as Alfa Romeo and Kick Sauber. The carmaker Audi bought it, and 2026 is its first season as a works team with its own engine.",
   },
   alpine: {
-    color: "#0093cc",
+    color: teamColor("#0093cc"),
     base: "Enstone, England",
     lineage: [
       { name: "Toleman", from: 1981, to: 1985 },
@@ -243,7 +244,7 @@ const HISTORIES: Record<(typeof season.teams)[number]["slug"], TeamHistory> = {
       "The Enstone factory has had six names. As Toleman it gave Ayrton Senna his start; as Benetton it won Michael Schumacher his first two titles; as Renault it made Fernando Alonso champion twice. Since 2021 it has raced as Alpine, Renault’s sports-car brand, and for 2026 it uses Mercedes engines.",
   },
   cadillac: {
-    color: "#8c9196",
+    color: teamColor("#8c9196"),
     base: "Fishers, USA",
     lineage: [{ name: "Cadillac", from: 2026, to: NOW }],
     constructorTitles: [],
