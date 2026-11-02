@@ -257,7 +257,7 @@ export function HandlingSim({ data, label }: Props) {
           {data.gravel.map((d, i) => (
             <path key={i} d={d} fill="var(--gravel)" />
           ))}
-          <path d={data.centerPath} fill="none" stroke="oklch(0.92 0 0 / 0.8)" strokeWidth={data.halfWidth * 2 + 0.6} strokeLinejoin="round" />
+          <path d={data.centerPath} fill="none" stroke="var(--track-edge)" strokeWidth={data.halfWidth * 2 + 0.6} strokeLinejoin="round" />
           <path d={data.centerPath} fill="none" stroke="var(--asphalt)" strokeWidth={data.halfWidth * 2} strokeLinejoin="round" />
           <path d={data.kerbs.white} fill="var(--kerb-white)" />
           <path d={data.kerbs.red} fill="var(--kerb-red)" />

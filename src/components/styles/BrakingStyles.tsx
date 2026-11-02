@@ -53,14 +53,14 @@ export function BrakingStyles() {
               >
                 <line x1={0} x2={W} y1={H - 8} y2={H - 8} stroke="var(--line-strong)" />
                 <polyline points={line(tr.brake)} fill="none" stroke="var(--brake)" strokeWidth={2.5} strokeLinejoin="round" />
-                <polyline points={line(tr.steer)} fill="none" stroke="var(--tyre-wet)" strokeWidth={2.5} strokeLinejoin="round" />
+                <polyline points={line(tr.steer)} fill="none" stroke="var(--steer)" strokeWidth={2.5} strokeLinejoin="round" />
               </svg>
               <figcaption className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-3">
                 <span className="flex items-center gap-1.5">
                   <span aria-hidden className="h-1 w-4 rounded-full bg-brake" /> brake
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span aria-hidden className="h-1 w-4 rounded-full bg-[var(--tyre-wet)]" /> steering
+                  <span aria-hidden className="h-1 w-4 rounded-full bg-steer" /> steering
                 </span>
                 <span className="ml-auto whitespace-nowrap">into the corner →</span>
               </figcaption>

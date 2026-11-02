@@ -10,8 +10,8 @@ import { useId, useState } from "react";
 */
 
 const DRIVERS = [
-  { key: "a", name: "Driver A", likes: "a pointy front end", best: 0.35, color: "oklch(0.78 0.16 65)" },
-  { key: "b", name: "Driver B", likes: "a planted rear", best: -0.3, color: "oklch(0.72 0.15 240)" },
+  { key: "a", name: "Driver A", likes: "a pointy front end", best: 0.35, color: "var(--series-1-ink)", dash: undefined },
+  { key: "b", name: "Driver B", likes: "a planted rear", best: -0.3, color: "var(--series-2-ink)", dash: "10 7" },
 ] as const;
 
 const STEEP = 0.9; // seconds lost per unit of balance away from a driver's best, squared
@@ -19,6 +19,9 @@ const W = 600;
 const H = 170;
 const PAD = { l: 12, r: 12, t: 12, b: 6 };
 const MAX_LOSS = 1.7; // tall enough that neither curve is cut off at the ends
+// Each driver is named near the top of their valley's outer wall. Up there the
+// other driver's curve is still low, so the label has the space to itself.
+const LABEL_LOSS = 1.45;
 
 const loss = (best: number, balance: number) => Math.min(MAX_LOSS, STEEP * (balance - best) ** 2);
 const px = (b: number) => PAD.l + ((b + 1) / 2) * (W - PAD.l - PAD.r);
@@ -40,16 +43,37 @@ export function SetupWindow() {
     <div className="overflow-hidden rounded-2xl border border-line bg-surface">
       <div className="p-4 sm:p-5">
         <p className="label">Time lost per lap</p>
-        <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 block h-auto w-full" aria-hidden>
-          <line x1={PAD.l} x2={W - PAD.r} y1={py(0)} y2={py(0)} stroke="var(--line-strong)" />
-          {DRIVERS.map((d) => (
-            <polyline key={d.key} points={curve(d.best)} fill="none" stroke={d.color} strokeWidth={2.5} strokeLinejoin="round" />
-          ))}
-          <line x1={px(balance)} x2={px(balance)} y1={PAD.t - 6} y2={H - PAD.b} stroke="var(--ink)" strokeDasharray="3 3" />
-          {DRIVERS.map((d, i) => (
-            <circle key={d.key} cx={px(balance)} cy={py(losses[i])} r={5} fill={d.color} stroke="var(--surface)" strokeWidth={1.5} />
-          ))}
-        </svg>
+        <div className="relative mt-2">
+          <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" aria-hidden>
+            <line x1={PAD.l} x2={W - PAD.r} y1={py(0)} y2={py(0)} stroke="var(--line-strong)" />
+            {DRIVERS.map((d) => (
+              <polyline key={d.key} points={curve(d.best)} fill="none" stroke={d.color} strokeWidth={2.5} strokeLinejoin="round" strokeDasharray={d.dash} />
+            ))}
+            <line x1={px(balance)} x2={px(balance)} y1={PAD.t - 6} y2={H - PAD.b} stroke="var(--ink)" strokeDasharray="3 3" />
+            {DRIVERS.map((d, i) => (
+              <circle key={d.key} cx={px(balance)} cy={py(losses[i])} r={5} fill={d.color} stroke="var(--surface)" strokeWidth={1.5} />
+            ))}
+          </svg>
+          {DRIVERS.map((d) => {
+            // the outer wall: left of the valley for the driver who likes it pointy, right for the other
+            const side = d.best > 0 ? -1 : 1;
+            const at = d.best + side * Math.sqrt(LABEL_LOSS / STEEP);
+            return (
+              <span
+                key={d.key}
+                aria-hidden
+                className="pointer-events-none absolute rounded-sm bg-surface/90 px-1 text-xs font-medium whitespace-nowrap text-ink-2"
+                style={{
+                  left: `${(px(at) / W) * 100}%`,
+                  top: `${(py(LABEL_LOSS) / H) * 100}%`,
+                  transform: side < 0 ? "translate(8px, -50%)" : "translate(calc(-100% - 8px), -50%)",
+                }}
+              >
+                {d.name}
+              </span>
+            );
+          })}
+        </div>
         {/* axis labels as text, so they stay readable when the chart shrinks on a phone */}
         <p aria-hidden className="mt-1 flex justify-between text-xs text-ink-3">
           <span>stable, understeers</span>

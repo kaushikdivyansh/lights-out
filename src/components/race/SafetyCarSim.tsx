@@ -178,7 +178,7 @@ export function SafetyCarSim() {
         {/* grass with mowing stripes, as on the corner graphics */}
         <rect width="400" height="200" fill="var(--grass)" />
         <rect width="400" height="200" fill={`url(#${uid}-stripes)`} />
-        <path d={TRACK} fill="none" stroke="oklch(0.92 0 0 / 0.7)" strokeWidth="17" />
+        <path d={TRACK} fill="none" stroke="var(--track-edge)" strokeWidth="17" />
         <path d={TRACK} fill="none" stroke="var(--asphalt)" strokeWidth="16" />
         {/* kerbs on the inside of both bends */}
         {[1, -1].map((side) => (
@@ -193,12 +193,12 @@ export function SafetyCarSim() {
         ))}
         {/* chequered start line */}
         {Array.from({ length: 8 }, (_, k) => (
-          <rect key={k} x={CX - L / 2 + 30 + (k % 2) * 1.6} y={CY + R - 8 + k * 2} width="1.6" height="2" fill={k % 2 ? "#111" : "var(--kerb-white)"} />
+          <rect key={k} x={CX - L / 2 + 30 + (k % 2) * 1.6} y={CY + R - 8 + k * 2} width="1.6" height="2" fill={k % 2 ? "var(--rubber)" : "var(--kerb-white)"} />
         ))}
         {/* the safety car: a road car with its light bar */}
         <g ref={scRef} visibility="hidden">
-          <rect x="-7.5" y="-3.4" width="15" height="6.8" rx="2.4" fill="oklch(0.86 0.005 270)" stroke="#111" strokeWidth="0.5" />
-          <rect x="-2.5" y="-2.6" width="6" height="5.2" rx="1.2" fill="#1a1a1f" />
+          <rect x="-7.5" y="-3.4" width="15" height="6.8" rx="2.4" fill="oklch(0.86 0.005 270)" stroke="var(--rubber)" strokeWidth="0.5" />
+          <rect x="-2.5" y="-2.6" width="6" height="5.2" rx="1.2" fill="var(--carbon)" />
           <rect x="-1.2" y="-2.9" width="1.8" height="5.8" rx="0.6" fill="var(--coast)" />
         </g>
         {grid.map((team, i) => (

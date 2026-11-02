@@ -60,7 +60,7 @@ export function GripCircle() {
           onPointerUp={() => (dragging.current = false)}
           onPointerCancel={() => (dragging.current = false)}
         >
-          <circle r={R} fill={state === "slide" ? "oklch(0.64 0.22 27 / 0.1)" : "var(--surface)"} stroke="var(--line-strong)" strokeWidth="1.5" />
+          <circle r={R} style={{ fill: state === "slide" ? "color-mix(in oklch, var(--brake) 10%, var(--surface))" : "var(--surface)" }} stroke="var(--line-strong)" strokeWidth="1.5" />
           <circle r={R / 2} fill="none" stroke="var(--line)" />
           <path d={`M${-R} 0 H${R} M0 ${-R} V${R}`} stroke="var(--line-strong)" />
           <text y={R + 14} textAnchor="middle" className="fill-ink-3" style={{ font: "500 8px var(--font-geist-mono)", letterSpacing: "0.08em" }}>

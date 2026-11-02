@@ -96,7 +96,7 @@ export function PitStopTimeline() {
         <rect x={BOX.x - 15} y={BOX.y - 13} width="30" height="26" rx="1" fill="none" stroke="var(--kerb-white)" strokeOpacity="0.55" strokeWidth="0.5" strokeDasharray="2 1.2" />
         {/* the release light: red while the crew work, green when it’s safe to go */}
         <g transform={`translate(${BOX.x + 21} ${BOX.y + 12})`}>
-          <rect x="-2.6" y="-5" width="5.2" height="10" rx="1.2" fill="#111" />
+          <rect x="-2.6" y="-5" width="5.2" height="10" rx="1.2" fill="var(--rubber)" />
           <circle cy="-2.2" r="1.5" fill="var(--brake)" opacity={red ? 1 : 0.2} />
           <circle cy="2.2" r="1.5" fill="var(--throttle)" opacity={green ? 1 : 0.2} />
         </g>
@@ -136,7 +136,7 @@ export function PitStopTimeline() {
           return (
             <g key={i} transform={`translate(${x} ${y})`}>
               <circle r="1.7" fill="var(--signal)" />
-              <circle r="0.9" fill="#111" />
+              <circle r="0.9" fill="var(--rubber)" />
             </g>
           );
         })}
@@ -211,7 +211,7 @@ function Tyre({ x, y, fresh = false, hidden = false }: { x: number; y: number; f
   if (hidden) return null;
   return (
     <g transform={`translate(${x} ${y})`}>
-      <rect x="-1.4" y="-0.7" width="2.8" height="1.4" rx="0.4" fill="#16161a" />
+      <rect x="-1.4" y="-0.7" width="2.8" height="1.4" rx="0.4" fill="var(--carbon)" />
       {fresh && <rect x="-1.4" y="-0.18" width="2.8" height="0.36" fill="var(--tyre-medium)" />}
     </g>
   );
