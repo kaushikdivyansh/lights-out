@@ -60,6 +60,8 @@ export function CarExplorer() {
       scrollFrame.current = { index, atPose: t === 0 };
       setActive((a) => (a === step ? a : step));
       if (!(t === 0 && carSteps[step].aeroToggle && clipValue.current > 0)) frames.current?.frame(index);
+      // name the parts only while the step's pose holds; they'd trail behind a moving car
+      frames.current?.labels(t === 0 ? carSteps[step].id : null);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);

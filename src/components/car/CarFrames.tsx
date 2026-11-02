@@ -3,6 +3,7 @@
 import { useEffect, useImperativeHandle, useRef, useState } from "react";
 import { currentTheme, onThemeChange } from "@/components/theme";
 import { CLIP_FRAMES, FRAMES_PER_STEP, carSteps } from "@/lib/car-parts";
+import { CarLabels } from "./CarLabels";
 
 /*
   Plays the car's pre-rendered frames (blender/render_frames.py) on a canvas.
@@ -26,6 +27,8 @@ export type FramesHandle = {
   frame: (index: number) => void;
   /** Show frame `index` of a step's wing clip (0 = Corner Mode). */
   clip: (stepId: string, index: number) => void;
+  /** Name the parts of this step's pose, or null to hide the labels. */
+  labels: (stepId: string | null) => void;
 };
 
 const frameName = (i: number) => `f${String(i).padStart(3, "0")}`;
@@ -43,6 +46,9 @@ export function CarFrames({ ref }: { ref: React.Ref<FramesHandle> }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
+  const [labelStep, setLabelStep] = useState<string | null>(null);
+  const [side, setSide] = useState(0);
+  const frameRef = useRef<HTMLDivElement>(null);
   // Everything the loader and painter share lives in one mutable object, so a
   // scroll update never re-renders React.
   const s = useRef({
@@ -125,6 +131,9 @@ export function CarFrames({ ref }: { ref: React.Ref<FramesHandle> }) {
   }
 
   useImperativeHandle(ref, () => ({
+    labels(stepId) {
+      setLabelStep(stepId);
+    },
     frame(index) {
       const i = Math.max(0, Math.min(TOTAL_FRAMES - 1, Math.round(index)));
       s.want = { name: frameName(i), index: i, fallback: frameName(i) };
@@ -151,7 +160,8 @@ export function CarFrames({ ref }: { ref: React.Ref<FramesHandle> }) {
     const fit = () => {
       const side = Math.floor(Math.min(box.clientWidth, box.clientHeight));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.style.width = canvas.style.height = `${side}px`;
+      frameRef.current!.style.width = frameRef.current!.style.height = `${side}px`;
+      setSide(side);
       canvas.width = canvas.height = Math.round(side * dpr);
       const size: Size = side * dpr > 760 ? "lg" : "sm";
       const changed = size !== s.size;
@@ -198,17 +208,20 @@ export function CarFrames({ ref }: { ref: React.Ref<FramesHandle> }) {
             className={`${theme === "light" ? "when-light" : "when-dark"} absolute inset-0 size-full object-contain`}
           />
         ))}
-      <canvas
-        ref={canvasRef}
-        aria-hidden
-        // no fade: the poster and the first painted frame are the same picture
-        className={`relative ${ready ? "" : "invisible"}`}
-        style={{
-          // feather the edges so the ground shadow and parts cut off by the frame fade out
-          maskImage: "linear-gradient(to right, transparent, #000 12%, #000 88%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 88%, transparent)",
-          maskComposite: "intersect",
-        }}
-      />
+      <div ref={frameRef} className="relative">
+        <canvas
+          ref={canvasRef}
+          aria-hidden
+          // no fade: the poster and the first painted frame are the same picture
+          className={`size-full ${ready ? "" : "invisible"}`}
+          style={{
+            // feather the edges so the ground shadow and parts cut off by the frame fade out
+            maskImage: "linear-gradient(to right, transparent, #000 12%, #000 88%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 88%, transparent)",
+            maskComposite: "intersect",
+          }}
+        />
+        {ready && <CarLabels step={labelStep} side={side} />}
+      </div>
     </div>
   );
 }
