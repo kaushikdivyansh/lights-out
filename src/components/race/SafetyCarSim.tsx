@@ -1,10 +1,12 @@
 "use client";
 
 import { useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Car } from "@/components/corners/Car";
+import { grid } from "@/lib/teams";
 
 /*
-  A field of eight cars on an oval, standing in for a 5 km lap.
+  One car per team, in its colours, on an oval standing in for a 5 km lap.
   - Green: everyone at racing speed, gaps stay as they are.
   - VSC: everyone slows by the same amount, so the gaps (in seconds) stay too.
   - Safety car: the leader is held behind it and everyone else catches up,
@@ -17,10 +19,11 @@ const LAP_M = 5000;
 const RACE_MS = 70; // racing speed, m/s (about 250 km/h average)
 const TIME_SCALE = 8; // the animation runs 8× faster than real time
 const MIN_GAP_M = 45; // closest a car will follow under the safety car
-const START_GAPS_S = [0, 3.1, 4.4, 8.2, 11.5, 13.0, 18.6, 24.0]; // seconds behind the leader
+// seconds behind the leader, one per team on the grid
+const START_GAPS_S = [0, 3.1, 4.4, 8.2, 11.5, 13.0, 18.6, 24.0, 27.4, 31.1, 35.8].slice(0, grid.length);
+const CAR_SCALE = 3.2; // the car drawing is in metres; this makes it read on a 5 km lap
 
 const SPEED: Record<Mode, number> = { green: RACE_MS, vsc: RACE_MS * 0.6, sc: RACE_MS * 0.45 };
-const HUES = [25, 230, 140, 55, 290, 200, 350, 85];
 
 // The oval: two straights joined by semicircles, in a 400 × 200 canvas.
 const L = 220;
@@ -53,6 +56,7 @@ const COPY: Record<Mode, string> = {
 };
 
 export function SafetyCarSim() {
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const reduced = useReducedMotion();
   const [mode, setMode] = useState<Mode>("green");
   const [inView, setInView] = useState(false);
@@ -189,24 +193,53 @@ export function SafetyCarSim() {
         </div>
       </div>
 
-      <svg viewBox="0 0 400 200" className="block h-auto w-full select-none" role="img" aria-label="Eight cars on an oval track">
+      <svg
+        viewBox="0 0 400 200"
+        className="block h-auto w-full select-none"
+        role="img"
+        aria-label={`${grid.length} cars, one per team in its colours, on an oval track`}
+      >
+        <defs>
+          <pattern id={`${uid}-stripes`} width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+            <rect width="8" height="16" fill="var(--grass-stripe)" />
+          </pattern>
+        </defs>
+        {/* grass with mowing stripes, as on the corner graphics */}
         <rect width="400" height="200" fill="var(--grass)" />
+        <rect width="400" height="200" fill={`url(#${uid}-stripes)`} />
         <path d={TRACK} fill="none" stroke="oklch(0.92 0 0 / 0.7)" strokeWidth="17" />
         <path d={TRACK} fill="none" stroke="var(--asphalt)" strokeWidth="16" />
-        <path d={`M${CX - L / 2 + 30} ${CY + R - 8} v16`} stroke="var(--kerb-white)" strokeWidth="2" strokeDasharray="2 2" />
+        {/* kerbs on the inside of both bends */}
+        {[1, -1].map((side) => (
+          <path
+            key={side}
+            d={`M${CX + (side * L) / 2} ${CY + side * (R - 7.2)} A${R - 7.2} ${R - 7.2} 0 0 0 ${CX + (side * L) / 2} ${CY - side * (R - 7.2)}`}
+            fill="none"
+            stroke="var(--kerb-red)"
+            strokeWidth="1.6"
+            strokeDasharray="2.4 2.4"
+          />
+        ))}
+        {/* chequered start line */}
+        {Array.from({ length: 8 }, (_, k) => (
+          <rect key={k} x={CX - L / 2 + 30 + (k % 2) * 1.6} y={CY + R - 8 + k * 2} width="1.6" height="2" fill={k % 2 ? "#111" : "var(--kerb-white)"} />
+        ))}
+        {/* the safety car: a road car with its light bar */}
         <g ref={scRef} visibility="hidden">
-          <rect x="-7" y="-3.5" width="14" height="7" rx="2.5" fill="var(--coast)" stroke="#111" strokeWidth="0.6" />
-          <rect x="-1" y="-2.5" width="3" height="5" rx="1" fill="#111" opacity="0.5" />
+          <rect x="-7.5" y="-3.4" width="15" height="6.8" rx="2.4" fill="oklch(0.86 0.005 270)" stroke="#111" strokeWidth="0.5" />
+          <rect x="-2.5" y="-2.6" width="6" height="5.2" rx="1.2" fill="#1a1a1f" />
+          <rect x="-1.2" y="-2.9" width="1.8" height="5.8" rx="0.6" fill="var(--coast)" />
         </g>
-        {START_GAPS_S.map((_, i) => (
+        {grid.map((team, i) => (
           <g
-            key={i}
+            key={team.slug}
             ref={(el) => {
               carRefs.current[i] = el;
             }}
           >
-            <rect x="-6" y="-2.6" width="12" height="5.2" rx="2.2" fill={`oklch(0.7 0.15 ${HUES[i]})`} stroke="#111" strokeWidth="0.5" />
-            {i === 0 && <circle cx="0" cy="0" r="1.4" fill="#111" />}
+            <g transform={`scale(${CAR_SCALE})`}>
+              <Car uid={`${uid}-${team.slug}`} livery={team.color} />
+            </g>
           </g>
         ))}
       </svg>
@@ -218,7 +251,7 @@ export function SafetyCarSim() {
         <p className="flex items-baseline gap-1.5 sm:justify-end">
           <span className="label">Leader to last</span>
           <span ref={spreadRef} className="tnum ml-2 font-mono text-xl font-medium">
-            24.0
+            {START_GAPS_S[START_GAPS_S.length - 1].toFixed(1)}
           </span>
           <span className="font-mono text-xs text-ink-3">s</span>
         </p>
