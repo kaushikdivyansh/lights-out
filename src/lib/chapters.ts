@@ -1,6 +1,6 @@
 /*
   The chapters in reading order, in two parts. A beginner first learns to follow
-  a race (what happens on a Sunday, the car, who is racing, tyre strategy), then
+  a race (what happens on a Sunday, the car, the teams and drivers, tyre strategy), then
   why drivers do what they do. Numbers follow this order; URLs use the slug, so
   reordering never breaks a link.
 */
@@ -8,7 +8,7 @@
 export type Part = { id: "follow" | "driving"; title: string; blurb: string };
 
 export const parts: Part[] = [
-  { id: "follow", title: "Follow a race", blurb: "What happens on a race weekend, the car, the teams, and the tyre strategy that decides it." },
+  { id: "follow", title: "Follow a race", blurb: "What happens on a race weekend, the car, the teams and drivers, and the tyre strategy that decides it." },
   { id: "driving", title: "Understand the driving", blurb: "Why every corner is driven differently, what a car that won’t turn feels like, and how drivers differ." },
 ];
 
@@ -48,6 +48,14 @@ export const chapters: Chapter[] = [
   },
   {
     number: "04",
+    slug: "drivers",
+    title: "The drivers",
+    blurb: "Who is on the grid, how they got there, what the job does to a body, and the champions before them.",
+    part: "follow",
+    ready: true,
+  },
+  {
+    number: "05",
     slug: "tyres",
     title: "Tyres",
     blurb: "Soft, medium, hard, and the ones for rain. How rubber decides races.",
@@ -55,7 +63,7 @@ export const chapters: Chapter[] = [
     ready: true,
   },
   {
-    number: "05",
+    number: "06",
     slug: "corners",
     title: "Corners",
     blurb: "Hairpins, chicanes, esses and sweepers. Why every corner is driven differently.",
@@ -63,7 +71,7 @@ export const chapters: Chapter[] = [
     ready: true,
   },
   {
-    number: "06",
+    number: "07",
     slug: "handling",
     title: "Handling",
     blurb: "Understeer, oversteer, and what a driver means by a car that won’t turn.",
@@ -71,7 +79,7 @@ export const chapters: Chapter[] = [
     ready: true,
   },
   {
-    number: "07",
+    number: "08",
     slug: "driving-styles",
     title: "Driving styles",
     blurb: "Late brakers, smooth operators, and why two drivers can’t share a setup.",
