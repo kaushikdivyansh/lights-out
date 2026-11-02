@@ -4,24 +4,34 @@ import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import { seeded } from "@/lib/random";
 import { season } from "@/lib/season";
+import { grid as teams } from "@/lib/teams";
 
 const { cars: CARS, outPerRound: OUT } = season.qualifying;
 const ROUNDS = ["Q1", "Q2", "Q3"] as const;
 const STEP_MS = 2600;
 
-// Eleven team-like colour pairs, deliberately not real liveries.
-const HUES = [25, 55, 85, 140, 175, 200, 230, 260, 290, 320, 350];
+type Car = { id: number; driver: string; team: string; color: string; times: [number, number, number] };
 
-type Car = { id: number; hue: number; times: [number, number, number] };
-
-/** Made-up lap times: each car has an underlying pace plus a little lap-to-lap noise. */
+/**
+ * An example session: the real 2026 drivers with made-up lap times. Teams are
+ * roughly in their 2025 championship order (as listed in season.ts), with enough
+ * lap-to-lap noise that teammates and neighbours swap places.
+ */
 function makeCars(): Car[] {
   const rand = seeded(2026);
-  return Array.from({ length: CARS }, (_, i) => {
-    const pace = 88.4 + i * 0.05 + rand() * 0.45;
-    const lap = (improve: number) => pace - improve + (rand() - 0.5) * 0.3;
-    return { id: i + 1, hue: HUES[Math.floor(i / 2)], times: [lap(0), lap(0.35), lap(0.6)] };
-  });
+  return teams.flatMap((team, t) =>
+    team.drivers.map((driver, d) => {
+      const pace = 88.4 + t * 0.11 + rand() * 0.4;
+      const lap = (improve: number) => pace - improve + (rand() - 0.5) * 0.3;
+      return {
+        id: t * 2 + d + 1,
+        driver: driver.split(" ").slice(1).join(" "),
+        team: team.name,
+        color: team.color,
+        times: [lap(0), lap(0.35), lap(0.6)] as [number, number, number],
+      };
+    }),
+  );
 }
 
 // The session is the same every time, so work it out once: who runs in each round, and the final grid.
@@ -64,6 +74,10 @@ export function QualifyingKnockout() {
   const already = grid.filter((c) => !active.includes(c));
   const rows = [...active, ...already];
   const gridPos = (c: Car) => grid.indexOf(c) + 1;
+  // One divider, always there so the list keeps its height: the knockout line in
+  // Q1 and Q2, and in Q3 the line between the top ten and everyone already out.
+  const cutAfter = round < 2 ? active[active.length - OUT - 1] : active[active.length - 1];
+  const cutLabel = round < 2 ? "Knockout line: below here is out" : "Already knocked out";
 
   return (
     <div className="max-w-3xl overflow-hidden rounded-2xl border border-line bg-surface">
@@ -98,6 +112,7 @@ export function QualifyingKnockout() {
         </button>
       </div>
 
+      <p className="px-4 pt-3 text-xs text-ink-3">An example session: the real {season.year} drivers, made-up lap times.</p>
       <p className="border-b border-line px-4 py-3 text-sm text-ink-2" aria-live="polite">
         {round === 0 && `Q1: all ${CARS} cars. The slowest ${OUT} are knocked out and will start P${CARS - OUT + 1} to P${CARS}.`}
         {round === 1 && `Q2: ${CARS - OUT} cars left. Another ${OUT} drop out, filling P${CARS - 2 * OUT + 1} to P${CARS - OUT}.`}
@@ -105,12 +120,12 @@ export function QualifyingKnockout() {
       </p>
 
       <ol className="flex flex-col p-2" aria-label="Timing screen">
-        {rows.map((car) => {
+        {rows.flatMap((car) => {
           const isActive = active.includes(car);
           const out = outNow.has(car.id);
           const pole = round === 2 && active[0] === car;
           const pos = isActive ? active.indexOf(car) + 1 : gridPos(car);
-          return (
+          return [
             <motion.li
               key={car.id}
               layout={!reduced}
@@ -120,16 +135,30 @@ export function QualifyingKnockout() {
               } ${isActive ? "" : "opacity-35"}`}
             >
               <span className="tnum font-mono text-xs text-ink-3">P{pos}</span>
-              <span className="flex items-center gap-2 truncate">
-                <span className="h-3 w-1 shrink-0 rounded-full" style={{ background: `oklch(0.68 0.15 ${car.hue})` }} />
-                Car {car.id}
+              <span className="flex min-w-0 items-center gap-2">
+                <span className="h-3 w-1 shrink-0 rounded-full ring-1 ring-line-strong" style={{ background: car.color }} />
+                <span className="truncate">{car.driver}</span>
+                <span className="hidden truncate text-xs text-ink-3 sm:inline">{car.team}</span>
               </span>
               <span className="tnum font-mono text-xs text-ink-2">{isActive ? formatLap(car.times[round]) : ""}</span>
               <span className={`label text-right ${out ? "text-brake-ink" : pole ? "text-coast-ink" : ""}`}>
                 {out ? "Knocked out" : pole ? "Pole" : isActive ? "" : `Out in ${gridPos(car) > CARS - OUT ? "Q1" : "Q2"}`}
               </span>
-            </motion.li>
-          );
+            </motion.li>,
+            car === cutAfter && (
+              <motion.li
+                key="cut"
+                layout={!reduced}
+                transition={{ type: "spring", duration: 0.6, bounce: 0.12 }}
+                role="presentation"
+                className="my-1 flex items-center gap-2 px-2"
+              >
+                <span className="h-px flex-1 bg-brake-ink/50" />
+                <span className="label text-brake-ink">{cutLabel}</span>
+                <span className="h-px flex-1 bg-brake-ink/50" />
+              </motion.li>
+            ),
+          ];
         })}
       </ol>
     </div>
