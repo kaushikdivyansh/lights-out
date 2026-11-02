@@ -1089,31 +1089,8 @@ def build_car():
         for s in (1, -1):
             tag = f"{name}_{'l' if s > 0 else 'r'}"
             at = (x, s * y, r_tyre)
-            lathe(f"tyre_{tag}", tyre_profile(w_tyre, r_tyre), part="wheels", material=M["rubber"], subsurf=1).location = at
-            side_y = s * (w_tyre / 2 + 0.0068)
-            lathe(f"chequer_{tag}", [(0.2825, side_y), (0.2995, side_y)], steps=144, part="wheels", material=M["stripe"]).location = at
-            for k, start in enumerate((0, math.pi)):
-                sidewall_text(f"sidewall_{tag}_{k}", "LIGHTS OUT", (x, s * (y + w_tyre / 2 + 0.0068), r_tyre), s, 0.258, 0.027, start, M["sidewall"], part="wheels")
-            # magnesium rim (C10.7.1): the outboard lip, the barrel, and twelve spokes
-            # dished back to the hub; the centre is open again for 2026
-            face = s * (w_tyre / 2 - 0.012)
-            lathe(f"rim_lip_{tag}", [(S.RIM_R - 0.004, face), (S.RIM_LIP_R, face + s * 0.004), (S.RIM_LIP_R, face - s * 0.02), (S.RIM_R - 0.01, face - s * 0.05)], steps=96, part="wheels", material=M["rim_lip"]).location = at
-            lathe(f"rim_barrel_{tag}", [(0.223, face - s * 0.045), (0.223, s * (-w_tyre / 2 + 0.01))], steps=96, part="wheels", material=M["rim"]).location = at
-            spokes(f"rim_spokes_{tag}", 12, 0.05, 0.222, face - s * 0.058, face - s * 0.03, 0.024, 0.015, 0.016, part="wheels", material=M["spoke"]).location = at
-            lathe(f"rim_hub_{tag}", [(0.0, face - s * 0.048), (0.042, face - s * 0.048), (0.062, face - s * 0.062), (0.062, face - s * 0.075)], steps=48, part="wheels", material=M["spoke"]).location = at
-            # the annular outboard disc (C10.7.5): a flat carbon ring to within 2 mm of
-            # the rim, leaving the spokes and the hub on show
-            lathe(
-                f"wheel_disc_{tag}",
-                [(S.WHEEL_DISC_INNER_R, face - s * 0.013), (S.WHEEL_DISC_INNER_R + 0.004, face - s * 0.009), (S.RIM_R - 0.002, face - s * 0.004)],
-                steps=144,
-                part="wheels",
-                material=M["disc_cover"],
-            ).location = at
-            # centre-lock nut on a protruding titanium axle with its retaining ring
-            lathe(f"nut_{tag}", [(0.0, face - s * 0.014), (0.036, face - s * 0.014), (0.038, face - s * 0.022), (0.038, face - s * 0.05)], steps=6, part="wheels", material=M["nut"]).location = at
-            lathe(f"axle_{tag}", [(0.0, face + s * 0.024), (0.014, face + s * 0.023), (0.018, face + s * 0.016), (0.018, face - s * 0.016)], steps=32, part="wheels", material=M["axle"]).location = at
-            lathe(f"nut_ring_{tag}", [(0.0179, face + s * 0.009), (0.0215, face + s * 0.007), (0.0215, face - s * 0.003), (0.0179, face - s * 0.005)], steps=32, part="wheels", material=M["nut_ring"]).location = at
+            wheel_assembly(tag, at, s, w_tyre, r_tyre, M)
+            face = s * (w_tyre / 2 - 0.012)  # the rim's outer plane, as in wheel_assembly
             # the brake drum: its carbon bell fills the wheel behind the spokes and
             # carries on inboard of the tyre (C3.14.2); the disc spins inside it
             lathe(
@@ -1166,6 +1143,41 @@ def build_car():
                 )
 
     return light
+
+
+def wheel_assembly(tag, at, s, w_tyre, r_tyre, M, part="wheels"):
+    """
+    The part of a wheel that turns: the tyre with its compound chequer and
+    sidewall lettering, and the magnesium rim with its spokes, annular disc and
+    centre-lock nut. `at` is the wheel centre and `s` the side its outer face
+    points to (+1 left, -1 right). M needs rubber, stripe, sidewall, rim_lip,
+    rim, spoke, disc_cover, nut, axle and nut_ring.
+    """
+    lathe(f"tyre_{tag}", tyre_profile(w_tyre, r_tyre), part=part, material=M["rubber"], subsurf=1).location = at
+    side_y = s * (w_tyre / 2 + 0.0068)
+    lathe(f"chequer_{tag}", [(0.2825, side_y), (0.2995, side_y)], steps=144, part=part, material=M["stripe"]).location = at
+    for k, start in enumerate((0, math.pi)):
+        sidewall_text(f"sidewall_{tag}_{k}", "LIGHTS OUT", (at[0], at[1] + s * (w_tyre / 2 + 0.0068), r_tyre), s, 0.258, 0.027, start, M["sidewall"], part=part)
+    # magnesium rim (C10.7.1): the outboard lip, the barrel, and twelve spokes
+    # dished back to the hub; the centre is open again for 2026
+    face = s * (w_tyre / 2 - 0.012)
+    lathe(f"rim_lip_{tag}", [(S.RIM_R - 0.004, face), (S.RIM_LIP_R, face + s * 0.004), (S.RIM_LIP_R, face - s * 0.02), (S.RIM_R - 0.01, face - s * 0.05)], steps=96, part=part, material=M["rim_lip"]).location = at
+    lathe(f"rim_barrel_{tag}", [(0.223, face - s * 0.045), (0.223, s * (-w_tyre / 2 + 0.01))], steps=96, part=part, material=M["rim"]).location = at
+    spokes(f"rim_spokes_{tag}", 12, 0.05, 0.222, face - s * 0.058, face - s * 0.03, 0.024, 0.015, 0.016, part=part, material=M["spoke"]).location = at
+    lathe(f"rim_hub_{tag}", [(0.0, face - s * 0.048), (0.042, face - s * 0.048), (0.062, face - s * 0.062), (0.062, face - s * 0.075)], steps=48, part=part, material=M["spoke"]).location = at
+    # the annular outboard disc (C10.7.5): a flat carbon ring to within 2 mm of
+    # the rim, leaving the spokes and the hub on show
+    lathe(
+        f"wheel_disc_{tag}",
+        [(S.WHEEL_DISC_INNER_R, face - s * 0.013), (S.WHEEL_DISC_INNER_R + 0.004, face - s * 0.009), (S.RIM_R - 0.002, face - s * 0.004)],
+        steps=144,
+        part=part,
+        material=M["disc_cover"],
+    ).location = at
+    # centre-lock nut on a protruding titanium axle with its retaining ring
+    lathe(f"nut_{tag}", [(0.0, face - s * 0.014), (0.036, face - s * 0.014), (0.038, face - s * 0.022), (0.038, face - s * 0.05)], steps=6, part=part, material=M["nut"]).location = at
+    lathe(f"axle_{tag}", [(0.0, face + s * 0.024), (0.014, face + s * 0.023), (0.018, face + s * 0.016), (0.018, face - s * 0.016)], steps=32, part=part, material=M["axle"]).location = at
+    lathe(f"nut_ring_{tag}", [(0.0179, face + s * 0.009), (0.0215, face + s * 0.007), (0.0215, face - s * 0.003), (0.0179, face - s * 0.005)], steps=32, part=part, material=M["nut_ring"]).location = at
 
 
 def rubber(name):

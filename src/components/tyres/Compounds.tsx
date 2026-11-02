@@ -1,8 +1,8 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import { season } from "@/lib/season";
-import { TYRE_COLOR, TyreIcon } from "./TyreIcon";
+import { TYRE_COLOR, TyreRender } from "./TyreIcon";
 
 const { dry, examples } = season.tyres;
 
@@ -40,11 +40,25 @@ export function CompoundRange() {
           const role = roleOf(c);
           return (
             <li key={c} className="flex flex-col items-center gap-2 text-center">
-              <span className="transition-opacity duration-200" style={{ opacity: role ? 1 : 0.4 }}>
-                <TyreIcon color={role ? TYRE_COLOR[role] : "var(--ink-3)"} size={56} />
+              {/* every look this tyre can take, stacked, so picking a race cross-fades between
+                  images that are already loaded instead of swapping one and waiting for it */}
+              <span className="grid w-full max-w-32 transition-opacity duration-200 ease-out motion-reduce:transition-none" style={{ opacity: role ? 1 : 0.45 }}>
+                {(["plain", "hard", "medium", "soft"] as const).map((look) => (
+                  <span
+                    key={look}
+                    className="col-start-1 row-start-1 transition-opacity duration-200 ease-out motion-reduce:transition-none"
+                    style={{ opacity: (role ?? "plain") === look ? 1 : 0 }}
+                  >
+                    <TyreRender name={look} className="w-full" />
+                  </span>
+                ))}
               </span>
               <span className="tnum font-mono text-sm font-medium">{c}</span>
-              <span className={`label h-3 ${role ? "text-ink-2" : ""}`}>{role ?? ""}</span>
+              {/* the compound colour beside its name, so it reads even where the sidewall band is tiny */}
+              <span className={`label flex h-3 items-center gap-1.5 ${role ? "text-ink-2" : ""}`}>
+                {role && <span aria-hidden className="size-1.5 rounded-full ring-1 ring-line-strong" style={{ background: TYRE_COLOR[role] }} />}
+                {role ?? ""}
+              </span>
             </li>
           );
         })}
@@ -70,60 +84,29 @@ export function CompoundRange() {
 }
 
 const LINEUP = [
-  { key: "soft", name: "Soft", tread: "slick", when: "Fastest, shortest-lived. Qualifying and short stints." },
-  { key: "medium", name: "Medium", tread: "slick", when: "The all-rounder. Often the race tyre." },
-  { key: "hard", name: "Hard", tread: "slick", when: "Slowest but toughest. Long stints." },
-  { key: "inter", name: "Intermediate", tread: "inter", when: "A damp track or light rain." },
-  { key: "wet", name: "Wet", tread: "wet", when: "Heavy rain and standing water." },
+  { key: "soft", name: "Soft", when: "Fastest, shortest-lived. Qualifying and short stints." },
+  { key: "medium", name: "Medium", when: "The all-rounder. Often the race tyre." },
+  { key: "hard", name: "Hard", when: "Slowest but toughest. Long stints." },
+  { key: "inter", name: "Intermediate", when: "A damp track or light rain." },
+  { key: "wet", name: "Wet", when: "Heavy rain and standing water." },
 ] as const;
 
-/** The five tyre types, seen head-on so you can see which have grooves. */
+/** The five tyre types, rendered, turned so you can see the colour and which have grooves. */
 export function TyreLineup() {
   return (
     <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-5">
       {LINEUP.map((t) => (
         <li key={t.key} className="flex flex-col items-center gap-3 bg-surface p-4 text-center last:col-span-2 sm:last:col-span-1">
-          <TyreFace color={TYRE_COLOR[t.key]} tread={t.tread} />
+          <TyreRender name={t.key} className="w-full max-w-36" />
           <div>
-            <p className="font-medium">{t.name}</p>
+            <p className="flex items-center justify-center gap-2 font-medium">
+              <span aria-hidden className="size-2 rounded-full ring-1 ring-line-strong" style={{ background: TYRE_COLOR[t.key] }} />
+              {t.name}
+            </p>
             <p className="mt-1 text-xs leading-relaxed text-pretty text-ink-3">{t.when}</p>
           </div>
         </li>
       ))}
     </ul>
-  );
-}
-
-/** A tyre seen from the front: the tread face, with grooves for the rain tyres. */
-function TyreFace({ color, tread }: { color: string; tread: "slick" | "inter" | "wet" }) {
-  const sheen = `sheen${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const grooves = tread === "slick" ? [] : Array.from({ length: 7 }, (_, i) => i);
-  return (
-    <svg viewBox="0 0 60 80" className="h-20" aria-hidden>
-      <rect x="4" y="2" width="52" height="76" rx="10" fill="#141417" />
-      {/* sidewall stripes in the compound colour */}
-      <rect x="4" y="2" width="5" height="76" rx="2.5" fill={color} opacity="0.9" />
-      <rect x="51" y="2" width="5" height="76" rx="2.5" fill={color} opacity="0.9" />
-      {/* a highlight across the middle, so it reads as round */}
-      <rect x="11" y="2" width="38" height="76" fill={`url(#${sheen})`} opacity="0.5" />
-      <defs>
-        <linearGradient id={sheen} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#000" stopOpacity="0.4" />
-          <stop offset="0.5" stopColor="#fff" stopOpacity="0.08" />
-          <stop offset="1" stopColor="#000" stopOpacity="0.4" />
-        </linearGradient>
-      </defs>
-      {grooves.map((i) => {
-        const y = 10 + i * 10;
-        const depth = tread === "wet" ? 3 : 1.6;
-        return (
-          <g key={i} stroke="#000" strokeWidth={depth} strokeLinecap="round" fill="none">
-            <path d={`M14 ${y} L22 ${y + 5} L30 ${y}`} />
-            <path d={`M30 ${y} L38 ${y + 5} L46 ${y}`} />
-          </g>
-        );
-      })}
-      {tread === "wet" && <path d="M30 4 V76" stroke="#000" strokeWidth="2.5" />}
-    </svg>
   );
 }
