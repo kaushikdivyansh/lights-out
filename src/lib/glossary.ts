@@ -370,6 +370,24 @@ export const glossary = {
     definition: "The other driver in the same team. With the same car, they’re the one rival a driver can be measured against fairly.",
     chapter: "teams",
   },
+  superlicence: {
+    term: "Superlicence",
+    group: "teams",
+    definition: "The licence a driver needs to race in F1. It takes 40 points from junior series over three seasons, two full seasons of racing, a rules test and an 18th birthday.",
+    chapter: "drivers",
+  },
+  "driver-academy": {
+    term: "Driver academy",
+    group: "teams",
+    definition: "A team’s scheme for signing young drivers and paying towards their racing, hoping to bring a future champion to F1.",
+    chapter: "drivers",
+  },
+  rookie: {
+    term: "Rookie",
+    group: "teams",
+    definition: "A driver in their first season of F1, with no grand prix starts before it.",
+    chapter: "drivers",
+  },
   "cost-cap": {
     term: "Cost cap",
     group: "teams",
