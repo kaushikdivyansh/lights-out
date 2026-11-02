@@ -3,6 +3,7 @@
 import { useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Markers, Phase, SimResult } from "@/lib/track/sim";
+import { PlayButton, usePlayback } from "@/components/Playback";
 import { RichText } from "@/components/RichText";
 import { convertSpeed, unitLabel, useSpeedUnit } from "@/components/units";
 import { CAR_LENGTH, Car, CarGhost } from "./Car";
@@ -67,14 +68,9 @@ export function CornerSim({ data, variant = "card", steps, label }: Props) {
 
   const reduced = useReducedMotion();
   const unit = useSpeedUnit();
-  // null until the viewer presses play/pause; until then, follow their motion preference.
-  const [choice, setChoice] = useState<boolean | null>(null);
-  const playing = choice ?? !reduced;
-  const [inView, setInView] = useState(false);
   const [activeStep, setActiveStep] = useState(-1);
   const [mode, setMode] = useState<Mode>(variant === "anatomy" ? "overview" : "follow");
 
-  const rootRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const carRef = useRef<SVGGElement>(null);
   const wheelLRef = useRef<SVGGElement>(null);
@@ -254,39 +250,31 @@ export function CornerSim({ data, variant = "card", steps, label }: Props) {
     [cameraFor, data.phaseRuns, duration, ghosts, markers, reduced, samples, sMax, steps],
   );
 
-  // Only animate while on screen.
-  useEffect(() => {
-    const el = rootRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.2 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  useEffect(() => {
-    // With reduced motion, rest the car on the apex rather than at the start.
-    if (reduced && !placedRef.current) timeRef.current = samples.t[markers.apex];
-    placedRef.current = true;
-    draw(timeRef.current, 0, true);
-    runningRef.current = playing && inView;
-    if (!runningRef.current) return;
-    let raf = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
+  const {
+    ref: rootRef,
+    playing,
+    running,
+    setPlaying,
+  } = usePlayback({
+    autoplay: true,
+    onFrame: (dt) => {
       timeRef.current += dt * rate;
       const wrapped = timeRef.current > duration + HOLD;
       if (wrapped) timeRef.current = 0;
       draw(timeRef.current, dt, wrapped);
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => {
-      runningRef.current = false;
-      cancelAnimationFrame(raf);
-    };
-  }, [playing, inView, draw, rate, duration, reduced, samples.t, markers.apex]);
+    },
+  });
+
+  // Place the car before it moves. With reduced motion, rest it on the apex rather than at the start.
+  useEffect(() => {
+    if (reduced && !placedRef.current) timeRef.current = samples.t[markers.apex];
+    placedRef.current = true;
+    draw(timeRef.current, 0, true);
+  }, [draw, reduced, samples.t, markers.apex]);
+
+  useEffect(() => {
+    runningRef.current = running;
+  }, [running]);
 
   // A new unit shows on the next frame; when paused, redraw now.
   useEffect(() => {
@@ -440,25 +428,7 @@ export function CornerSim({ data, variant = "card", steps, label }: Props) {
     </div>
   );
 
-  const controls = (
-    <button
-      type="button"
-      onClick={() => setChoice(!playing)}
-      aria-label={playing ? "Pause animation" : "Play animation"}
-      className="relative grid size-8 shrink-0 place-items-center rounded-full border border-line-strong text-ink-2 transition-[color,transform] duration-150 before:absolute before:-inset-1.5 before:content-[''] hover:text-ink active:scale-[0.94]"
-    >
-      {playing ? (
-        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden>
-          <rect x="1.5" y="1" width="2.4" height="8" rx="0.6" fill="currentColor" />
-          <rect x="6.1" y="1" width="2.4" height="8" rx="0.6" fill="currentColor" />
-        </svg>
-      ) : (
-        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden>
-          <path d="M2.5 1.2v7.6a.5.5 0 0 0 .76.43l6.1-3.8a.5.5 0 0 0 0-.86l-6.1-3.8A.5.5 0 0 0 2.5 1.2Z" fill="currentColor" />
-        </svg>
-      )}
-    </button>
-  );
+  const controls = <PlayButton playing={playing} onClick={() => setPlaying(!playing)} />;
 
   if (hero) {
     return (

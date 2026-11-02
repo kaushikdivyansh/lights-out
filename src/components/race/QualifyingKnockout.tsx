@@ -1,14 +1,15 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
+import { PlayButton, usePlayback } from "@/components/Playback";
 import { seeded } from "@/lib/random";
 import { season } from "@/lib/season";
 import { grid as teams } from "@/lib/teams";
 
 const { cars: CARS, outPerRound: OUT } = season.qualifying;
 const ROUNDS = ["Q1", "Q2", "Q3"] as const;
-const STEP_MS = 2600;
+const STEP_S = 2.6; // how long each round shows while playing
 
 type Car = { id: number; driver: string; team: string; color: string; times: [number, number, number] };
 
@@ -59,15 +60,27 @@ function formatLap(t: number) {
 export function QualifyingKnockout() {
   const reduced = useReducedMotion();
   const [round, setRound] = useState(0);
-  const [playing, setPlaying] = useState(false);
 
-  // Auto-advance through the rounds; it stops by itself after Q3.
-  const running = playing && round < 2;
-  useEffect(() => {
-    if (!running) return;
-    const t = setTimeout(() => setRound((r) => r + 1), STEP_MS);
-    return () => clearTimeout(t);
-  }, [running, round]);
+  // Step through the rounds while playing; it stops by itself at Q3.
+  const shown = useRef(0); // seconds the current round has been on screen
+  const { ref, playing, setPlaying } = usePlayback({
+    onFrame: (dt) => {
+      shown.current += dt;
+      if (shown.current < STEP_S) return;
+      shown.current = 0;
+      setRound(round + 1);
+      return round + 1 < 2;
+    },
+  });
+  // The round on screen has already been seen, so Play moves on to the next one
+  // straight away rather than leaving the button pressed with nothing changing.
+  // From Q3 it starts again at Q1.
+  const play = () => {
+    shown.current = 0;
+    const next = round === 2 ? 0 : round + 1;
+    setRound(next);
+    if (next < 2) setPlaying(true);
+  };
 
   const active = inRound[round];
   const outNow = round < 2 ? new Set(active.slice(-OUT).map((c) => c.id)) : new Set<number>();
@@ -80,7 +93,7 @@ export function QualifyingKnockout() {
   const cutLabel = round < 2 ? "Knockout line: below here is out" : "Already knocked out";
 
   return (
-    <div className="max-w-3xl overflow-hidden rounded-2xl border border-line bg-surface">
+    <div ref={ref} className="max-w-3xl overflow-hidden rounded-2xl border border-line bg-surface">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
         <div role="group" aria-label="Qualifying round" className="flex rounded-full border border-line-strong p-0.5">
           {ROUNDS.map((r, i) => (
@@ -100,16 +113,7 @@ export function QualifyingKnockout() {
             </button>
           ))}
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            setRound(0);
-            setPlaying(true);
-          }}
-          className="relative before:absolute before:-inset-1.5 before:content-[''] h-8 min-w-[7.5rem] rounded-full border border-line-strong px-3.5 text-xs font-medium text-ink-2 transition-[color,transform] duration-150 hover:text-ink active:scale-[0.97]"
-        >
-          {running ? "Playing…" : "Play from Q1"}
-        </button>
+        <PlayButton playing={playing} ended={round === 2} onClick={playing ? () => setPlaying(false) : play} labels={{ play: "Play", pause: "Pause", replay: "Replay" }} />
       </div>
 
       <p className="px-4 pt-3 text-xs text-ink-3">An example session: the real {season.year} drivers, made-up lap times.</p>
