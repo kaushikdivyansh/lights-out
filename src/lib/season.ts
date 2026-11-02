@@ -10,13 +10,18 @@ export type Team = {
   slug: string;
   name: string;
   powerUnit: PowerUnit;
+  /** Race drivers for the season (stand-ins for a race or two aren't listed). */
   drivers: readonly [string, string];
+  /** Who runs the team now. Alpine has no formal principal; its de facto boss is named. */
+  principal: string;
 };
 
 export const season = {
   year: 2026,
   /** Shown to readers next to any season fact. */
   asOf: "the start of the 2026 season",
+  /** When the line-ups and team bosses were last checked. */
+  rosterAsOf: "November 2026",
 
   car: {
     wheelbaseMm: 3400,
@@ -85,6 +90,9 @@ export const season = {
     distanceKm: 305,
   },
 
+  /** What a team may spend on its car in a season (drivers' pay and a few other costs excluded). */
+  costCapMillionUsd: 215,
+
   pitLane: {
     speedLimitKmh: 80,
     monacoKmh: 60,
@@ -93,16 +101,16 @@ export const season = {
   powerUnits: ["Mercedes", "Ferrari", "Honda", "Red Bull Ford", "Audi"] satisfies readonly PowerUnit[],
 
   teams: [
-    { slug: "mclaren", name: "McLaren", powerUnit: "Mercedes", drivers: ["Lando Norris", "Oscar Piastri"] },
-    { slug: "mercedes", name: "Mercedes", powerUnit: "Mercedes", drivers: ["George Russell", "Kimi Antonelli"] },
-    { slug: "red-bull", name: "Red Bull", powerUnit: "Red Bull Ford", drivers: ["Max Verstappen", "Isack Hadjar"] },
-    { slug: "ferrari", name: "Ferrari", powerUnit: "Ferrari", drivers: ["Charles Leclerc", "Lewis Hamilton"] },
-    { slug: "williams", name: "Williams", powerUnit: "Mercedes", drivers: ["Alex Albon", "Carlos Sainz"] },
-    { slug: "racing-bulls", name: "Racing Bulls", powerUnit: "Red Bull Ford", drivers: ["Liam Lawson", "Arvid Lindblad"] },
-    { slug: "aston-martin", name: "Aston Martin", powerUnit: "Honda", drivers: ["Fernando Alonso", "Lance Stroll"] },
-    { slug: "haas", name: "Haas", powerUnit: "Ferrari", drivers: ["Esteban Ocon", "Oliver Bearman"] },
-    { slug: "audi", name: "Audi", powerUnit: "Audi", drivers: ["Nico Hülkenberg", "Gabriel Bortoleto"] },
-    { slug: "alpine", name: "Alpine", powerUnit: "Mercedes", drivers: ["Pierre Gasly", "Franco Colapinto"] },
-    { slug: "cadillac", name: "Cadillac", powerUnit: "Ferrari", drivers: ["Sergio Pérez", "Valtteri Bottas"] },
+    { slug: "mclaren", name: "McLaren", powerUnit: "Mercedes", drivers: ["Lando Norris", "Oscar Piastri"], principal: "Andrea Stella" },
+    { slug: "mercedes", name: "Mercedes", powerUnit: "Mercedes", drivers: ["George Russell", "Kimi Antonelli"], principal: "Toto Wolff" },
+    { slug: "red-bull", name: "Red Bull", powerUnit: "Red Bull Ford", drivers: ["Max Verstappen", "Isack Hadjar"], principal: "Laurent Mekies" },
+    { slug: "ferrari", name: "Ferrari", powerUnit: "Ferrari", drivers: ["Charles Leclerc", "Lewis Hamilton"], principal: "Fred Vasseur" },
+    { slug: "williams", name: "Williams", powerUnit: "Mercedes", drivers: ["Alex Albon", "Carlos Sainz"], principal: "James Vowles" },
+    { slug: "racing-bulls", name: "Racing Bulls", powerUnit: "Red Bull Ford", drivers: ["Liam Lawson", "Arvid Lindblad"], principal: "Alan Permane" },
+    { slug: "aston-martin", name: "Aston Martin", powerUnit: "Honda", drivers: ["Fernando Alonso", "Lance Stroll"], principal: "Adrian Newey" },
+    { slug: "haas", name: "Haas", powerUnit: "Ferrari", drivers: ["Esteban Ocon", "Oliver Bearman"], principal: "Ayao Komatsu" },
+    { slug: "audi", name: "Audi", powerUnit: "Audi", drivers: ["Nico Hülkenberg", "Gabriel Bortoleto"], principal: "Mattia Binotto" },
+    { slug: "alpine", name: "Alpine", powerUnit: "Mercedes", drivers: ["Pierre Gasly", "Franco Colapinto"], principal: "Flavio Briatore (executive advisor)" },
+    { slug: "cadillac", name: "Cadillac", powerUnit: "Ferrari", drivers: ["Sergio Pérez", "Valtteri Bottas"], principal: "Marcin Budkowski" },
   ] satisfies readonly Team[],
 } as const;
