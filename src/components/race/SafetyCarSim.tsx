@@ -11,7 +11,7 @@ import { grid } from "@/lib/teams";
   - Green: everyone at racing speed, gaps stay as they are.
   - VSC: everyone slows by the same amount, so the gaps (in seconds) stay too.
   - Safety car: the leader is held behind it and everyone else catches up,
-    so the field bunches into a queue. That’s why safety cars shake up races.
+    so the field bunches into a queue. That's why safety cars shake up races.
 */
 
 type Mode = "green" | "vsc" | "sc";

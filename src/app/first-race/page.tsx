@@ -32,7 +32,7 @@ const changes = [
   },
   {
     title: "Overtake Mode replaces DRS",
-    body: "Instead of a rear-wing flap, a driver within a second of the car ahead gets extra electric energy to attack with: [[overtake-mode|Overtake Mode]]. Any driver can also spend stored energy with [[boost|Boost]].",
+    body: "Instead of a rear-wing flap, a driver within a second of the car ahead now gets [[overtake-mode|Overtake Mode]], extra electric energy to attack with. Any driver can also spend stored energy with [[boost|Boost]].",
   },
   {
     title: "Half-electric engines",
@@ -49,9 +49,9 @@ const changes = [
 ];
 
 const watchFor = [
-  "The timing tower down the side of the screen in [[qualifying]]. Watch the drop-out zone at the bottom of Q1 and Q2: drivers in it have one last lap to escape.",
+  "The timing tower down the side of the screen in [[qualifying]]. Watch the drop-out zone at the bottom of Q1 and Q2. Drivers in it have one last lap to escape.",
   "A [[safety-car|safety car]] or [[vsc|VSC]] mid-race. Teams often dive into the pits under one, because a [[pit-stop|pit stop]] costs far less time while everyone else is going slowly.",
-  "Who pits first. If a driver stops early and the rival behind them suddenly jumps ahead after their own stop, you’ve just watched an [[undercut]].",
+  "Who pits first. If a driver stops early and comes out ahead once the car in front makes its own stop, you’ve just watched an [[undercut]].",
   "Blue flags. A car about to be lapped is shown one and has to let the leaders by, which is why a slower car sometimes moves aside without a fight.",
 ];
 
@@ -63,7 +63,7 @@ export default function FirstRacePage() {
         <p className="label">Chapter {chapter.number}</p>
         <h1 className="mt-4 font-display text-5xl font-semibold tracking-[-0.015em] sm:text-6xl">Your first race</h1>
         <p className="mt-5 text-lg leading-relaxed text-pretty text-ink-2">
-          You know how a car gets round a corner. Now the bigger picture: what happens across a race weekend, how the
+          First, the big picture: what happens across a race weekend, how the
           grid is decided, what the flags mean, and why a safety car can turn a race upside down.
         </p>
       </header>
@@ -75,14 +75,14 @@ export default function FirstRacePage() {
           race.
         </p>
         <p>
-          On {points.sprintWeekends} weekends a season the format changes: two practice sessions are swapped for a short
+          On {points.sprintWeekends} weekends a season the format changes. Two practice sessions make way for a short
           extra race, the <RichText text="[[sprint]]" />, with its own mini qualifying.
         </p>
       </Section>
 
       <Section id="qualifying" title="Qualifying" figure={<QualifyingKnockout />}>
         <p>
-          Overtaking is hard, so where you start matters enormously. Qualifying is a knockout. Each driver tries to set
+          Overtaking is hard, so where you start often decides where you finish. Qualifying is a knockout. Each driver tries to set
           their fastest single lap, and after each round the slowest drop out.
         </p>
         <p>
@@ -119,7 +119,7 @@ export default function FirstRacePage() {
 
       <Section id="safety-car" title="Safety car and VSC" figure={<SafetyCarSim />}>
         <p>
-          After a crash, the race can be slowed down while marshals clear the track. A{" "}
+          After a crash, race control can slow the race down while marshals clear the track. A{" "}
           <RichText text="[[vsc|Virtual Safety Car]]" /> makes every driver slow to the same pace, so the gaps stay as they
           are. A real <RichText text="[[safety-car|safety car]]" /> drives onto the track and leads the field, and
           everyone queues up behind it. Try both and watch the gap from leader to last.
@@ -130,13 +130,13 @@ export default function FirstRacePage() {
         <p>
           Tyres wear out, and in a dry race every driver must use at least two different{" "}
           <RichText text="[[compound|compounds]]" />, so everyone stops at least once. The tyre change itself takes
-          about two seconds. The real cost is the pit lane: it has a strict speed limit, usually{" "}
+          about two seconds. The real cost is the pit lane. It has a strict speed limit, usually{" "}
           {season.pitLane.speedLimitKmh} km/h ({season.pitLane.monacoKmh} at Monaco), so a stop costs around 20
           seconds in total.
         </p>
         <p>
           When to stop is strategy. Stop before a rival and use your fresh tyres to jump them, and that’s an{" "}
-          <RichText text="[[undercut]]" />. Stay out longer and hope the clear track pays off: an{" "}
+          <RichText text="[[undercut]]" />. Stay out longer and hope the clear track pays off, and that’s an{" "}
           <RichText text="[[overcut]]" />.
         </p>
       </Section>
@@ -147,7 +147,7 @@ export default function FirstRacePage() {
           What changed this year
         </h2>
         <p className="mt-3 max-w-2xl leading-relaxed text-pretty text-ink-2">
-          {season.year} brought the biggest rule change in a generation. If you’ve seen F1 before, these are the
+          {season.year} brought new rules for the cars and the engines at the same time. If you’ve seen F1 before, these are the
           things that are different now.
         </p>
         <div className="mt-8 overflow-hidden rounded-2xl border border-line bg-surface">

@@ -7,7 +7,7 @@ import { CarLabels } from "./CarLabels";
 
 /*
   Plays the car's pre-rendered frames (blender/render_frames.py) on a canvas.
-  The parent says which frame it wants with show(); this draws it if it has
+  The parent says which frame it wants with frame(); this draws it if it has
   loaded, or the nearest frame that has. Frames load in the background, the
   ten step poses first, then outwards from wherever the reader is.
 

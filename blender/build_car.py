@@ -1408,7 +1408,7 @@ def build_studio(hdri):
     bg.inputs["Strength"].default_value = 0.45
     nt.links.new(env.outputs["Color"], bg.inputs["Color"])
 
-    # big soft overhead light and two strip lights: classic car-photography setup
+    # a big soft overhead light and two strip lights, as in car photography
     def area(name, loc, rot, size, power, shape="RECTANGLE", size_y=None):
         d = bpy.data.lights.new(name, "AREA")
         d.shape = shape

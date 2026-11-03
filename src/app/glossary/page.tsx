@@ -6,7 +6,7 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "F1 glossary",
-  description: "Every Formula 1 term a beginner hears on TV, explained in a sentence or two: apex, undercut, Straight Mode, safety car and more.",
+  description: "The Formula 1 terms a beginner hears on TV, each explained in a sentence or two: apex, undercut, Straight Mode, safety car and more.",
   alternates: { canonical: "/glossary" },
 };
 
@@ -28,8 +28,8 @@ export default function GlossaryPage() {
         <p className="label">Reference</p>
         <h1 className="mt-4 font-display text-5xl font-semibold tracking-[-0.015em] sm:text-6xl">Glossary</h1>
         <p className="mt-5 text-lg leading-relaxed text-pretty text-ink-2">
-          The words commentators use without explaining them. Each one is also underlined where it appears in a chapter:
-          tap it for the short version.
+          The words commentators use without explaining them. Each one is also underlined where it appears in a chapter.
+          Tap it there for the short version.
         </p>
       </header>
 

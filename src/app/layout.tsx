@@ -43,7 +43,7 @@ const saira = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} — Formula 1, explained from zero`,
+    default: `${SITE_NAME} · Formula 1, explained from zero`,
     template: `%s · ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,

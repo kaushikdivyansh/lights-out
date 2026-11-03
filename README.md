@@ -1,36 +1,29 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Lights Out
 
-## Getting Started
+A visual guide to Formula 1 for people who have never watched a race, at [lightsout.fyi](https://lightsout.fyi). Each chapter teaches one idea with a small graphic you can play with: the start lights, a corner from braking point to exit, a car that comes apart as you scroll, every track on the 2026 calendar as a 3D model you can turn.
 
-First, run the development server:
+It's a fan project. It isn't affiliated with Formula 1 or the FIA, and it makes no money.
+
+## Running it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000. Set `NEXT_PUBLIC_SITE_URL` in production so share links and the sitemap use the real domain.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Where things are
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `src/app/<chapter>/page.tsx`: one folder per chapter. The copy lives here, next to the graphics it introduces.
+- `src/lib/`: the facts the pages draw on (the season, teams, drivers, calendar, tyres, glossary), so a number is written down once.
+- `src/components/<chapter>/`: the graphics.
+- `blender/`: scripts that build and render the car, tyres and tracks headlessly. Each script's docstring has the command that runs it. Their output is checked in under `public/`, so the site doesn't need Blender to build.
 
-## Learn More
+Glossary terms are linked from the copy with `[[slug]]` or `[[slug|label]]`, which `RichText` turns into a word you can hover, tap or focus to see the definition, with a link to `/glossary/<slug>`.
 
-To learn more about Next.js, take a look at the following resources:
+## Facts and sources
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The car's dimensions come from the FIA's 2026 Technical Regulations; `blender/spec_2026.py` cites the article for each one. Track shapes are from [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits) (MIT), heights from open terrain models via OpenTopoData, corner numbers from MultiViewer and sector lines from OpenF1. The full credits are at the foot of the tracks chapter.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The headings are set in [Saira](https://fonts.google.com/specimen/Saira), under the SIL Open Font License (`src/app/fonts/Saira-OFL.txt`). Body text is Geist.

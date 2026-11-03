@@ -5,8 +5,9 @@ import { TYRE_COLOR } from "./TyreIcon";
 
 /*
   When should a team switch tyres in the rain? Each tyre type is fastest in a
-  different range of wetness. Where two lines cross is the "crossover": the
-  moment everyone starts thinking about pitting. Illustrative numbers.
+  different range of wetness. Where two lines cross is the "crossover", the
+  point where the next tyre becomes quicker and teams start to pit.
+  Illustrative numbers.
 */
 
 const TYRES = [
@@ -32,7 +33,7 @@ function path(f: (w: number) => number) {
 
 const WORDS = ["Dry", "Damp", "Wet", "Soaked"];
 
-// Each tyre is named above its line where it is fastest: there it is the top
+// Each tyre is named above its line where it is fastest. There it is the top
 // line, so the space above it is clear. Every line slopes down to the right,
 // so the label goes a little past the middle of that range, where there is
 // more room above it (the chart is only about 100 px tall on a phone).
