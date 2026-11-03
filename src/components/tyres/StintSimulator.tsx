@@ -9,7 +9,10 @@ import { TYRE_COLOR, TyreIcon } from "./TyreIcon";
   shows every lap time; the total includes the time lost in the pit lane.
 */
 
-const CHART = { w: 600, h: 200, padL: 34, padR: 8, padT: 10, padB: 22 };
+// padT leaves a strip above the plot for the axis caption, clear of the PIT labels inside it
+const CHART = { w: 600, h: 212, padL: 34, padR: 8, padT: 22, padB: 22 };
+// where a stint or pit control sits on the medium-width six-column grid (--gc, --gr); stacked below it, own row above
+const PLACE = "@md:[grid-column:var(--gc)] @md:[grid-row:var(--gr)] @4xl:[grid-column:auto] @4xl:[grid-row:auto]";
 const Y_SPAN = 5; // seconds shown above the fastest lap; slower laps run off the top
 
 function formatRace(s: number) {
@@ -70,7 +73,7 @@ export function StintSimulator({ best: BEST }: { best: { stints: Stint[]; total:
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+    <div className="@container overflow-hidden rounded-2xl border border-line bg-surface">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
         <div role="group" aria-label="Number of pit stops" className="flex rounded-full border border-line-strong p-0.5">
           {([1, 2] as const).map((n) => (
@@ -96,11 +99,19 @@ export function StintSimulator({ best: BEST }: { best: { stints: Stint[]; total:
         </button>
       </div>
 
-      {/* stints: a compound for each, and a pit lap between them */}
-      <div className="grid gap-4 border-b border-line p-4 sm:grid-cols-[repeat(var(--cols),minmax(0,1fr))]" style={{ "--cols": stops * 2 + 1 } as React.CSSProperties}>
+      {/* Stints: a compound for each, and a pit lap between them. Laid out by the simulator's own width: stacked
+          when narrow; at medium widths on a six-column grid, where two stops put the three stints in a row and each
+          pit slider under the two stints it divides; and all in one row when wide. */}
+      <div
+        className="grid gap-4 border-b border-line p-4 @md:grid-cols-6 @4xl:grid-cols-[repeat(var(--cols),minmax(0,1fr))]"
+        style={{ "--cols": stops * 2 + 1 } as React.CSSProperties}
+      >
         {used.map((c, i) => (
           <div key={`s${i}`} className="contents">
-            <div className="flex flex-col gap-2">
+            <div
+              className={`flex flex-col gap-2 ${PLACE}`}
+              style={{ "--gc": stops === 1 ? `${1 + 4 * i} / span 2` : `${1 + 2 * i} / span 2`, "--gr": "1" } as React.CSSProperties}
+            >
               <span className="label">Stint {i + 1}</span>
               <div role="group" aria-label={`Tyres for stint ${i + 1}`} className="flex gap-1.5">
                 {(Object.keys(COMPOUNDS) as Compound[]).map((k) => (
@@ -120,7 +131,10 @@ export function StintSimulator({ best: BEST }: { best: { stints: Stint[]; total:
               </div>
             </div>
             {i < stops && (
-              <div className="flex flex-col gap-1">
+              <div
+                className={`flex flex-col gap-1 ${PLACE}`}
+                style={{ "--gc": stops === 1 ? "3 / span 2" : `${2 + 2 * i} / span 2`, "--gr": stops === 1 ? "1" : "2" } as React.CSSProperties}
+              >
                 <div className="flex items-baseline justify-between">
                   <label htmlFor={`${id}-pit${i}`} className="label">
                     Pit stop {i + 1}
@@ -151,7 +165,7 @@ export function StintSimulator({ best: BEST }: { best: { stints: Stint[]; total:
           race.legal ? ` ${gap < 0.05 ? "The fastest plan." : `${gap.toFixed(1)} seconds slower than the best plan.`}` : " Not allowed."
         }`}
       >
-        <text x={CHART.w - CHART.padR} y={CHART.padT + 2} textAnchor="end" className="fill-ink-3" style={{ font: "500 9px var(--font-geist-mono)", letterSpacing: "0.08em" }}>
+        <text x={CHART.w - CHART.padR} y={CHART.padT - 9} textAnchor="end" className="fill-ink-3" style={{ font: "500 9px var(--font-geist-mono)", letterSpacing: "0.08em" }}>
           LAP TIME · LOWER IS SLOWER
         </text>
         {/* gridlines every second */}
