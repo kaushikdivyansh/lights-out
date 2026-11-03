@@ -30,7 +30,7 @@ const wear: { name: string; body: string; art: ReactNode }[] = [
   },
   {
     name: "The cliff",
-    body: "Push a tyre too far and it doesn’t fade gently: it falls off [[cliff|the cliff]]. Lap times drop by seconds and the driver has to pit.",
+    body: "A worn tyre usually loses grip slowly. Push it too far and it falls off [[cliff|the cliff]] instead. Lap times drop by seconds and the driver has to pit.",
     art: <path d="M6 12 L32 16 Q38 17 42 26 L46 36" stroke="currentColor" strokeWidth="2.5" fill="none" strokeLinecap="round" />,
   },
   {
@@ -70,7 +70,7 @@ const wear: { name: string; body: string; art: ReactNode }[] = [
 const watchFor = [
   "The coloured stripe on the tyre wall. Red, yellow or white tells you which compound each driver is on, and who still has to make their stop.",
   "Lap times on the timing screen creeping up late in a [[stint]]. When they suddenly jump by a second or more, a driver has hit [[cliff|the cliff]].",
-  "A drying track after rain. The first driver to gamble on slicks is betting on the [[crossover]]: get it right and they gain seconds a lap.",
+  "A drying track after rain. The first driver to gamble on slicks is betting on the [[crossover]]. Get it right and they gain seconds a lap.",
 ];
 
 export default function TyresPage() {
@@ -101,7 +101,7 @@ export default function TyresPage() {
 
       <Section id="lineup" title="Slicks, inters and wets" figure={<TyreLineup />}>
         <p>
-          The dry tyres are slicks: completely smooth, for the most rubber on the road. When it rains, a slick
+          The dry tyres are slicks. They’re completely smooth, to put the most rubber on the road. When it rains, a slick
           aquaplanes on the water, so there are two grooved tyres too. The{" "}
           <RichText text="[[intermediate|intermediate]]" /> is for a damp track; the full wet, with deep grooves, pumps
           water out from under the car in heavy rain.
@@ -123,7 +123,7 @@ export default function TyresPage() {
         <p>
           Try it: choose the tyres for each <RichText text="[[stint]]" /> and the lap you pit. Stop too early and the
           next tyres have to last too long; stop too late and you fall off <RichText text="[[cliff|the cliff]]" />. The
-          gap between good plans is often just a second or two, which is why strategists sweat every decision.
+          gap between good plans is often a second or two, after an hour and a half of racing.
         </p>
       </Section>
 
@@ -133,7 +133,7 @@ export default function TyresPage() {
         </h2>
         <p className="mt-4 max-w-2xl leading-relaxed text-pretty text-ink-2">
           Tyres only grip well in a narrow temperature window. Too cold and they slide; too hot and they wear out fast.
-          Before they go on the car, dry tyres are warmed in electric blankets, and drivers spend the whole race trying
+          Teams warm dry tyres in electric blankets before they go on the car, and drivers spend the whole race trying
           to keep them in that window.
         </p>
         <div className="mt-8 overflow-hidden rounded-2xl border border-line bg-surface">

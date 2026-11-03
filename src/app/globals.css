@@ -11,8 +11,8 @@
 
   Driver inputs use one scheme everywhere: brake red, throttle green, coast
   yellow, steering blue. Two things compared side by side (two lines, two
-  drivers) are series 1, blue, and series 2, orange: a pair that stays apart
-  for colour-blind readers too, and the graphics label them as well.
+  drivers) are series 1, blue, and series 2, orange. That pair stays apart for
+  colour-blind readers too, and the graphics label them as well.
 */
 :root {
   color-scheme: light dark;
@@ -176,8 +176,8 @@ body {
   outline-offset: 3px;
 }
 
-/* A link filling a .cells cell draws its ring inside itself: outside, the clipped frame and the
-   next cell hide it. Inset by 4px, with the frame's radius less 4px so the corners stay round. */
+/* A link filling a .cells cell draws its ring inside itself, because outside it the clipped frame
+   and the next cell would hide it. Inset by 4px, with the frame's radius less 4px so the corners stay round. */
 .cells > * > a:focus-visible {
   outline-offset: -4px;
   border-radius: 12px;

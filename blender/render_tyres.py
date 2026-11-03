@@ -1,5 +1,5 @@
 """
-Renders the tyres for Chapter 04 (Tyres): the same wheel as on the car, in
+Renders the tyres for the tyres chapter (/tyres): the same wheel as on the car, in
 every compound colour, plus the grooved intermediate and wet.
 
     Blender -b --factory-startup --python blender/render_tyres.py -- \

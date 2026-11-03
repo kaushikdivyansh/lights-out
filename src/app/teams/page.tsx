@@ -29,7 +29,7 @@ const rivalries = [
   {
     names: "Senna vs Prost",
     when: "McLaren · 1988–1990",
-    body: "Teammates at McLaren and the two best drivers of their time. They collided at Suzuka in 1989, which handed Prost the title, and again in 1990, when Senna took it.",
+    body: "Teammates at McLaren in 1988 and 1989, and the two best drivers of their time. They collided at Suzuka in 1989, which handed Prost the title, and again in 1990, with Prost now at Ferrari, which settled it for Senna.",
   },
   {
     names: "Hamilton vs Verstappen",
@@ -46,7 +46,7 @@ const rivalries = [
 const watchFor = [
   "The gap between [[teammate|teammates]]. With the same car they’re the one fair comparison in F1, and being beaten by your teammate is what gets drivers dropped.",
   "Team colours. Learn them and you can follow a race without reading the names: papaya for McLaren, red for Ferrari.",
-  "A [[customer-team|customer team]] beating the team whose engine it uses. Same engine, better car: that’s a big upset.",
+  "A [[customer-team|customer team]] beating the team whose engine it uses. Same engine, so the customer built the better car. That’s a big upset.",
 ];
 
 export default function TeamsPage() {
@@ -65,7 +65,7 @@ export default function TeamsPage() {
       <Section id="grid" eyebrow={`The ${season.year} grid`} title="Eleven teams, two cars each" figure={<TeamExplorer />}>
         <p>
           <RichText
-            text={`Every team is a [[constructors|constructor]]: it must design and build its own car, and it enters two of them. Both drivers’ points count towards the Constructors’ Championship, which also decides how the prize money is shared.`}
+            text={`Every team is a [[constructors|constructor]]. It must design and build its own car, and it enters two of them. Both drivers’ points count towards the Constructors’ Championship, which also decides how the prize money is shared.`}
           />
         </p>
         <p>
@@ -113,7 +113,7 @@ export default function TeamsPage() {
           Your first rival drives the same car
         </h2>
         <p className="mt-4 max-w-2xl leading-relaxed text-pretty text-ink-2">
-          <RichText text="Teams fight each other, but a driver’s first rival is their [[teammate]]: the only other person with the same car. Some of F1’s fiercest battles have been inside one team." />
+          <RichText text="Teams fight each other, but a driver’s first rival is their [[teammate]], the only other person with the same car. Some of F1’s best-known fights have been inside one team." />
         </p>
         <ul className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-3">
           {rivalries.map((r) => (

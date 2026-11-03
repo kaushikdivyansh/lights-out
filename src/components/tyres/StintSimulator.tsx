@@ -60,7 +60,7 @@ export function StintSimulator({ best: BEST }: { best: { stints: Stint[]; total:
   const showBest = () => {
     setStops((BEST.stints.length - 1) as 1 | 2);
     setCompounds((cs) => BEST.stints.map((s) => s.compound).concat(cs.slice(BEST.stints.length)));
-    // Work the pit laps out first: state updaters can run twice, so they must not mutate.
+    // Work the pit laps out first. State updaters can run twice, so they must not mutate.
     const bestPits: number[] = [];
     BEST.stints.slice(0, -1).reduce((lap, s) => {
       bestPits.push(lap + s.laps);

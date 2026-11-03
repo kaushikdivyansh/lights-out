@@ -72,7 +72,7 @@ const HISTORIES: Record<(typeof season.teams)[number]["slug"], TeamHistory> = {
     ],
     wins: [{ as: "McLaren", count: 203 }],
     story:
-      "Founded by the New Zealand driver Bruce McLaren and racing since 1966. In 1988 its drivers, Ayrton Senna and Alain Prost, won 15 of the 16 races, then fell out spectacularly. After a long dry spell McLaren is back on top: constructors’ champions in 2024 and 2025, when Lando Norris won the drivers’ title by just two points.",
+      "Founded by the New Zealand driver Bruce McLaren and racing since 1966. In 1988 its drivers, Ayrton Senna and Alain Prost, won 15 of the 16 races, then fell out. It then went 26 years without a constructors’ title, from 1998 until it won in 2024 and again in 2025. In 2025 Lando Norris won the drivers’ title by two points.",
   },
   mercedes: {
     color: teamColor("#27f4d2"),
@@ -98,7 +98,7 @@ const HISTORIES: Record<(typeof season.teams)[number]["slug"], TeamHistory> = {
       { as: "Mercedes", count: 122 },
     ],
     story:
-      "It began as Tyrrell in 1970, then became BAR and Honda. When Honda pulled out, its bosses bought the team, renamed it Brawn and won both titles in its only season, 2009. Mercedes took over and won eight constructors’ titles in a row (2014 to 2021), most of them with Lewis Hamilton. In 2026, Kimi Antonelli became the youngest world champion ever, aged 20.",
+      "It began as Tyrrell in 1970, then became BAR and Honda. When Honda pulled out, the team’s bosses bought it, renamed it Brawn and won both titles in its only season, 2009. Mercedes took over and won eight constructors’ titles in a row (2014 to 2021), most of them with Lewis Hamilton. In 2026, Kimi Antonelli became the youngest world champion ever, aged 20.",
   },
   "red-bull": {
     color: teamColor("#3671c6"),
@@ -135,7 +135,7 @@ const HISTORIES: Record<(typeof season.teams)[number]["slug"], TeamHistory> = {
     ],
     wins: [{ as: "Ferrari", count: 248 }],
     story:
-      "The only team to have raced in every season of the championship, and the most successful of all. Its fans, the tifosi, turn every Italian race red. Michael Schumacher won five titles in a row here (2000 to 2004), but Ferrari hasn’t been champion since 2008. Lewis Hamilton, a seven-time champion, joined in 2025.",
+      "The only team to have raced in every season of the championship, with more titles and wins than any other. Its fans, the tifosi, turn every Italian race red. Michael Schumacher won five titles in a row here (2000 to 2004), but Ferrari hasn’t been champion since 2008. Lewis Hamilton, a seven-time champion, joined in 2025.",
   },
   williams: {
     color: teamColor("#1868db"),
@@ -172,7 +172,7 @@ const HISTORIES: Record<(typeof season.teams)[number]["slug"], TeamHistory> = {
       { as: "AlphaTauri", count: 1 },
     ],
     story:
-      "Red Bull’s second team, where its young drivers learn the ropes. It began as Minardi, a much-loved Italian underdog that never won a race, until Red Bull bought it in 2005. Sebastian Vettel won here in 2008, aged 21, and Pierre Gasly in 2020, both at Monza. Drivers often swap between the two Red Bull teams, sometimes mid-season.",
+      "Red Bull’s second team, where it tries out its young drivers. It began as Minardi, a small Italian team that never won a race in 21 seasons. Red Bull bought it in 2005. Sebastian Vettel won here in 2008, aged 21, and Pierre Gasly in 2020, both at Monza. Drivers often swap between the two Red Bull teams, sometimes mid-season.",
   },
   "aston-martin": {
     color: teamColor("#229971"),
@@ -202,7 +202,7 @@ const HISTORIES: Record<(typeof season.teams)[number]["slug"], TeamHistory> = {
     driverTitles: [],
     wins: [],
     story:
-      "An American team owned by Gene Haas, who runs a machine-tool company and a NASCAR team. It arrived in 2016, scored points in its first race, and works closely with Ferrari, buying its engine and other parts. From 2026 it also has a partnership with Toyota. It hasn’t won a race yet.",
+      "An American team owned by Gene Haas, who runs a machine-tool company and a NASCAR team. It arrived in 2016, scored points in its first race, and works closely with Ferrari, buying its engine and other parts. Since late 2024 it has also worked with Toyota. It hasn’t won a race yet.",
   },
   audi: {
     color: teamColor("#f50537"),
@@ -241,7 +241,7 @@ const HISTORIES: Record<(typeof season.teams)[number]["slug"], TeamHistory> = {
       { as: "Alpine", count: 1 },
     ],
     story:
-      "The Enstone factory has had six names. As Toleman it gave Ayrton Senna his start; as Benetton it won Michael Schumacher his first two titles; as Renault it made Fernando Alonso champion twice. Since 2021 it has raced as Alpine, Renault’s sports-car brand, and for 2026 it uses Mercedes engines.",
+      "The Enstone factory has raced under five names. As Toleman it gave Ayrton Senna his start; as Benetton it won Michael Schumacher his first two titles; as Renault it made Fernando Alonso champion twice. Since 2021 it has raced as Alpine, Renault’s sports-car brand, and for 2026 it uses Mercedes engines.",
   },
   cadillac: {
     color: teamColor("#8c9196"),

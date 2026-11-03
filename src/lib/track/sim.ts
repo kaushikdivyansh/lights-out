@@ -67,7 +67,7 @@ const DRAG = 0.00105; // drag deceleration per (m/s)^2
 const FRAME_ASPECT = 16 / 10;
 // How strongly a V-shaped line avoids turning away from the middle of a bend.
 // Tuned so the two lines come out level in a hairpin onto a long straight, while
-// the U line is clearly faster through a fast corner: neither style always wins.
+// the U line is clearly faster through a fast corner. Neither style always wins.
 const V_SHARPNESS = 8;
 const V_APEX = 0.55; // where in the bend the turning bunches up (0 entry, 1 exit)
 const V_SPREAD = 0.4; // how wide that zone is, as a share of the bend

@@ -85,8 +85,8 @@ export default function DriversPage() {
           <RichText text="For most of a race, a driver’s body is pulled by forces several times its own weight. Braking hard from top speed takes up to 6[[g-force|g]], and a fast corner holds 4 to 5g for seconds at a time. A road car manages about 1g in an emergency stop." />
         </p>
         <p>
-          That’s why drivers train their necks as hard as anything: the head and helmet have to be held up against that
-          pull, corner after corner, for up to two hours.
+          That’s why drivers train their necks so hard. The neck has to hold the head and helmet up against that pull,
+          corner after corner, for up to two hours.
         </p>
         <p>
           Heat makes it harder. Since 2025 the FIA can declare a heat hazard when the forecast heat index tops 31°C; teams
@@ -100,7 +100,7 @@ export default function DriversPage() {
         <p>
           The drivers’ world championship began in 1950. Through {CHAMPIONS_THROUGH} it has been won {titles.length} times
           by {new Set(titles.map((t) => t.driver)).size} drivers, and {multiChampions.length} of them won it more than once.
-          Great drivers come in eras: a champion in the best car can win year after year, until the rules change or a
+          Titles tend to come in runs. A champion in the best car can win year after year, until the rules change or a
           rival catches up.
         </p>
         <p>

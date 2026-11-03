@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { CHAMPIONS_THROUGH, multiChampions, records, shortName, titles } from "@/lib/champions";
 
-// Pick from the drivers with three titles or more; two-time champions are in the grid, unbuttoned.
+// Pick from the drivers with three titles or more; two-time champions show in the grid but get no button.
 const greats = multiChampions.filter((c) => c.years.length >= 3);
 // Ten to a row on wide screens, so each row is a decade (1950 starts it). Fewer
 // on narrower ones, so every surname fits whole; the years just flow. Each

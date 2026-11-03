@@ -26,7 +26,7 @@ export const chapters: Chapter[] = [
     number: "01",
     slug: "first-race",
     title: "Your first race",
-    blurb: "Practice, qualifying, flags, safety cars and pit stops: everything you need to follow a Sunday.",
+    blurb: "Practice, qualifying, flags, safety cars and pit stops. Enough to follow a race on Sunday.",
     part: "follow",
     ready: true,
   },

@@ -40,7 +40,7 @@ SIZE = (1600, 1000)
 SMALL = 800
 ELEVATION = math.radians(52)  # camera angle above the ground: high enough that the track top reads
 
-# --surface in globals.css as sRGB, so the renders sit on the cards seamlessly.
+# --surface in globals.css as sRGB, so the renders' edges don't show on the cards.
 BACKGROUNDS = {"light": "ffffff", "dark": "121315"}
 
 # Sector colours, as on F1's timing graphics.

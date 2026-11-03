@@ -63,7 +63,7 @@ const legends = [
   {
     name: "Alain Prost",
     trait: "The Professor",
-    body: "Nicknamed for his thinking approach. He drove smoothly and went easy on the brakes and tyres early in a race, keeping something in hand for a late charge.",
+    body: "Nicknamed for how he thought a race through. He drove smoothly and went easy on the brakes and tyres early in a race, keeping something in hand for a late charge.",
   },
   {
     name: "Michael Schumacher",
@@ -89,8 +89,8 @@ const legends = [
 
 const watchFor = [
   "An onboard camera through a slow corner. Does the driver turn sharply and straighten up early, or sweep round in one smooth arc? That’s V or U.",
-  "Teammates’ sector times. One is often quicker in slow corners and the other in fast ones: a clue to their styles, and to which way the car’s [[setup]] leans.",
-  "A car slowing slightly before the end of a straight with the throttle still flat. That’s [[super-clipping|super clipping]]: the battery recharging, new this season.",
+  "Teammates’ sector times. One is often quicker in slow corners and the other in fast ones. That’s a clue to their styles, and to which way the car’s [[setup]] leans.",
+  "A car slowing slightly before the end of a straight with the throttle still flat. That’s the battery recharging, a trick new this season called [[super-clipping|super clipping]].",
 ];
 
 export default function DrivingStylesPage() {
@@ -111,7 +111,7 @@ export default function DrivingStylesPage() {
         <h1 className="mt-4 font-display text-5xl font-semibold tracking-[-0.015em] sm:text-6xl">Driving styles</h1>
         <p className="mt-5 text-lg leading-relaxed text-pretty text-ink-2">
           Put two drivers in the same car and they’ll find different ways to be fast. They brake differently, shape the corner differently
-          and want the car to feel different. Here’s what they do, and why it matters.
+          and want the car to feel different. Here’s how, and why it means teammates can’t always share a setup.
         </p>
       </header>
 
@@ -123,11 +123,11 @@ export default function DrivingStylesPage() {
           arc, keeping more speed through the middle of the corner.
         </p>
         <p>
-          Neither is simply faster. Play both corners: through the hairpin the two cars finish{" "}
+          Neither is simply faster. Play both corners. Through the hairpin the two cars finish{" "}
           {Math.abs(hairpin.v.duration - hairpin.u.duration) < 0.05 ? "level" : "close"}, but through the fast corner the U line is{" "}
           {fastGap > 1 ? "more than a second" : `${fastGap.toFixed(1)} s`} quicker. Most drivers mix the two and lean one way. In 2025,
-          McLaren’s Lando Norris was described as a U-shaped driver who carries speed into corners, while teammate Oscar Piastri leaned
-          towards a V, which suited the slow hairpins.
+          The Race described McLaren’s Lando Norris as a U-shaped driver who carries speed into corners, and teammate Oscar Piastri as
+          leaning towards a V, which suited the slow hairpins.
         </p>
       </Section>
 
@@ -160,8 +160,8 @@ export default function DrivingStylesPage() {
             was set up around its lead driver; Red Bull says it isn’t built around any one driver.
           </p>
           <p>
-            Either way, the car’s sweet spot sat where Verstappen is comfortable and few others are. It’s the clearest example in modern F1
-            of why two drivers can’t always share a setup.
+            Either way, the car’s sweet spot sat where Verstappen is comfortable and few others are. That’s the problem from the chart above,
+            played out at the front of the grid.
           </p>
         </div>
       </section>
@@ -182,7 +182,7 @@ export default function DrivingStylesPage() {
           ))}
         </ul>
         <p className="mt-6 max-w-2xl leading-relaxed text-pretty text-ink-2">
-          Styles aren’t fixed. Lewis Hamilton, a famously late braker, had to change when he moved to Ferrari in 2025, using engine braking
+          Styles aren’t fixed. Lewis Hamilton, known as a late braker, had to change when he moved to Ferrari in 2025. He used engine braking
           for the first time in his career.
         </p>
       </section>
@@ -195,7 +195,7 @@ export default function DrivingStylesPage() {
         <div className="mt-4 flex max-w-2xl flex-col gap-4 leading-relaxed text-pretty text-ink-2">
           <p>
             <RichText
-              text={`From ${season.year}, about half of a car’s power comes from its battery, and there isn’t enough energy to use it everywhere. So drivers manage it through the lap. They [[lift-and-coast|lift and coast]] before some braking zones so the motor can [[recharge]], and on some straights the car harvests even with the throttle flat, slowing before the braking point: [[super-clipping|super clipping]].`}
+              text={`From ${season.year}, about half of a car’s power comes from its battery, and there isn’t enough energy to use it everywhere. So drivers manage it through the lap. They [[lift-and-coast|lift and coast]] before some braking zones so the motor can [[recharge]], and on some straights the car harvests even with the throttle flat, slowing before the braking point. That’s called [[super-clipping|super clipping]].`}
             />
           </p>
           <p>

@@ -52,7 +52,7 @@ export default function TracksPage() {
 
       <Section id="calendar" eyebrow={`The ${season.year} calendar`} title={`${tracks.length} rounds, ${tracks.length} tracks`} figure={<TrackExplorer />} note>
         <p>
-          F1 planned 24 rounds for {season.year}. The races in Bahrain and Saudi Arabia were called off in March, and the
+          F1 planned 24 rounds for {season.year}. It called off the races in Bahrain and Saudi Arabia in March, and the
           Bahrain Grand Prix moved to Sepang in Malaysia, leaving {tracks.length}. {Word(sprints)} of them are sprint weekends, and{" "}
           {word(toCome)} are still to come.
         </p>

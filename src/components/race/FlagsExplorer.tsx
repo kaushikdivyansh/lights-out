@@ -78,7 +78,7 @@ const FLAGS: Flag[] = [
     key: "warning",
     name: "Black and white",
     means: "A warning for unsporting driving, often for running wide past the track limits too many times. It’s shown with the car’s number.",
-    does: "Clean it up: the next time brings a penalty.",
+    does: "Clean it up. Next time, it’s a penalty.",
     art: (
       <>
         <rect width="60" height="40" fill="#f4f4f4" />

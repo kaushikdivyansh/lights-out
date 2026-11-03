@@ -1,13 +1,13 @@
 # Improvements vs. f1explained.com
 
-Handoff notes for building out this site (working name "Lights Out", final name TBD). Based on a review of https://f1explained.com on 2026-10-30.
+Handoff notes for building out this site (now Lights Out, at lightsout.fyi). Based on a review of https://f1explained.com on 2026-10-30.
 
 ## Context
 
-- **Our site:** Next.js 16 + Tailwind v4 + `motion`. A visual guide to F1 for complete beginners. Chapters live in `src/lib/chapters.ts`, in two parts (reordered 2026-10-31 so a beginner learns to follow a race before the driving craft):
+- **Our site.** Next.js 16 + Tailwind v4 + `motion`. A visual guide to F1 for complete beginners. Chapters live in `src/lib/chapters.ts`, in two parts (reordered 2026-10-31 so a beginner learns to follow a race before the driving craft):
   - *Follow a race:* 01 Your first race, 02 The car, 03 The teams, 04 Tyres.
   - *Understand the driving:* 05 Corners, 06 Handling, 07 Driving styles.
-- **f1explained.com:** a single page with hash anchors. Eight topic cards open modals of about 150 words of plain text each (What is F1, Teams, Tyres & Strategy, DRS & Overtaking, Flags & Rules, Pit Stops, Qualifying, Safety). Also has a 2026 teams/drivers grid, a race-weekend timeline, a points table, a 10-question quiz and a searchable glossary of about 24 terms. Emoji icons; no SVG, video, canvas or diagrams. Good meta description, OG image and JSON-LD.
+- **f1explained.com.** a single page with hash anchors. Eight topic cards open modals of about 150 words of plain text each (What is F1, Teams, Tyres & Strategy, DRS & Overtaking, Flags & Rules, Pit Stops, Qualifying, Safety). Also has a 2026 teams/drivers grid, a race-weekend timeline, a points table, a 10-question quiz and a searchable glossary of about 24 terms. Emoji icons; no SVG, video, canvas or diagrams. Good meta description, OG image and JSON-LD.
 
 ## What to do better
 
@@ -60,7 +60,7 @@ They have one generic 10-question quiz.
 - Add a short check (two or three questions) at the end of each chapter, tied to what it just taught.
 - Track progress across chapters with `localStorage`: chapters done shown on the home page, plus a "Next chapter" link. Wrap storage access in try/catch.
 
-### 8. Teams: tell the story, not just the roster
+### 8. Teams: tell each team's story
 Their teams section is a grid of driver names and flags.
 - Our Teams chapter should cover where each team came from, what it has won, its personality and its rivalries. Keep the roster data in the season file from item 5.
 
@@ -74,7 +74,7 @@ Their teams section is a grid of driver names and flags.
 - Done: items 5 and 6 (`season.ts`, `glossary.ts`, inline term cards linking to term pages), item 2 (per-chapter metadata, OG images, JSON-LD, `/glossary` and `/glossary/[slug]`, sitemap, robots), item 4 (Chapter 02 "Your first race"), item 3 for the chapters built so far, and the light theme from item 9.
 - Since then: Handling, Tyres and The car are built (items 1 and 3), and the chapters are reordered into the two parts above, with the home page starting at Your first race.
 - The teams (item 8) is built: a team explorer, a family tree of every name each factory raced under, a titles and wins chart, and the engine families. Roster and team principals live in `season.ts`; histories in `src/lib/teams.ts`.
-- Driving styles is built: a V-vs-U corner comparison driven by the corner simulator (with combined grip for styled runs), trail braking on the grip circle, a two-drivers setup model, famous styles and 2026 energy management. All seven chapters are now live.
+- Driving styles is built: a V-vs-U corner comparison driven by the corner simulator (with combined grip for styled runs), trail braking on the grip circle, a two-drivers setup model, famous styles and 2026 energy management. All seven chapters planned here are now live; the drivers and tracks chapters came later, for nine in all.
 - Still to do: item 7 (quizzes and progress), and from item 9 lazy-loading heavy interactives and measuring Core Web Vitals.
 
 ## Suggested order

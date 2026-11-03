@@ -50,7 +50,7 @@ const causes = {
     "Arriving too fast, or braking too late into the corner",
     "Cold or worn front tyres",
     "Too little front wing",
-    "Following another car closely: its turbulent air steals front [[downforce]]",
+    "Turbulent air from a car close in front, which steals front [[downforce]]",
   ],
   over: [
     "Too much throttle on the exit (power oversteer)",
@@ -63,7 +63,7 @@ const causes = {
 const watchFor = [
   "The exit of slow corners. A car that runs wide on to the [[kerb]] has [[understeer|understeered]]; one that wiggles as the driver gets on the power has snapped into [[oversteer]].",
   "Onboard steering. Smooth, small inputs mean a well-balanced car. Quick flicks of [[counter-steer|opposite lock]] mean the rear is fighting the driver.",
-  "Puffs of white smoke under braking: a [[lock-up]]. The tyre skids and wears a flat spot that the driver will feel for the rest of the stint.",
+  "Puffs of white smoke under braking mean a [[lock-up]]. The tyre skids and wears a flat spot that the driver will feel for the rest of the stint.",
 ];
 
 export default function HandlingPage() {
@@ -142,8 +142,8 @@ export default function HandlingPage() {
         <div className="mt-4 flex max-w-2xl flex-col gap-4 leading-relaxed text-pretty text-ink-2">
           <p>
             A tyre has one budget of grip to spend on braking, turning or accelerating. Spend it all on braking and there’s
-            none left to turn with. Engineers draw this as a <RichText text="[[grip-circle|grip circle]]" />: stay inside
-            it and the tyre grips, poke outside and it slides.
+            none left to turn with. Engineers draw this as a <RichText text="[[grip-circle|grip circle]]" />. Stay inside
+            it and the tyre grips; poke outside and it slides.
           </p>
           <p>
             The quickest drivers keep the tyre right on the edge of the circle the whole way through a corner, easing off
