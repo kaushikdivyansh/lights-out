@@ -81,7 +81,7 @@ export default function HandlingPage() {
       <JsonLd data={chapterJsonLd(chapter)} />
       <header className="max-w-2xl pt-16 pb-12 sm:pt-24">
         <p className="label">Chapter {chapter.number}</p>
-        <h1 className="mt-4 text-5xl font-semibold tracking-[-0.035em] sm:text-6xl">Handling</h1>
+        <h1 className="mt-4 font-display text-5xl font-semibold tracking-[-0.015em] sm:text-6xl">Handling</h1>
         <p className="mt-5 text-lg leading-relaxed text-pretty text-ink-2">
           Listen to team radio and you’ll hear drivers complain that the car won’t turn, or that the rear is loose.
           They’re describing which end of the car runs out of grip first. Get that right and the car flies.
@@ -89,8 +89,7 @@ export default function HandlingPage() {
       </header>
 
       <section aria-labelledby="ends" className="border-t border-line py-16">
-        <p className="label">Grip at both ends</p>
-        <h2 id="ends" className="mt-3 text-3xl font-semibold tracking-[-0.025em]">
+        <h2 id="ends" className="font-display text-3xl font-semibold tracking-[-0.01em]">
           Understeer and oversteer
         </h2>
         <div className="mt-4 flex max-w-2xl flex-col gap-4 leading-relaxed text-pretty text-ink-2">
@@ -137,8 +136,7 @@ export default function HandlingPage() {
       </section>
 
       <section aria-labelledby="circle" className="border-t border-line py-16">
-        <p className="label">The grip budget</p>
-        <h2 id="circle" className="mt-3 text-3xl font-semibold tracking-[-0.025em]">
+        <h2 id="circle" className="font-display text-3xl font-semibold tracking-[-0.01em]">
           You can’t have it all
         </h2>
         <div className="mt-4 flex max-w-2xl flex-col gap-4 leading-relaxed text-pretty text-ink-2">
@@ -158,8 +156,7 @@ export default function HandlingPage() {
       </section>
 
       <section aria-labelledby="why" className="border-t border-line py-16">
-        <p className="label">Why it happens</p>
-        <h2 id="why" className="mt-3 text-3xl font-semibold tracking-[-0.025em]">
+        <h2 id="why" className="font-display text-3xl font-semibold tracking-[-0.01em]">
           What tips a car one way or the other
         </h2>
         <p className="mt-4 max-w-2xl leading-relaxed text-pretty text-ink-2">

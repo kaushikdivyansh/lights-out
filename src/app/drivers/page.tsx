@@ -45,7 +45,7 @@ export default function DriversPage() {
       <JsonLd data={chapterJsonLd(chapter)} />
       <header className="max-w-2xl pt-16 pb-12 sm:pt-24">
         <p className="label">Chapter {chapter.number}</p>
-        <h1 className="mt-4 text-5xl font-semibold tracking-[-0.035em] sm:text-6xl">The drivers</h1>
+        <h1 className="mt-4 font-display text-5xl font-semibold tracking-[-0.015em] sm:text-6xl">The drivers</h1>
         <p className="mt-5 text-lg leading-relaxed text-pretty text-ink-2">
           There are only {drivers.length} seats in F1. Here’s who has them, how they got there, what a race does to their
           bodies, and the champions they’re chasing.
@@ -64,7 +64,7 @@ export default function DriversPage() {
         </p>
       </Section>
 
-      <Section id="path" eyebrow="Getting there" title="From karting to F1" figure={<PathToF1 />}>
+      <Section id="path" title="From karting to F1" figure={<PathToF1 />}>
         <p>
           Almost every driver on the grid started racing karts as a child, then climbed a ladder of junior series, each
           with faster cars: Formula 4, Formula Regional, Formula 3 and Formula 2. F2 and F3 race on F1 weekends, so you
@@ -80,7 +80,7 @@ export default function DriversPage() {
         </p>
       </Section>
 
-      <Section id="job" eyebrow="The job" title="Harder than it looks" figure={<TheJob />}>
+      <Section id="job" title="Harder than it looks" figure={<TheJob />}>
         <p>
           <RichText text="For most of a race, a driver’s body is pulled by forces several times its own weight. Braking hard from top speed takes up to 6[[g-force|g]], and a fast corner holds 4 to 5g for seconds at a time. A road car manages about 1g in an emergency stop." />
         </p>
@@ -96,7 +96,7 @@ export default function DriversPage() {
         </p>
       </Section>
 
-      <Section id="champions" eyebrow="Champions through time" title="The names to know" figure={<ChampionsGrid />}>
+      <Section id="champions" title="The names to know" figure={<ChampionsGrid />}>
         <p>
           The drivers’ world championship began in 1950. Through {CHAMPIONS_THROUGH} it has been won {titles.length} times
           by {new Set(titles.map((t) => t.driver)).size} drivers, and {multiChampions.length} of them won it more than once.
@@ -118,11 +118,11 @@ export default function DriversPage() {
   );
 }
 
-function Section({ id, eyebrow, title, figure, children }: { id: string; eyebrow: string; title: string; figure: ReactNode; children: ReactNode }) {
+function Section({ id, eyebrow, title, figure, children }: { id: string; eyebrow?: string; title: string; figure: ReactNode; children: ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 border-t border-line py-16">
-      <p className="label">{eyebrow}</p>
-      <h2 id={`${id}-title`} className="mt-3 text-3xl font-semibold tracking-[-0.025em]">
+      {eyebrow && <p className="label mb-3">{eyebrow}</p>}
+      <h2 id={`${id}-title`} className="font-display text-3xl font-semibold tracking-[-0.01em]">
         {title}
       </h2>
       <div className="mt-4 flex max-w-2xl flex-col gap-4 leading-relaxed text-pretty text-ink-2">{children}</div>

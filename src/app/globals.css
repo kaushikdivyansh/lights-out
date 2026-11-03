@@ -73,6 +73,42 @@
   --tyre-wet: oklch(0.6 0.16 250);
 }
 
+/* Arial stood in for Saira until it loads, sized so headings wrap the same in both: next/font's own
+   fallback (size-adjust 106.31%) is sized for Saira's normal width, and at 112% Saira is wider.
+   114% is the size that re-wraps no heading on any page, at phone or desktop width. The ascent and
+   descent are scaled back by as much, so lines keep their height. */
+@font-face {
+  font-family: "Saira Fallback";
+  src: local("Arial");
+  size-adjust: 114%;
+  ascent-override: 99.56%;
+  descent-override: 38.51%;
+  line-gap-override: 0%;
+}
+
+/* Arial for Geist, 3% larger: tried against every page at phone and desktop widths, that re-wraps
+   the fewest blocks when Geist arrives, half as many as next/font's generic 4.8%. */
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial");
+  size-adjust: 103%;
+  ascent-override: 97.58%;
+  descent-override: 28.64%;
+  line-gap-override: 0%;
+}
+
+/* A monospace for Geist Mono, every character 0.6em wide like Geist Mono's own: Menlo on Apple,
+   Courier New on Windows, the usual Linux and Android monos after them. */
+@font-face {
+  font-family: "Geist Mono Fallback";
+  src: local("Menlo Regular"), local("Menlo-Regular"), local("Courier New"), local("Liberation Mono"),
+    local("DejaVu Sans Mono"), local("Droid Sans Mono");
+  size-adjust: 100%;
+  ascent-override: 100.5%;
+  descent-override: 29.5%;
+  line-gap-override: 0%;
+}
+
 :root[data-theme="light"] {
   color-scheme: light;
 }
@@ -110,6 +146,9 @@
   --color-sector-3: var(--sector-3);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  /* Page and section headings, the chapter-to-chapter links and the wordmark: Saira at 112% width
+     and weight 600 (see layout.tsx), squared like a timing screen and still easy to read. */
+  --font-display: var(--font-saira), "Saira Fallback", ui-sans-serif, sans-serif;
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -135,6 +174,13 @@ body {
 :focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
+}
+
+/* A link filling a .cells cell draws its ring inside itself: outside, the clipped frame and the
+   next cell hide it. Inset by 4px, with the frame's radius less 4px so the corners stay round. */
+.cells > * > a:focus-visible {
+  outline-offset: -4px;
+  border-radius: 12px;
 }
 
 /* No double-tap zoom delay on controls. */
@@ -183,5 +229,17 @@ h3 {
 
   .tnum {
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Cells split by hairlines, inside a frame that clips (rounded, bordered, overflow hidden, on
+     the surface colour). Each cell draws its own right and bottom line, and the grid reaches 1px
+     past the frame so the outer lines are clipped away. A short last row leaves plain surface,
+     where gap-px over a line-coloured background would leave a grey block. */
+  .cells {
+    margin: 0 -1px -1px 0;
+  }
+  .cells > * {
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
   }
 }

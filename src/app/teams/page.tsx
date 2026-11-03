@@ -55,7 +55,7 @@ export default function TeamsPage() {
       <JsonLd data={chapterJsonLd(chapter)} />
       <header className="max-w-2xl pt-16 pb-12 sm:pt-24">
         <p className="label">Chapter {chapter.number}</p>
-        <h1 className="mt-4 text-5xl font-semibold tracking-[-0.035em] sm:text-6xl">The teams</h1>
+        <h1 className="mt-4 font-display text-5xl font-semibold tracking-[-0.015em] sm:text-6xl">The teams</h1>
         <p className="mt-5 text-lg leading-relaxed text-pretty text-ink-2">
           There are {grid.length} teams and {grid.length * 2} drivers. {first.name} has raced since {first.since};{" "}
           {newest.name} arrived this year. Here’s who they are, where they came from and what they’ve won.
@@ -75,7 +75,7 @@ export default function TeamsPage() {
         </p>
       </Section>
 
-      <Section id="family-tree" eyebrow="Where they came from" title="Same factory, new name" figure={<FamilyTree />}>
+      <Section id="family-tree" title="Same factory, new name" figure={<FamilyTree />}>
         <p>
           Most teams have raced under several names. When a team is sold, its factory, staff and entry carry on, and the
           new owner renames it. Count by factory and Mercedes began as Tyrrell in 1970, Red Bull as Stewart, and Aston
@@ -84,7 +84,7 @@ export default function TeamsPage() {
         <p>Tap a team to see every name it has raced under.</p>
       </Section>
 
-      <Section id="titles" eyebrow="What they’ve won" title="The haves and the have-nots" figure={<TitlesChart />}>
+      <Section id="titles" title="The haves and the have-nots" figure={<TitlesChart />}>
         <p>
           Titles pile up in a few hands. {champions} teams on the grid have been constructors’ champions, under one name or
           another, and {grid.length - champions} never have. Switch between constructors’ titles, drivers’ titles and race
@@ -96,7 +96,7 @@ export default function TeamsPage() {
         </p>
       </Section>
 
-      <Section id="engines" eyebrow="Engines" title="Five engines, eleven teams" figure={<EngineFamilies />}>
+      <Section id="engines" title="Five engines, eleven teams" figure={<EngineFamilies />}>
         <p>
           <RichText
             text={`Only ${season.powerUnits.length} companies build F1 engines. A [[works-team|works team]] builds its own engine, or is the official partner of the company that does; [[customer-team|customer teams]] buy one. A customer gets the same engine, but the works team designs its car around it first.`}
@@ -109,8 +109,7 @@ export default function TeamsPage() {
       </Section>
 
       <section aria-labelledby="rivalries" className="border-t border-line py-16">
-        <p className="label">Rivalries</p>
-        <h2 id="rivalries" className="mt-3 text-3xl font-semibold tracking-[-0.025em]">
+        <h2 id="rivalries" className="font-display text-3xl font-semibold tracking-[-0.01em]">
           Your first rival drives the same car
         </h2>
         <p className="mt-4 max-w-2xl leading-relaxed text-pretty text-ink-2">
@@ -139,11 +138,11 @@ export default function TeamsPage() {
   );
 }
 
-function Section({ id, eyebrow, title, figure, children }: { id: string; eyebrow: string; title: string; figure: ReactNode; children: ReactNode }) {
+function Section({ id, eyebrow, title, figure, children }: { id: string; eyebrow?: string; title: string; figure: ReactNode; children: ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 border-t border-line py-16">
-      <p className="label">{eyebrow}</p>
-      <h2 id={`${id}-title`} className="mt-3 text-3xl font-semibold tracking-[-0.025em]">
+      {eyebrow && <p className="label mb-3">{eyebrow}</p>}
+      <h2 id={`${id}-title`} className="font-display text-3xl font-semibold tracking-[-0.01em]">
         {title}
       </h2>
       <div className="mt-4 flex max-w-2xl flex-col gap-4 leading-relaxed text-pretty text-ink-2">{children}</div>

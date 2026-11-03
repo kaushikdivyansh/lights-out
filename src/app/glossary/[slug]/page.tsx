@@ -40,7 +40,7 @@ export default async function TermPage({ params }: PageProps<"/glossary/[slug]">
           <span aria-hidden>/</span>
           <span>{group?.title}</span>
         </nav>
-        <h1 className="mt-4 text-5xl font-semibold tracking-[-0.035em] sm:text-6xl">{entry.term}</h1>
+        <h1 className="mt-4 font-display text-5xl font-semibold tracking-[-0.015em] sm:text-6xl">{entry.term}</h1>
         <p className="mt-6 text-xl leading-relaxed text-pretty text-ink-2">{entry.definition}</p>
 
         {chapter && (

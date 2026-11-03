@@ -48,7 +48,6 @@ export function CarFrames({ ref }: { ref: React.Ref<FramesHandle> }) {
   const [ready, setReady] = useState(false);
   const [labelStep, setLabelStep] = useState<string | null>(null);
   const [side, setSide] = useState(0);
-  const frameRef = useRef<HTMLDivElement>(null);
   // Everything the loader and painter share lives in one mutable object, so a
   // scroll update never re-renders React.
   const s = useRef({
@@ -156,11 +155,10 @@ export function CarFrames({ ref }: { ref: React.Ref<FramesHandle> }) {
     const canvas = canvasRef.current!;
     s.theme = currentTheme();
 
-    // The frames are square: fit the largest square in the stage, at device pixels.
+    // The frames are square: CSS fits the largest square in the stage, and the canvas draws it at device pixels.
     const fit = () => {
       const side = Math.floor(Math.min(box.clientWidth, box.clientHeight));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      frameRef.current!.style.width = frameRef.current!.style.height = `${side}px`;
       setSide(side);
       canvas.width = canvas.height = Math.round(side * dpr);
       const size: Size = side * dpr > 760 ? "lg" : "sm";
@@ -193,7 +191,7 @@ export function CarFrames({ ref }: { ref: React.Ref<FramesHandle> }) {
   const poster = (theme: Theme) => `${url(theme, "sm", "f000")} 640w, ${url(theme, "lg", "f000")} 1200w`;
 
   return (
-    <div ref={boxRef} className="absolute inset-0 grid place-items-center overflow-hidden">
+    <div ref={boxRef} className="absolute inset-0 grid place-items-center overflow-hidden [container-type:size]">
       {/* The first pose, shown until the canvas has a frame (and without JavaScript).
           Plain <img>: these are pre-sized WebPs that need no optimisation. */}
       {!ready &&
@@ -208,7 +206,8 @@ export function CarFrames({ ref }: { ref: React.Ref<FramesHandle> }) {
             className={`${theme === "light" ? "when-light" : "when-dark"} absolute inset-0 size-full object-contain`}
           />
         ))}
-      <div ref={frameRef} className="relative">
+      {/* sized in CSS, so it is full size before the script runs: a 300×150 canvas then growing was a layout shift */}
+      <div className="relative size-[min(100cqw,100cqh)]">
         <canvas
           ref={canvasRef}
           aria-hidden
