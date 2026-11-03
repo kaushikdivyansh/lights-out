@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ChapterFooter } from "@/components/ChapterFooter";
 import { ChapterSection } from "@/components/ChapterSection";
 import { JsonLd } from "@/components/JsonLd";
@@ -10,7 +11,7 @@ import { StartLights } from "@/components/race/StartLights";
 import { WeekendTimeline } from "@/components/race/WeekendTimeline";
 import { RichText } from "@/components/RichText";
 import { WatchFor } from "@/components/WatchFor";
-import { getChapter } from "@/lib/chapters";
+import { getChapter, NEW_RULES } from "@/lib/chapters";
 import { season } from "@/lib/season";
 import { grid } from "@/lib/teams";
 import { chapterJsonLd } from "@/lib/structured-data";
@@ -24,30 +25,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/first-race" },
 };
 
-const { qualifying: q, points, car } = season;
-
-const changes = [
-  {
-    title: "Wings that move",
-    body: "Both wings flatten on the straights in [[straight-mode|Straight Mode]] and snap back to [[corner-mode|Corner Mode]] for the corners. Every driver gets it, every lap.",
-  },
-  {
-    title: "Overtake Mode replaces DRS",
-    body: "Instead of a rear-wing flap, a driver within a second of the car ahead now gets [[overtake-mode|Overtake Mode]], extra electric energy to attack with. Any driver can also spend stored energy with [[boost|Boost]].",
-  },
-  {
-    title: "Half-electric engines",
-    body: "The new [[power-unit|power units]] get about half their power from the battery, harvested under braking with [[recharge|Recharge]]. They run on sustainable fuel.",
-  },
-  {
-    title: "Smaller, lighter cars",
-    body: `Shorter (${car.wheelbaseMm.toLocaleString("en-GB")} mm wheelbase), narrower (${car.widthMm.toLocaleString("en-GB")} mm) and lighter (${car.minWeightKg} kg minimum), with narrower tyres and less [[downforce]].`,
-  },
-  {
-    title: `${season.teams.length} teams, ${season.teams.length * 2} cars`,
-    body: "Cadillac joins as a brand-new team, and Sauber becomes the Audi works team. The bigger grid is why six drivers now drop out of each qualifying round.",
-  },
-];
+const { qualifying: q, points } = season;
 
 const watchFor = [
   "The timing tower down the side of the screen in [[qualifying]]. Watch the drop-out zone at the bottom of Q1 and Q2. Drivers in it have one last lap to escape.",
@@ -142,28 +120,19 @@ export default function FirstRacePage() {
         </p>
       </ChapterSection>
 
-      <section aria-labelledby="new-2026" className="border-t border-line py-16">
-        <p className="label">New for {season.year}</p>
-        <h2 id="new-2026" className="mt-3 font-display text-3xl font-semibold tracking-[-0.01em]">
-          What changed this year
-        </h2>
-        <p className="mt-3 max-w-2xl leading-relaxed text-pretty text-ink-2">
-          {season.year} brought new rules for the cars and the engines at the same time. If you’ve seen F1 before, these are the
-          things that are different now.
+      {/* the 2026 rule changes have their own page, for readers who watched before */}
+      <aside aria-labelledby="new-2026" className="border-t border-line py-12">
+        <p id="new-2026" className="label">
+          New for {season.year}
         </p>
-        <div className="mt-8 overflow-hidden rounded-2xl border border-line bg-surface">
-          <ul className="cells grid sm:grid-cols-2 lg:grid-cols-3">
-            {changes.map((c) => (
-              <li key={c.title} className="flex flex-col gap-2 bg-surface p-5">
-                <h3 className="font-medium">{c.title}</h3>
-                <p className="text-sm leading-relaxed text-pretty text-ink-2">
-                  <RichText text={c.body} />
-                </p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+        <p className="mt-3 max-w-2xl leading-relaxed text-pretty text-ink-2">
+          Watched F1 before? This year the wings move, Overtake Mode replaces DRS, and half the power is electric.{" "}
+          <Link href={`/${NEW_RULES.slug}`} className="font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
+            {NEW_RULES.title}
+          </Link>{" "}
+          has the full list.
+        </p>
+      </aside>
 
       <WatchFor items={watchFor} />
       <ChapterFooter slug="first-race" />

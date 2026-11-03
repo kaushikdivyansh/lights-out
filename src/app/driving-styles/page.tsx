@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ChapterFooter } from "@/components/ChapterFooter";
+import { BuildsOn } from "@/components/ChapterLink";
 import { ChapterSection } from "@/components/ChapterSection";
 import { JsonLd } from "@/components/JsonLd";
 import { RichText } from "@/components/RichText";
@@ -113,6 +114,7 @@ export default function DrivingStylesPage() {
           Put two drivers in the same car and they’ll find different ways to be fast. They brake differently, shape the corner differently
           and want the car to feel different. Here’s how, and why it means teammates can’t always share a setup.
         </p>
+        <BuildsOn slug={chapter.slug} />
       </header>
 
       <ChapterSection id="v-or-u" title="V or U" figure={<StyleCompare corners={corners} />}>

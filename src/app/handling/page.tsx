@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ChapterFooter } from "@/components/ChapterFooter";
+import { BuildsOn } from "@/components/ChapterLink";
 import { GripCircle } from "@/components/handling/GripCircle";
 import { HandlingSim } from "@/components/handling/HandlingSim";
 import { JsonLd } from "@/components/JsonLd";
@@ -86,6 +87,7 @@ export default function HandlingPage() {
           Listen to team radio and you’ll hear drivers complain that the car won’t turn, or that the rear is loose.
           They’re describing which end of the car runs out of grip first. Get that right and the car flies.
         </p>
+        <BuildsOn slug={chapter.slug} />
       </header>
 
       <section aria-labelledby="ends" className="border-t border-line py-16">

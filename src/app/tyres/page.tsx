@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { ChapterFooter } from "@/components/ChapterFooter";
+import { BuildsOn } from "@/components/ChapterLink";
 import { ChapterSection } from "@/components/ChapterSection";
 import { JsonLd } from "@/components/JsonLd";
 import { RichText } from "@/components/RichText";
@@ -86,6 +87,7 @@ export default function TyresPage() {
           Four patches of rubber are the only parts of the car touching the road. Every bit of braking, cornering and
           acceleration goes through them. Look after them and you win; wear them out and you crawl home.
         </p>
+        <BuildsOn slug={chapter.slug} />
       </header>
 
       <ChapterSection id="compounds" title="Five rubbers, three per race" figure={<CompoundRange />}>

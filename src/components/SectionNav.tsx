@@ -1,10 +1,12 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { MENU_ITEM, MENU_LABEL, MENU_POPUP, MENU_POSITIONER, menuDot } from "@/components/menu-styles";
 import { chapters } from "@/lib/chapters";
+import { useProgress } from "./progress";
 
 type Entry = { id: string; title: string; el: HTMLElement };
 
@@ -21,6 +23,7 @@ export function SectionNav() {
   const chapter = chapters.find((c) => `/${c.slug}` === pathname);
   const [sections, setSections] = useState<Entry[]>([]);
   const [active, setActive] = useState(-1);
+  const progress = useProgress();
   const bar = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -95,7 +98,7 @@ export function SectionNav() {
         </Menu.Trigger>
         <Menu.Portal>
           <Menu.Positioner sideOffset={8} align="start" collisionPadding={12} className={MENU_POSITIONER}>
-            <Menu.Popup className={`${MENU_POPUP} w-72 max-w-[calc(100vw-24px)]`}>
+            <Menu.Popup className={`${MENU_POPUP} max-h-[var(--available-height)] w-72 max-w-[calc(100vw-24px)] overflow-y-auto overscroll-contain`}>
               <Menu.Group>
                 <Menu.GroupLabel className={MENU_LABEL}>
                   Chapter {chapter.number} · {chapter.title}
@@ -105,6 +108,24 @@ export function SectionNav() {
                     <span aria-hidden className={menuDot(i === active ? "here" : i < active ? "done" : "ahead")} />
                     {s.title}
                   </Menu.Item>
+                ))}
+              </Menu.Group>
+              <Menu.Separator className="mx-3 my-1.5 h-px bg-line" />
+              {/* every chapter, grey once read: the way to another chapter without going back to the home page */}
+              <Menu.Group>
+                <Menu.GroupLabel className={MENU_LABEL}>All chapters</Menu.GroupLabel>
+                {chapters.map((c) => (
+                  <Menu.LinkItem
+                    key={c.slug}
+                    closeOnClick
+                    render={<Link href={`/${c.slug}`} />}
+                    aria-current={c.slug === chapter.slug ? "page" : undefined}
+                    className={`${MENU_ITEM} ${c.slug === chapter.slug ? "text-ink" : ""}`}
+                  >
+                    <span aria-hidden className={menuDot(c.slug === chapter.slug ? "here" : progress?.read.includes(c.slug) ? "done" : "ahead")} />
+                    <span className="label tnum">{c.number}</span>
+                    {c.title}
+                  </Menu.LinkItem>
                 ))}
               </Menu.Group>
             </Menu.Popup>
