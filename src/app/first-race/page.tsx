@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ChapterFooter } from "@/components/ChapterFooter";
+import { ChapterSection } from "@/components/ChapterSection";
 import { JsonLd } from "@/components/JsonLd";
 import { FlagsExplorer } from "@/components/race/FlagsExplorer";
 import { PitStopTimeline } from "@/components/race/PitStopTimeline";
@@ -68,7 +69,7 @@ export default function FirstRacePage() {
         </p>
       </header>
 
-      <Section id="weekend" title="The weekend" figure={<WeekendTimeline />}>
+      <ChapterSection id="weekend" wide title="The weekend" figure={<WeekendTimeline />}>
         <p>
           A grand prix weekend is three days. Friday and Saturday morning are practice, where teams learn the track and
           tune the car. Nothing is at stake. Saturday afternoon is <RichText text="[[qualifying]]" />, and Sunday is the
@@ -78,9 +79,9 @@ export default function FirstRacePage() {
           On {points.sprintWeekends} weekends a season the format changes. Two practice sessions make way for a short
           extra race, the <RichText text="[[sprint]]" />, with its own mini qualifying.
         </p>
-      </Section>
+      </ChapterSection>
 
-      <Section id="qualifying" title="Qualifying" figure={<QualifyingKnockout />}>
+      <ChapterSection id="qualifying" title="Qualifying" figure={<QualifyingKnockout />}>
         <p>
           Overtaking is hard, so where you start often decides where you finish. Qualifying is a knockout. Each driver tries to set
           their fastest single lap, and after each round the slowest drop out.
@@ -91,42 +92,42 @@ export default function FirstRacePage() {
           Q3, and the fastest lap of all takes <RichText text="[[pole-position|pole position]]" />. The lap times below are
           made up.
         </p>
-      </Section>
+      </ChapterSection>
 
-      <Section id="start" title="Lights out" figure={<StartLights />}>
+      <ChapterSection id="start" wide title="Lights out" figure={<StartLights />}>
         <p>
           The cars line up on the grid in qualifying order. Five red lights come on, one a second. Then, after a
           pause that nobody can predict, they all go out at once, and the race is on. Move before they go out and
           it’s a jump start and a penalty.
         </p>
-      </Section>
+      </ChapterSection>
 
-      <Section id="points" title="Points" figure={<PointsChart />}>
+      <ChapterSection id="points" title="Points" figure={<PointsChart />}>
         <p>
           The top ten in a grand prix score points, from {points.race[0]} for a win down to{" "}
           {points.race[points.race.length - 1]} for tenth. In a sprint, the top {points.sprint.length} score, from{" "}
           {points.sprint[0]} down to 1. There’s no longer a bonus point for the fastest lap. Points add up across the
           season into two championships: one for drivers, and one for teams, which counts both of a team’s cars.
         </p>
-      </Section>
+      </ChapterSection>
 
-      <Section id="flags" title="Flags" figure={<FlagsExplorer />}>
+      <ChapterSection id="flags" wide title="Flags" figure={<FlagsExplorer />}>
         <p>
           Marshals around the track, and light panels at the side of the circuit, use flags to tell drivers what’s
           happening ahead. Most are warnings; a few are orders. Tap one.
         </p>
-      </Section>
+      </ChapterSection>
 
-      <Section id="safety-car" title="Safety car and VSC" figure={<SafetyCarSim />}>
+      <ChapterSection id="safety-car" title="Safety car and VSC" figure={<SafetyCarSim />}>
         <p>
           After a crash, race control can slow the race down while marshals clear the track. A{" "}
           <RichText text="[[vsc|Virtual Safety Car]]" /> makes every driver slow to the same pace, so the gaps stay as they
           are. A real <RichText text="[[safety-car|safety car]]" /> drives onto the track and leads the field, and
           everyone queues up behind it. Try both and watch the gap from leader to last.
         </p>
-      </Section>
+      </ChapterSection>
 
-      <Section id="pit-stops" title="Pit stops" figure={<PitStopTimeline />}>
+      <ChapterSection id="pit-stops" wide title="Pit stops" figure={<PitStopTimeline />}>
         <p>
           Tyres wear out, and in a dry race every driver must use at least two different{" "}
           <RichText text="[[compound|compounds]]" />, so everyone stops at least once. The tyre change itself takes
@@ -139,7 +140,7 @@ export default function FirstRacePage() {
           <RichText text="[[undercut]]" />. Stay out longer and hope the clear track pays off, and that’s an{" "}
           <RichText text="[[overcut]]" />.
         </p>
-      </Section>
+      </ChapterSection>
 
       <section aria-labelledby="new-2026" className="border-t border-line py-16">
         <p className="label">New for {season.year}</p>
@@ -167,32 +168,6 @@ export default function FirstRacePage() {
       <WatchFor items={watchFor} />
       <ChapterFooter slug="first-race" />
     </article>
-  );
-}
-
-function Section({
-  id,
-  title,
-  eyebrow,
-  figure,
-  children,
-}: {
-  id: string;
-  title: string;
-  eyebrow?: string;
-  /** The graphic for this section, shown full width below the text. */
-  figure?: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 border-t border-line py-16">
-      {eyebrow && <p className="label mb-3">{eyebrow}</p>}
-      <h2 id={`${id}-title`} className="font-display text-3xl font-semibold tracking-[-0.01em]">
-        {title}
-      </h2>
-      <div className="mt-4 flex max-w-2xl flex-col gap-4 leading-relaxed text-pretty text-ink-2">{children}</div>
-      {figure && <div className="mt-8">{figure}</div>}
-    </section>
   );
 }
 

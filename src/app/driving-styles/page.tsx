@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import { ChapterFooter } from "@/components/ChapterFooter";
+import { ChapterSection } from "@/components/ChapterSection";
 import { JsonLd } from "@/components/JsonLd";
 import { RichText } from "@/components/RichText";
 import { BrakingStyles } from "@/components/styles/BrakingStyles";
@@ -115,7 +115,7 @@ export default function DrivingStylesPage() {
         </p>
       </header>
 
-      <Section id="v-or-u" title="V or U" figure={<StyleCompare corners={corners} />}>
+      <ChapterSection id="v-or-u" title="V or U" figure={<StyleCompare corners={corners} />}>
         <p>
           A <strong className="font-medium text-ink">V-shaped</strong> driver brakes late and hard in a straight line, turns the car sharply
           around the <RichText text="[[apex]]" /> and gets it pointing straight early, so they can get back on the power sooner. A{" "}
@@ -129,25 +129,25 @@ export default function DrivingStylesPage() {
           The Race described McLaren’s Lando Norris as a U-shaped driver who carries speed into corners, and teammate Oscar Piastri as
           leaning towards a V, which suited the slow hairpins.
         </p>
-      </Section>
+      </ChapterSection>
 
-      <Section id="braking" title="Brake, then turn, or trail it" figure={<BrakingStyles />}>
+      <ChapterSection id="braking" wide title="Brake, then turn, or trail it" figure={<BrakingStyles />}>
         <p>
           <RichText text="The simplest way into a corner is to finish braking in a straight line, then turn. Most F1 drivers [[trail-braking|trail-brake]] instead: they keep some brake on as they turn in and ease it off as the steering builds." />
         </p>
         <p>
           <RichText text="Keeping a little brake on keeps weight on the front tyres, so they bite and the car turns. Release it too fast and the front washes wide; too slowly and the rear can step out. Done well, the tyres stay at the edge of their [[grip-circle|grip circle]] all the way to the apex, and the car pivots into the corner." />
         </p>
-      </Section>
+      </ChapterSection>
 
-      <Section id="balance" title="Pointy or planted" figure={<SetupWindow />}>
+      <ChapterSection id="balance" title="Pointy or planted" figure={<SetupWindow />}>
         <p>
           <RichText text="Drivers also differ in how they want the car to behave. Some like a [[pointy-front|pointy front end]] that turns in instantly and live with a rear that can snap. Most prefer a planted rear that gives them confidence in fast corners, and accept a little [[understeer]] for it." />
         </p>
         <p>
           <RichText text="Teammates drive the same car, and the team can only tune its [[setup]] so far. A car whose sweet spot suits one driver can push the other out of theirs. Slide the setup to see who gains. (The lap times are a teaching model, not real data.)" />
         </p>
-      </Section>
+      </ChapterSection>
 
       <section aria-labelledby="red-bull" className="border-t border-line py-16">
         <h2 id="red-bull" className="font-display text-3xl font-semibold tracking-[-0.01em]">
@@ -211,27 +211,3 @@ export default function DrivingStylesPage() {
   );
 }
 
-function Section({
-  id,
-  eyebrow,
-  title,
-  figure,
-  children,
-}: {
-  id: string;
-  eyebrow?: string;
-  title: string;
-  figure: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 border-t border-line py-16">
-      {eyebrow && <p className="label mb-3">{eyebrow}</p>}
-      <h2 id={`${id}-title`} className="font-display text-3xl font-semibold tracking-[-0.01em]">
-        {title}
-      </h2>
-      <div className="mt-4 flex max-w-2xl flex-col gap-4 leading-relaxed text-pretty text-ink-2">{children}</div>
-      <div className="mt-8 max-w-4xl">{figure}</div>
-    </section>
-  );
-}

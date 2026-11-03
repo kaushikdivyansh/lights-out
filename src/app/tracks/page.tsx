@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import { ChapterFooter } from "@/components/ChapterFooter";
+import { ChapterSection } from "@/components/ChapterSection";
 import { JsonLd } from "@/components/JsonLd";
 import { RichText } from "@/components/RichText";
 import { TimingSectors } from "@/components/tracks/TimingSectors";
@@ -50,7 +50,7 @@ export default function TracksPage() {
         </p>
       </header>
 
-      <Section id="calendar" eyebrow={`The ${season.year} calendar`} title={`${tracks.length} rounds, ${tracks.length} tracks`} figure={<TrackExplorer />} note>
+      <ChapterSection id="calendar" eyebrow={`The ${season.year} calendar`} title={`${tracks.length} rounds, ${tracks.length} tracks`} figure={<TrackExplorer />} note="Drawn to scale, except that the track is wider than life and heights are doubled, so both show at this size. Tracks within a few metres of level are drawn flat.">
         <p>
           F1 planned 24 rounds for {season.year}. It called off the races in Bahrain and Saudi Arabia in March, and the
           Bahrain Grand Prix moved to Sepang in Malaysia, leaving {tracks.length}. {Word(sprints)} of them are sprint weekends, and{" "}
@@ -61,9 +61,9 @@ export default function TracksPage() {
             text={`The longest lap is ${longest.circuit} at ${longest.lengthKm.toFixed(1)} km; the shortest, ${shortest.circuit}, is ${shortest.lengthKm.toFixed(1)} km, so it has the most laps. ${Word(streets)} are [[street-circuit|street circuits]]. Pick a round to see its track, and drag it to turn it round.`}
           />
         </p>
-      </Section>
+      </ChapterSection>
 
-      <Section id="sectors" title="Three sectors" figure={<TimingSectors />}>
+      <ChapterSection id="sectors" wide title="Three sectors" figure={<TimingSectors />}>
         <p>
           <RichText text="Every lap is split into three [[sector|sectors]], timed on their own. The colours on each track above show where they begin and end." />
         </p>
@@ -72,15 +72,15 @@ export default function TracksPage() {
           driver’s own best, and yellow when it’s slower. That shows where on the track someone is gaining or losing time,
           long before the lap is finished.
         </p>
-      </Section>
+      </ChapterSection>
 
-      <Section id="compare" title="No two alike" figure={<TrackCompare />}>
+      <ChapterSection id="compare" title="No two alike" figure={<TrackCompare />}>
         <p>
           {hilliest.circuit} climbs the most, about {roundClimb(hilliest.render.climbM)} m from its lowest point to its highest. {Word(level)} of
           the tracks are within a few metres of level. Switch between lap length, corners and climb to see how different they
           are.
         </p>
-      </Section>
+      </ChapterSection>
 
       <WatchFor items={watchFor} />
       <p className="pb-4 text-xs leading-relaxed text-ink-3">
@@ -93,21 +93,3 @@ export default function TracksPage() {
   );
 }
 
-function Section({ id, eyebrow, title, figure, note = false, children }: { id: string; eyebrow?: string; title: string; figure: ReactNode; note?: boolean; children: ReactNode }) {
-  return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 border-t border-line py-16">
-      {eyebrow && <p className="label mb-3">{eyebrow}</p>}
-      <h2 id={`${id}-title`} className="font-display text-3xl font-semibold tracking-[-0.01em]">
-        {title}
-      </h2>
-      <div className="mt-4 flex max-w-2xl flex-col gap-4 leading-relaxed text-pretty text-ink-2">{children}</div>
-      <div className="mt-8 max-w-5xl">{figure}</div>
-      {note && (
-        <p className="mt-3 max-w-2xl text-xs text-ink-3">
-          Drawn to scale, except that the track is wider than life and heights are doubled, so both show at this size.
-          Tracks within a few metres of level are drawn flat.
-        </p>
-      )}
-    </section>
-  );
-}
