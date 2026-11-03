@@ -15,6 +15,10 @@ import "./globals.css";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+  // "optional": a page uses Geist only if it has arrived by first paint (it's preloaded, so on most connections
+  // it has), and otherwise keeps the stand-in until the next page. Swapping late re-wrapped paragraphs and moved
+  // what was below them, worst under the big track explorer on a slow connection.
+  display: "optional",
   adjustFontFallback: false,
   fallback: ["Geist Fallback"],
 });
