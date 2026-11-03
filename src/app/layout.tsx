@@ -1,26 +1,50 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import Link from "next/link";
+import { SectionNav } from "@/components/SectionNav";
 import { THEME_SCRIPT, ThemeToggle } from "@/components/theme";
 import { UnitToggle } from "@/components/units";
 import { season } from "@/lib/season";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
+// Both with stand-ins from globals.css, measured against the site's own text: the generated ones
+// set body copy 2% too wide, and Geist Mono's is Arial, so uppercase labels came out a third too
+// wide and wrapped until it loaded.
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+  adjustFontFallback: false,
+  fallback: ["Geist Fallback"],
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  adjustFontFallback: false,
+  fallback: ["Geist Mono Fallback"],
+});
+
+// Headings and the wordmark: Saira, squared and slightly wide, like a timing screen. One instance
+// (112% wide, weight 600, Latin) from Google Fonts, self-hosted: the variable font from
+// next/font/google carries every width and weight, over twice the size, and its fallback is sized
+// for the normal width, so headings re-wrapped when it loaded. Licence: fonts/Saira-OFL.txt.
+const saira = localFont({
+  src: "./fonts/saira-112-600.woff2",
+  weight: "600",
+  // the file still carries its width axis: pin it at 112%, as Google's own CSS for it does
+  declarations: [{ prop: "font-stretch", value: "112%" }],
+  // the generated fallback is sized for the file's normal width, so headings re-wrapped when Saira
+  // arrived: globals.css has one sized for 112%
+  adjustFontFallback: false,
+  variable: "--font-saira",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} — Formula 1, explained from zero`,
+    default: `${SITE_NAME} · Formula 1, explained from zero`,
     template: `%s · ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
@@ -39,20 +63,27 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // The theme script may set data-theme before React hydrates.
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full`} suppressHydrationWarning>
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${saira.variable} h-full`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
-        <header className="sticky top-0 z-20 border-b border-line bg-bg/80 backdrop-blur-md">
-          <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
-            <Link href="/" className="flex h-11 items-center gap-2.5 text-[15px] font-semibold tracking-tight">
-              <StartLights />
-              Lights Out
-            </Link>
-            <div className="flex items-center gap-3 sm:gap-5">
-              <span className="label hidden lg:block">Formula 1, explained from zero</span>
-              <Link href="/glossary" className="flex h-11 items-center text-sm text-ink-2 transition-colors hover:text-ink">
+        {/* On a phone, a chapter page's header makes room for the section menu: the wordmark shows only its lights,
+            and Glossary moves to the foot of the chapter. */}
+        <header className="group/header sticky top-0 z-20 border-b border-line bg-bg/80 backdrop-blur-md">
+          <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+              <Link href="/" className="flex h-11 shrink-0 items-center gap-2.5 font-display text-base font-semibold">
+                <StartLights />
+                <span className="group-has-[[data-section-nav]]/header:max-sm:sr-only">Lights Out</span>
+              </Link>
+              <SectionNav />
+            </div>
+            <div className="flex shrink-0 items-center gap-2 min-[360px]:gap-3 sm:gap-5">
+              <Link
+                href="/glossary"
+                className="flex h-11 items-center text-sm text-ink-2 transition-colors group-has-[[data-section-nav]]/header:max-sm:hidden hover:text-ink"
+              >
                 Glossary
               </Link>
               <UnitToggle />

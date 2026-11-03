@@ -44,9 +44,8 @@ const steps: Step[] = [
 ];
 
 const watchFor = [
-  "The [[braking-point|braking zones]] at the end of long straights. That’s where most overtakes happen: the chasing car brakes a few metres later and dives down the inside.",
+  "The [[braking-point|braking zones]] at the end of long straights. That’s where most overtakes happen. The chasing car brakes a few metres later and dives down the inside.",
   "Cars riding the [[kerb|kerbs]] through chicanes. Every bit of kerb a driver uses is steering they don’t have to do, so the best lines bounce right over them.",
-  "On the onboard camera, the rear wing at the start of a straight. It flicks open into [[straight-mode|Straight Mode]], then snaps shut the moment the driver brakes for the next corner.",
 ];
 
 const legend = [
@@ -65,9 +64,9 @@ export default function CornersPage() {
       <JsonLd data={chapterJsonLd(chapter)} />
       <header className="max-w-2xl pt-16 pb-12 sm:pt-24">
         <p className="label">Chapter {chapter.number}</p>
-        <h1 className="mt-4 text-5xl font-semibold tracking-[-0.035em] text-balance sm:text-6xl">Corners</h1>
+        <h1 className="mt-4 font-display text-5xl font-semibold tracking-[-0.015em] text-balance sm:text-6xl">Corners</h1>
         <p className="mt-5 text-lg leading-relaxed text-pretty text-ink-2">
-          A race track is a string of straights joined by corners. Straights are simple: flat out. Corners are where
+          A race track is a string of straights joined by corners. On the straights you go flat out. Corners are where
           drivers make up time, and every kind asks for something different.
         </p>
         <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2" aria-label="Colour key">
@@ -91,13 +90,13 @@ export default function CornersPage() {
 
       <section aria-labelledby="anatomy" className="border-t border-line py-16">
         <div className="mb-8 max-w-2xl">
-          <h2 id="anatomy" className="text-3xl font-semibold tracking-[-0.025em]">
+          <h2 id="anatomy" className="font-display text-3xl font-semibold tracking-[-0.01em]">
             Anatomy of a corner
           </h2>
           <p className="mt-3 leading-relaxed text-pretty text-ink-2">
-            Watch the car: it doesn’t follow the middle of the road. It starts on the outside, cuts to the inside,
+            Watch the car. It doesn’t follow the middle of the road. It starts on the outside, cuts to the inside,
             then drifts back out. This <Term slug="racing-line">racing line</Term> makes the bend as gentle as
-            possible, and a gentler bend can be taken faster. Every corner is driven in four beats.
+            possible, and the car can take a gentler bend faster. Every corner is driven in four beats.
           </p>
         </div>
         <CornerSim data={anatomy} variant="anatomy" steps={steps} label="A 90-degree right-hander with the racing line and four numbered points" />
@@ -105,11 +104,11 @@ export default function CornersPage() {
 
       <section aria-labelledby="types" className="border-t border-line py-16">
         <div className="mb-12 max-w-2xl">
-          <h2 id="types" className="text-3xl font-semibold tracking-[-0.025em]">
+          <h2 id="types" className="font-display text-3xl font-semibold tracking-[-0.01em]">
             Seven kinds of corner
           </h2>
           <p className="mt-3 leading-relaxed text-pretty text-ink-2">
-            Commentators name corners by their shape. Each graphic below runs the same simulated car through it, so you
+            Commentators name corners by their shape. Each graphic below runs the same simulated car through its corner, so you
             can compare how hard it brakes and how fast it goes.
           </p>
         </div>
@@ -152,8 +151,7 @@ export default function CornersPage() {
 
       <section aria-labelledby="banking" className="grid gap-8 border-t border-line py-16 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-5">
-          <p className="label">Bonus</p>
-          <h2 id="banking" className="mt-3 text-3xl font-semibold tracking-[-0.025em]">
+          <h2 id="banking" className="font-display text-3xl font-semibold tracking-[-0.01em]">
             Banked corners
           </h2>
           <p className="mt-3 leading-relaxed text-pretty text-ink-2">
@@ -162,8 +160,8 @@ export default function CornersPage() {
             have less work to do and the car can go faster.
           </p>
           <p className="mt-4 leading-relaxed text-pretty text-ink-2">
-            Zandvoort in the Netherlands has two of the steepest banked turns F1 has raced on, steeper than the famous
-            oval at Indianapolis. Drag the slider to feel the difference.
+            Zandvoort in the Netherlands has two of the steepest banked turns F1 has raced on, steeper than the oval at
+            Indianapolis. Drag the slider to see how much grip that saves.
           </p>
         </div>
         <div className="lg:col-span-7">
@@ -173,7 +171,7 @@ export default function CornersPage() {
 
       <section aria-labelledby="spectrum" className="border-t border-line py-16">
         <div className="mb-8 max-w-2xl">
-          <h2 id="spectrum" className="text-3xl font-semibold tracking-[-0.025em]">
+          <h2 id="spectrum" className="font-display text-3xl font-semibold tracking-[-0.01em]">
             Slow, medium, fast
           </h2>
           <p className="mt-3 leading-relaxed text-pretty text-ink-2">

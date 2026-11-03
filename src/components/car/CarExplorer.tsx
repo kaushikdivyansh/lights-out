@@ -161,7 +161,7 @@ export function CarExplorer() {
             >
               <div className={`transition-opacity duration-300 ${on ? "opacity-100" : "opacity-40"}`}>
                 <p className="label tnum">{String(i + 1).padStart(2, "0")}</p>
-                <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em]">{s.title}</h2>
+                <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.01em]">{s.title}</h2>
                 <p className="mt-4 leading-relaxed text-pretty text-ink-2">
                   <RichText text={s.body} />
                 </p>

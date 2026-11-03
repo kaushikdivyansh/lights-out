@@ -84,9 +84,9 @@ export function GripCircle() {
           </p>
           <p className="mt-2 min-h-[3lh] leading-relaxed text-pretty text-ink-2">
             {state === "slide"
-              ? "You’re asking for more than the tyre has. Brake this hard while turning and the front washes wide or a wheel locks."
+              ? "You’re asking for more than the tyre has, so it slides. Too much steering and the front washes wide; too much brake and a wheel locks."
               : state === "limit"
-                ? "Right on the edge of the circle: the fastest a driver can go. This is where the best drivers live."
+                ? "Right on the edge of the circle, with every bit of grip in use. That’s the fastest a driver can go."
                 : "The tyre could do more. A driver here is leaving lap time on the table."}
           </p>
         </div>

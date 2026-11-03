@@ -1,5 +1,5 @@
 """
-Renders the scroll frames for Chapter 05 (The car): the car coming apart and
+Renders the scroll frames for the car chapter (/the-car): the car coming apart and
 back together along the ten story steps in src/lib/car-parts.ts, plus two short
 clips of the wings switching to Straight Mode.
 

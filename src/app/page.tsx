@@ -14,7 +14,7 @@ export default function Home() {
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <p className="label">A visual guide for complete beginners</p>
-            <h1 className="mt-5 text-5xl leading-[1.02] font-semibold tracking-[-0.04em] sm:text-7xl">
+            <h1 className="mt-5 font-display text-5xl leading-[1.02] font-semibold tracking-[-0.02em] sm:text-7xl">
               Formula 1, explained from zero.
             </h1>
           </div>
@@ -62,43 +62,43 @@ export default function Home() {
               <p className="label">
                 Part {parts.indexOf(part) + 1} · Chapters {list[0].number}–{list.at(-1)!.number}
               </p>
-              <h2 id={`part-${part.id}`} className="mt-3 text-3xl font-semibold tracking-[-0.025em]">
+              <h2 id={`part-${part.id}`} className="mt-3 font-display text-3xl font-semibold tracking-[-0.01em]">
                 {part.title}
               </h2>
               <p className="mt-3 leading-relaxed text-pretty text-ink-2">{part.blurb}</p>
             </div>
-            <ol
-              className={`mt-8 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 ${list.length % 4 === 0 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}
-            >
-              {list.map((c) => {
-                const inner = (
-                  <>
-                    <span className="flex items-center justify-between">
-                      <span className="label tnum">{c.number}</span>
-                      {!c.ready && <span className="label rounded-full border border-line px-2 py-1">Soon</span>}
-                      {c.ready && (
-                        <span aria-hidden className="text-ink-3 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-ink">
-                          →
-                        </span>
+            <div className="mt-8 overflow-hidden rounded-2xl border border-line bg-surface">
+              <ol className={`cells grid sm:grid-cols-2 ${list.length % 4 === 0 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+                {list.map((c) => {
+                  const inner = (
+                    <>
+                      <span className="flex items-center justify-between">
+                        <span className="label tnum">{c.number}</span>
+                        {!c.ready && <span className="label rounded-full border border-line px-2 py-1">Soon</span>}
+                        {c.ready && (
+                          <span aria-hidden className="text-ink-3 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-ink">
+                            →
+                          </span>
+                        )}
+                      </span>
+                      <span className={`mt-10 text-xl font-semibold tracking-[-0.02em] ${c.ready ? "" : "text-ink-3"}`}>{c.title}</span>
+                      <span className="mt-2 text-sm leading-relaxed text-pretty text-ink-3">{c.blurb}</span>
+                    </>
+                  );
+                  return (
+                    <li key={c.slug} className="bg-surface">
+                      {c.ready ? (
+                        <Link href={`/${c.slug}`} className="group flex h-full flex-col p-5 transition-colors hover:bg-surface-2">
+                          {inner}
+                        </Link>
+                      ) : (
+                        <div className="flex h-full flex-col p-5">{inner}</div>
                       )}
-                    </span>
-                    <span className={`mt-10 text-xl font-semibold tracking-[-0.02em] ${c.ready ? "" : "text-ink-3"}`}>{c.title}</span>
-                    <span className="mt-2 text-sm leading-relaxed text-pretty text-ink-3">{c.blurb}</span>
-                  </>
-                );
-                return (
-                  <li key={c.slug} className="bg-surface">
-                    {c.ready ? (
-                      <Link href={`/${c.slug}`} className="group flex h-full flex-col p-5 transition-colors hover:bg-surface-2">
-                        {inner}
-                      </Link>
-                    ) : (
-                      <div className="flex h-full flex-col p-5">{inner}</div>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
           </section>
         );
       })}

@@ -27,10 +27,10 @@ export default function TheCarPage() {
       <JsonLd data={chapterJsonLd(chapter)} />
       <header className="max-w-2xl pt-16 pb-6 sm:pt-24">
         <p className="label">Chapter {chapter.number}</p>
-        <h1 className="mt-4 text-5xl font-semibold tracking-[-0.035em] sm:text-6xl">The car</h1>
+        <h1 className="mt-4 font-display text-5xl font-semibold tracking-[-0.015em] sm:text-6xl">The car</h1>
         <p className="mt-5 text-lg leading-relaxed text-pretty text-ink-2">
-          What’s actually inside an F1 car? Scroll down and this one comes apart, piece by piece, with each part
-          explained as it goes.
+          What’s inside an F1 car? Scroll down and this one comes apart, piece by piece, with a few lines on each
+          part as it goes.
         </p>
       </header>
 

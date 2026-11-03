@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { ChapterFooter } from "@/components/ChapterFooter";
+import { ChapterSection } from "@/components/ChapterSection";
 import { JsonLd } from "@/components/JsonLd";
 import { RichText } from "@/components/RichText";
 import { CompoundRange, TyreLineup } from "@/components/tyres/Compounds";
@@ -30,7 +31,7 @@ const wear: { name: string; body: string; art: ReactNode }[] = [
   },
   {
     name: "The cliff",
-    body: "Push a tyre too far and it doesn’t fade gently: it falls off [[cliff|the cliff]]. Lap times drop by seconds and the driver has to pit.",
+    body: "A worn tyre usually loses grip slowly. Push it too far and it falls off [[cliff|the cliff]] instead. Lap times drop by seconds and the driver has to pit.",
     art: <path d="M6 12 L32 16 Q38 17 42 26 L46 36" stroke="currentColor" strokeWidth="2.5" fill="none" strokeLinecap="round" />,
   },
   {
@@ -70,7 +71,7 @@ const wear: { name: string; body: string; art: ReactNode }[] = [
 const watchFor = [
   "The coloured stripe on the tyre wall. Red, yellow or white tells you which compound each driver is on, and who still has to make their stop.",
   "Lap times on the timing screen creeping up late in a [[stint]]. When they suddenly jump by a second or more, a driver has hit [[cliff|the cliff]].",
-  "A drying track after rain. The first driver to gamble on slicks is betting on the [[crossover]]: get it right and they gain seconds a lap.",
+  "A drying track after rain. The first driver to gamble on slicks is betting on the [[crossover]]. Get it right and they gain seconds a lap.",
 ];
 
 export default function TyresPage() {
@@ -80,14 +81,14 @@ export default function TyresPage() {
       <JsonLd data={chapterJsonLd(chapter)} />
       <header className="max-w-2xl pt-16 pb-12 sm:pt-24">
         <p className="label">Chapter {chapter.number}</p>
-        <h1 className="mt-4 text-5xl font-semibold tracking-[-0.035em] sm:text-6xl">Tyres</h1>
+        <h1 className="mt-4 font-display text-5xl font-semibold tracking-[-0.015em] sm:text-6xl">Tyres</h1>
         <p className="mt-5 text-lg leading-relaxed text-pretty text-ink-2">
           Four patches of rubber are the only parts of the car touching the road. Every bit of braking, cornering and
           acceleration goes through them. Look after them and you win; wear them out and you crawl home.
         </p>
       </header>
 
-      <Section id="compounds" eyebrow="Soft, medium, hard" title="Five rubbers, three per race" figure={<CompoundRange />}>
+      <ChapterSection id="compounds" title="Five rubbers, three per race" figure={<CompoundRange />}>
         <p>
           {tyres.supplier} makes {tyres.dry.length} dry tyres for {season.year}, from the hardest, {tyres.dry[0]}, to the
           softest, {tyres.dry[tyres.dry.length - 1]}. They look identical apart from the coloured stripe; the difference is
@@ -97,11 +98,11 @@ export default function TyresPage() {
           For each race, {tyres.supplier} picks three neighbouring ones and calls them hard (white), medium (yellow) and
           soft (red). So “soft” is a different rubber at a rough, hot track than at a smooth street circuit.
         </p>
-      </Section>
+      </ChapterSection>
 
-      <Section id="lineup" eyebrow="Every kind of weather" title="Slicks, inters and wets" figure={<TyreLineup />}>
+      <ChapterSection id="lineup" wide title="Slicks, inters and wets" figure={<TyreLineup />}>
         <p>
-          The dry tyres are slicks: completely smooth, for the most rubber on the road. When it rains, a slick
+          The dry tyres are slicks. They’re completely smooth, to put the most rubber on the road. When it rains, a slick
           aquaplanes on the water, so there are two grooved tyres too. The{" "}
           <RichText text="[[intermediate|intermediate]]" /> is for a damp track; the full wet, with deep grooves, pumps
           water out from under the car in heavy rain.
@@ -112,9 +113,9 @@ export default function TyresPage() {
           {tyres.allocation.drySplit.hard} hard), plus {tyres.allocation.intermediate} sets of intermediates and{" "}
           {tyres.allocation.wet} of wets, for practice, qualifying and the race.
         </p>
-      </Section>
+      </ChapterSection>
 
-      <Section id="strategy" eyebrow="Strategy" title="Plan your own race" figure={<StintSimulator best={best} />}>
+      <ChapterSection id="strategy" title="Plan your own race" figure={<StintSimulator best={best} />}>
         <p>
           A soft tyre is fastest, but it wears out quickly. A hard tyre is slower, but lasts. And in a dry race every
           driver must use at least {tyres.compoundsPerDryRace === 2 ? "two" : tyres.compoundsPerDryRace} different
@@ -123,42 +124,43 @@ export default function TyresPage() {
         <p>
           Try it: choose the tyres for each <RichText text="[[stint]]" /> and the lap you pit. Stop too early and the
           next tyres have to last too long; stop too late and you fall off <RichText text="[[cliff|the cliff]]" />. The
-          gap between good plans is often just a second or two, which is why strategists sweat every decision.
+          gap between good plans is often a second or two, after an hour and a half of racing.
         </p>
-      </Section>
+      </ChapterSection>
 
       <section aria-labelledby="wear" className="border-t border-line py-16">
-        <p className="label">Wear and tear</p>
-        <h2 id="wear" className="mt-3 text-3xl font-semibold tracking-[-0.025em]">
+        <h2 id="wear" className="font-display text-3xl font-semibold tracking-[-0.01em]">
           How a tyre dies
         </h2>
         <p className="mt-4 max-w-2xl leading-relaxed text-pretty text-ink-2">
           Tyres only grip well in a narrow temperature window. Too cold and they slide; too hot and they wear out fast.
-          Before they go on the car, dry tyres are warmed in electric blankets, and drivers spend the whole race trying
+          Teams warm dry tyres in electric blankets before they go on the car, and drivers spend the whole race trying
           to keep them in that window.
         </p>
-        <ul className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-5">
-          {wear.map((w) => (
-            <li key={w.name} className="flex flex-col gap-3 bg-surface p-5">
-              <svg viewBox="0 0 60 40" className="h-10 w-14 text-ink-3" aria-hidden>
-                {w.art}
-              </svg>
-              <h3 className="font-medium">{w.name}</h3>
-              <p className="text-sm leading-relaxed text-pretty text-ink-2">
-                <RichText text={w.body} />
-              </p>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-8 overflow-hidden rounded-2xl border border-line bg-surface">
+          <ul className="cells grid sm:grid-cols-2 lg:grid-cols-5">
+            {wear.map((w) => (
+              <li key={w.name} className="flex flex-col gap-3 bg-surface p-5">
+                <svg viewBox="0 0 60 40" className="h-10 w-14 text-ink-3" aria-hidden>
+                  {w.art}
+                </svg>
+                <h3 className="font-medium">{w.name}</h3>
+                <p className="text-sm leading-relaxed text-pretty text-ink-2">
+                  <RichText text={w.body} />
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
-      <Section id="rain" eyebrow="Changing conditions" title="When to switch in the rain" figure={<CrossoverChart />}>
+      <ChapterSection id="rain" title="When to switch in the rain" figure={<CrossoverChart />}>
         <p>
           Rain makes strategy a guessing game. Each kind of tyre is fastest in a different range of wetness, and the
           point where the next one becomes quicker is the <RichText text="[[crossover]]" />. Pit too soon and you
           slither around; too late and rivals on the right tyres fly past. Drag the slider to see where the lines cross.
         </p>
-      </Section>
+      </ChapterSection>
 
       <WatchFor items={watchFor} />
       <ChapterFooter slug="tyres" />
@@ -166,27 +168,3 @@ export default function TyresPage() {
   );
 }
 
-function Section({
-  id,
-  eyebrow,
-  title,
-  figure,
-  children,
-}: {
-  id: string;
-  eyebrow: string;
-  title: string;
-  figure: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 border-t border-line py-16">
-      <p className="label">{eyebrow}</p>
-      <h2 id={`${id}-title`} className="mt-3 text-3xl font-semibold tracking-[-0.025em]">
-        {title}
-      </h2>
-      <div className="mt-4 flex max-w-2xl flex-col gap-4 leading-relaxed text-pretty text-ink-2">{children}</div>
-      <div className="mt-8 max-w-4xl">{figure}</div>
-    </section>
-  );
-}

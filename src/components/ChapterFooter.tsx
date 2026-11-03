@@ -12,14 +12,14 @@ export function ChapterFooter({ slug }: { slug: string }) {
         <>
           <p className="label">Up next · Chapter {next.number}</p>
           {next.ready ? (
-            <Link href={`/${next.slug}`} className="group mt-3 inline-flex items-baseline gap-2 text-2xl font-semibold tracking-[-0.02em]">
+            <Link href={`/${next.slug}`} className="group mt-3 inline-flex items-baseline gap-2 font-display text-2xl font-semibold tracking-[-0.01em]">
               {next.title}
               <span aria-hidden className="text-ink-3 transition-transform duration-200 group-hover:translate-x-0.5">
                 →
               </span>
             </Link>
           ) : (
-            <p className="mt-3 text-2xl font-semibold tracking-[-0.02em] text-ink-3">{next.title} · coming soon</p>
+            <p className="mt-3 font-display text-2xl font-semibold tracking-[-0.01em] text-ink-3">{next.title} · coming soon</p>
           )}
           {meanwhile && (
             <p className="mt-3 text-ink-2">

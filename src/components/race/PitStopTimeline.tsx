@@ -92,9 +92,9 @@ export function PitStopTimeline() {
         <rect x="0" y="45" width="400" height="2.2" fill="var(--kerb-white)" opacity="0.5" />
         <path d="M0 50 C 30 50 40 70 70 70 L330 70 C 360 70 370 50 400 50" fill="none" stroke="var(--asphalt)" strokeWidth="34" />
         <path d={`M${LANE.from} 87 H${LANE.to}`} stroke="var(--kerb-white)" strokeWidth="0.8" strokeDasharray="4 3" opacity="0.6" />
-        {/* the team’s box, marked out in white on the lane */}
+        {/* the team's box, marked out in white on the lane */}
         <rect x={BOX.x - 15} y={BOX.y - 13} width="30" height="26" rx="1" fill="none" stroke="var(--kerb-white)" strokeOpacity="0.55" strokeWidth="0.5" strokeDasharray="2 1.2" />
-        {/* the release light: red while the crew work, green when it’s safe to go */}
+        {/* the release light: red while the crew work, green when it's safe to go */}
         <g transform={`translate(${BOX.x + 21} ${BOX.y + 12})`}>
           <rect x="-2.6" y="-5" width="5.2" height="10" rx="1.2" fill="var(--rubber)" />
           <circle cy="-2.2" r="1.5" fill="var(--brake)" opacity={red ? 1 : 0.2} />

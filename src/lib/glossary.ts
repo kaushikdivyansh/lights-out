@@ -2,8 +2,8 @@ import { season } from "./season";
 
 /*
   Every piece of jargon the site uses, defined once. Chapter copy marks terms
-  inline (see RichText) and the definitions show on hover or tap; a glossary
-  page can list the same entries later.
+  inline (see RichText) and the definitions show on hover or tap; the glossary
+  pages list the same entries.
 
   Keep each definition to one or two plain sentences a complete beginner can
   follow without knowing any other term.
@@ -82,7 +82,7 @@ export const glossary = {
   sweeper: {
     term: "Sweeper",
     group: "corners",
-    definition: "A long, fast, flowing corner taken at high speed, held by downforce rather than braking.",
+    definition: "A long corner taken at high speed with little or no braking, where downforce holds the car on the road.",
     chapter: "corners",
   },
   kink: {
@@ -170,7 +170,7 @@ export const glossary = {
   "pointy-front": {
     term: "Pointy front end",
     group: "car",
-    definition: "A car that turns in very quickly with only a little steering. It feels sharp, but the back of the car can snap away.",
+    definition: "A car that turns in quickly with only a little steering. It feels sharp, but the back of the car can snap away.",
     chapter: "driving-styles",
   },
   setup: {
@@ -182,7 +182,7 @@ export const glossary = {
   "grip-circle": {
     term: "Grip circle",
     group: "car",
-    definition: "A way to picture a tyre’s grip: it can brake, turn or accelerate, but the total can’t go outside a circle. Asking for too much of both at once makes it slide.",
+    definition: "A way to picture a tyre’s grip as a circle. The tyre can use its grip to brake, turn or accelerate, but the total can’t go outside the circle. Ask it to turn hard while also braking or accelerating hard, and it slides.",
     chapter: "handling",
   },
   "lock-up": {
@@ -201,17 +201,17 @@ export const glossary = {
   "corner-mode": {
     term: "Corner Mode",
     group: "rules",
-    definition: "The normal setting for the 2026 cars' moving wings: angled steeply for maximum downforce and grip.",
+    definition: "The normal setting for the 2026 cars’ moving wings, angled steeply for maximum downforce and grip.",
   },
   "straight-mode": {
     term: "Straight Mode",
     group: "rules",
-    definition: "New for 2026: on set stretches of straight, every driver can flatten the front and rear wings to cut drag. They snap back to Corner Mode as soon as the driver brakes or lifts.",
+    definition: "A setting, new for 2026, that flattens the front and rear wings to cut drag on set stretches of straight. Every driver can use it, and the wings snap back to Corner Mode as soon as the driver brakes or lifts off the throttle.",
   },
   "overtake-mode": {
     term: "Overtake Mode",
     group: "rules",
-    definition: "New for 2026: a driver within one second of the car ahead at a detection point gets extra electrical energy to deploy on the next lap. It’s the main overtaking aid now that DRS is gone.",
+    definition: "The main overtaking aid from 2026, now that DRS is gone. A driver within one second of the car ahead at a detection point gets extra electrical energy to use on the next lap.",
   },
   boost: {
     term: "Boost",
@@ -232,7 +232,7 @@ export const glossary = {
   "super-clipping": {
     term: "Super clipping",
     group: "rules",
-    definition: "New for 2026: near the end of some straights the car recharges its battery even with the throttle flat, so it slows down before the driver brakes.",
+    definition: "The car recharging its battery near the end of some straights even with the throttle flat, so it slows down before the driver brakes. It’s new for 2026.",
     chapter: "driving-styles",
   },
   drs: {
@@ -243,14 +243,14 @@ export const glossary = {
   "power-unit": {
     term: "Power unit",
     group: "rules",
-    definition: `F1's name for the engine: a 1.6-litre turbocharged V6 working with an electric motor. From ${season.year} the electric side supplies about half the power.`,
+    definition: `F1’s name for the engine: a 1.6-litre turbocharged V6 working with an electric motor. From ${season.year} the electric side supplies about half the power.`,
   },
 
   // Tyres and race weekend
   compound: {
     term: "Compound",
     group: "weekend",
-    definition: `How soft a tyre’s rubber is. ${season.tyres.supplier} makes ${dry[0]} (hardest) to ${dry[dry.length - 1]} (softest) and brings three to each race, called hard, medium and soft. Softer is faster but wears out sooner.`,
+    definition: `A tyre’s rubber mix, graded by how soft it is. ${season.tyres.supplier} makes ${dry[0]} (hardest) to ${dry[dry.length - 1]} (softest) and brings three to each race, called hard, medium and soft. Softer is faster but wears out sooner.`,
     chapter: "tyres",
   },
   stint: {
@@ -262,13 +262,13 @@ export const glossary = {
   degradation: {
     term: "Degradation",
     group: "weekend",
-    definition: "How much slower a tyre gets as it wears. Teams call it “deg”: high deg means lap times fall away quickly.",
+    definition: "How much slower a tyre gets as it wears. Teams call it “deg”. High deg means lap times fall away quickly.",
     chapter: "tyres",
   },
   cliff: {
     term: "The cliff",
     group: "weekend",
-    definition: "The point where a worn tyre suddenly loses its grip and lap times drop off sharply, instead of fading gradually.",
+    definition: "The point where a worn tyre suddenly loses its grip and lap times drop off sharply.",
     chapter: "tyres",
   },
   graining: {
@@ -280,7 +280,7 @@ export const glossary = {
   blistering: {
     term: "Blistering",
     group: "weekend",
-    definition: "Bubbles that form when the inside of a tyre gets too hot, leaving chunks missing from the tread.",
+    definition: "Bubbles that form when the inside of a tyre gets too hot. They leave chunks missing from the tread.",
     chapter: "tyres",
   },
   intermediate: {
@@ -336,20 +336,20 @@ export const glossary = {
   vsc: {
     term: "Virtual Safety Car",
     group: "weekend",
-    definition: "A slower-speed period with no physical safety car: every driver must stick to a set slower pace and nobody may overtake.",
+    definition: "A period of reduced speed with no actual safety car on track. Every driver must stick to a set slower pace, and nobody may overtake.",
   },
 
   // Teams ("constructors" rather than "constructor", which every JS object already has)
   constructors: {
     term: "Constructor",
     group: "teams",
-    definition: "F1’s word for a team, because every team must design and build its own car. The Constructors’ Championship adds up the points of both its drivers.",
+    definition: "F1’s word for a team, because every team must design and build its own car. The Constructors’ Championship adds up the points of each team’s two drivers.",
     chapter: "teams",
   },
   "team-principal": {
     term: "Team principal",
     group: "teams",
-    definition: "The person in charge of a team: they run the factory and the race crew and make the big calls, from strategy to which drivers to hire.",
+    definition: "The person in charge of a team. They run the factory and the race crew and make the big calls, such as strategy and which drivers to hire.",
     chapter: "teams",
   },
   "works-team": {
@@ -370,6 +370,18 @@ export const glossary = {
     definition: "The other driver in the same team. With the same car, they’re the one rival a driver can be measured against fairly.",
     chapter: "teams",
   },
+  sector: {
+    term: "Sector",
+    group: "weekend",
+    definition: "One of the three parts every lap is split into for timing, so you can see where on the track a driver is quick or slow.",
+    chapter: "tracks",
+  },
+  "street-circuit": {
+    term: "Street circuit",
+    group: "weekend",
+    definition: "A track laid out on public roads that are closed for the race weekend, with walls close on both sides. Monaco is the most famous.",
+    chapter: "tracks",
+  },
   superlicence: {
     term: "Superlicence",
     group: "teams",
@@ -379,7 +391,7 @@ export const glossary = {
   "driver-academy": {
     term: "Driver academy",
     group: "teams",
-    definition: "A team’s scheme for signing young drivers and paying towards their racing, hoping to bring a future champion to F1.",
+    definition: "A team’s scheme for signing young drivers and paying towards their racing. The aim is to bring a future champion to F1.",
     chapter: "drivers",
   },
   rookie: {
@@ -391,7 +403,7 @@ export const glossary = {
   "cost-cap": {
     term: "Cost cap",
     group: "teams",
-    definition: `The most a team may spend on its car in a season: $${season.costCapMillionUsd} million in ${season.year}. Drivers’ pay and a few other costs don’t count.`,
+    definition: `The most a team may spend in a season, $${season.costCapMillionUsd} million in ${season.year}. Drivers’ pay and a few other costs don’t count.`,
     chapter: "teams",
   },
 } satisfies Record<string, GlossaryEntry>;

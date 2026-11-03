@@ -1,6 +1,6 @@
 /*
   The chapters in reading order, in two parts. A beginner first learns to follow
-  a race (what happens on a Sunday, the car, the teams and drivers, tyre strategy), then
+  a race (what happens on a Sunday, the car, the teams and drivers, tyre strategy, the tracks), then
   why drivers do what they do. Numbers follow this order; URLs use the slug, so
   reordering never breaks a link.
 */
@@ -8,7 +8,7 @@
 export type Part = { id: "follow" | "driving"; title: string; blurb: string };
 
 export const parts: Part[] = [
-  { id: "follow", title: "Follow a race", blurb: "What happens on a race weekend, the car, the teams and drivers, and the tyre strategy that decides it." },
+  { id: "follow", title: "Follow a race", blurb: "What happens on a race weekend, the car, the teams and drivers, the tyre strategy that decides it, and the tracks they race on." },
   { id: "driving", title: "Understand the driving", blurb: "Why every corner is driven differently, what a car that won’t turn feels like, and how drivers differ." },
 ];
 
@@ -26,7 +26,7 @@ export const chapters: Chapter[] = [
     number: "01",
     slug: "first-race",
     title: "Your first race",
-    blurb: "Practice, qualifying, flags, safety cars and pit stops: everything you need to follow a Sunday.",
+    blurb: "Practice, qualifying, flags, safety cars and pit stops. Enough to follow a race on Sunday.",
     part: "follow",
     ready: true,
   },
@@ -64,6 +64,14 @@ export const chapters: Chapter[] = [
   },
   {
     number: "06",
+    slug: "tracks",
+    title: "The tracks",
+    blurb: "Every circuit on the calendar, in 3D, split into the three sectors the timing screen shows.",
+    part: "follow",
+    ready: true,
+  },
+  {
+    number: "07",
     slug: "corners",
     title: "Corners",
     blurb: "Hairpins, chicanes, esses and sweepers. Why every corner is driven differently.",
@@ -71,7 +79,7 @@ export const chapters: Chapter[] = [
     ready: true,
   },
   {
-    number: "07",
+    number: "08",
     slug: "handling",
     title: "Handling",
     blurb: "Understeer, oversteer, and what a driver means by a car that won’t turn.",
@@ -79,7 +87,7 @@ export const chapters: Chapter[] = [
     ready: true,
   },
   {
-    number: "08",
+    number: "09",
     slug: "driving-styles",
     title: "Driving styles",
     blurb: "Late brakers, smooth operators, and why two drivers can’t share a setup.",

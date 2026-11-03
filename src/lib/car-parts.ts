@@ -36,13 +36,13 @@ export const carSteps: CarStep[] = [
   {
     id: "front-wing",
     title: "Front wing",
-    body: "The first thing to hit the air. It presses the front tyres into the track with [[downforce]], and steers the airflow around the front wheels and along the car. New for 2026: its flaps move. Switch to [[straight-mode|Straight Mode]] and watch them flatten.",
+    body: "The first thing to hit the air. It presses the front tyres into the track with [[downforce]], and steers the airflow around the front wheels and along the car. And new for 2026, its flaps move. Switch to [[straight-mode|Straight Mode]] and watch them flatten.",
     aeroToggle: true,
   },
   {
     id: "cell",
     title: "Survival cell and halo",
-    body: "The driver sits in a carbon-fibre tub so strong it has to pass the FIA’s crash tests before the car can race. Above their head is the halo, a titanium hoop added in 2018 that can take the weight of a double-decker bus.",
+    body: "The driver sits in a carbon-fibre tub that has to pass the FIA’s crash tests before the car can race. Above their head is the halo, a titanium hoop added in 2018 that can take the weight of a double-decker bus.",
   },
   {
     id: "power-unit",
@@ -73,6 +73,6 @@ export const carSteps: CarStep[] = [
   {
     id: "together",
     title: "Back together",
-    body: "Change one part and you change the others: a bigger wing makes more grip but more drag, a slimmer sidepod cools less. Every car on the grid is a different answer to the same puzzle.",
+    body: "Change one part and you change the others: a bigger wing makes more grip but more drag, a slimmer sidepod cools less. Every team works to the same rulebook and ends up with a different car.",
   },
 ];

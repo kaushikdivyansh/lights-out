@@ -10,8 +10,8 @@ import { useEffect, useRef, useState } from "react";
   safety-car oval) run by themselves and get a small icon button to pause.
   Stories (the pit stop, qualifying, driving styles) play once and wait for
   Play, with a labelled button. Either way the clock only runs while the
-  graphic is on screen, and with reduced motion nothing starts by itself:
-  the graphic rests on its most telling frame until the reader presses Play.
+  graphic is on screen, and with reduced motion nothing starts by itself.
+  The graphic rests on its most telling frame until the reader presses Play.
 */
 
 type Options = {
