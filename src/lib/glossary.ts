@@ -23,7 +23,7 @@ export type GlossaryEntry = {
   term: string;
   group: GlossaryGroup;
   definition: string;
-  /** The chapter that explains it properly, if there is one yet. */
+  /** Where it is explained properly: a chapter's slug, or new-in-2026 for the rule changes page. */
   chapter?: string;
 };
 
@@ -121,21 +121,25 @@ export const glossary = {
     term: "Downforce",
     group: "car",
     definition: "Air pushing the car down onto the track, made by the wings and floor. More downforce means more grip, and it grows quickly with speed.",
+    chapter: "the-car",
   },
   drag: {
     term: "Drag",
     group: "car",
     definition: "Air resistance pushing back against the car and slowing it down. The same wings that make downforce also make drag.",
+    chapter: "the-car",
   },
   "g-force": {
     term: "g-force",
     group: "car",
     definition: "How hard the driver is pushed, measured against gravity. 5 g sideways means a force five times their own weight.",
+    chapter: "drivers",
   },
   traction: {
     term: "Traction",
     group: "car",
     definition: "The grip the rear tyres have to put the engine’s power down without spinning.",
+    chapter: "handling",
   },
   understeer: {
     term: "Understeer",
@@ -195,6 +199,7 @@ export const glossary = {
     term: "Telemetry",
     group: "car",
     definition: "Live data sent from the car to the team: speed, throttle, brakes, tyre temperatures and hundreds more readings.",
+    chapter: "corners",
   },
 
   // 2026 rules
@@ -202,26 +207,31 @@ export const glossary = {
     term: "Corner Mode",
     group: "rules",
     definition: "The normal setting for the 2026 cars’ moving wings, angled steeply for maximum downforce and grip.",
+    chapter: "the-car",
   },
   "straight-mode": {
     term: "Straight Mode",
     group: "rules",
     definition: "A setting, new for 2026, that flattens the front and rear wings to cut drag on set stretches of straight. Every driver can use it, and the wings snap back to Corner Mode as soon as the driver brakes or lifts off the throttle.",
+    chapter: "the-car",
   },
   "overtake-mode": {
     term: "Overtake Mode",
     group: "rules",
     definition: "The main overtaking aid from 2026, now that DRS is gone. A driver within one second of the car ahead at a detection point gets extra electrical energy to use on the next lap.",
+    chapter: "new-in-2026",
   },
   boost: {
     term: "Boost",
     group: "rules",
     definition: "A button that lets a driver spend stored battery energy for extra power, anywhere on the lap, for attacking or defending.",
+    chapter: "new-in-2026",
   },
   recharge: {
     term: "Recharge",
     group: "rules",
     definition: "Refilling the battery by harvesting energy when the car brakes or the driver lifts off the throttle.",
+    chapter: "the-car",
   },
   "lift-and-coast": {
     term: "Lift and coast",
@@ -239,11 +249,13 @@ export const glossary = {
     term: "DRS",
     group: "rules",
     definition: "Drag Reduction System: a flap in the rear wing a chasing driver could open on straights to help overtake. Used from 2011 to 2025, then replaced by active aero and Overtake Mode.",
+    chapter: "new-in-2026",
   },
   "power-unit": {
     term: "Power unit",
     group: "rules",
     definition: `F1’s name for the engine: a 1.6-litre turbocharged V6 working with an electric motor. From ${season.year} the electric side supplies about half the power.`,
+    chapter: "the-car",
   },
 
   // Tyres and race weekend
@@ -317,26 +329,31 @@ export const glossary = {
     term: "Qualifying",
     group: "weekend",
     definition: "The Saturday session that sets the starting order. It runs in three knockout rounds, Q1, Q2 and Q3, with the slowest drivers dropping out after each of the first two.",
+    chapter: "first-race",
   },
   "pole-position": {
     term: "Pole position",
     group: "weekend",
     definition: "First place on the starting grid, earned by setting the fastest lap in qualifying.",
+    chapter: "first-race",
   },
   sprint: {
     term: "Sprint",
     group: "weekend",
     definition: `A short race of about ${season.points.sprintDistanceKm} km held on ${season.points.sprintWeekends} weekends a season, with points for the top ${season.points.sprint.length}.`,
+    chapter: "first-race",
   },
   "safety-car": {
     term: "Safety car",
     group: "weekend",
     definition: "A road car that leads the field at reduced speed after a crash or hazard. No overtaking is allowed until it pulls in.",
+    chapter: "first-race",
   },
   vsc: {
     term: "Virtual Safety Car",
     group: "weekend",
     definition: "A period of reduced speed with no actual safety car on track. Every driver must stick to a set slower pace, and nobody may overtake.",
+    chapter: "first-race",
   },
 
   // Teams ("constructors" rather than "constructor", which every JS object already has)

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ChapterFooter } from "@/components/ChapterFooter";
+import { BuildsOn } from "@/components/ChapterLink";
 import { ChapterSection } from "@/components/ChapterSection";
 import { JsonLd } from "@/components/JsonLd";
 import { RichText } from "@/components/RichText";
@@ -48,6 +49,7 @@ export default function TracksPage() {
           No two F1 tracks are the same. Some are fast and open, some twist through city streets, some climb hills. Here’s
           every track on the {season.year} calendar, and how a lap is split up for timing.
         </p>
+        <BuildsOn slug={chapter.slug} />
       </header>
 
       <ChapterSection id="calendar" wide eyebrow={`The ${season.year} calendar`} title={`${tracks.length} rounds, ${tracks.length} tracks`} figure={<TrackExplorer />} note="Drawn to scale, except that the track is wider than life and heights are doubled, so both show at this size. Tracks within a few metres of level are drawn flat.">

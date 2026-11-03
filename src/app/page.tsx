@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { chapters, parts } from "@/lib/chapters";
-
-const first = chapters[0];
+import { ReadMark, ResumeLink } from "@/components/progress";
+import { chapters, NEW_RULES, parts } from "@/lib/chapters";
 
 // The rendered car (blender/render_frames.py --hero), one version per theme so
 // its background matches the page. CSS shows the one for the theme in effect.
@@ -23,13 +22,14 @@ export default function Home() {
               No jargon you aren’t taught first. Small, moving graphics that show you what the commentators are talking
               about, one idea at a time.
             </p>
-            <Link
-              href={`/${first.slug}`}
-              className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-bg transition-transform duration-150 ease-out active:scale-[0.97]"
-            >
-              Start with {first.title.toLowerCase()}
-              <span aria-hidden>→</span>
-            </Link>
+            <div className="mt-6 flex flex-col items-start gap-2">
+              {/* "Start with your first race", or once someone has begun, "Continue with" where they left off. Its
+                  label settles after load, so the link below sits on its own line and never moves with it. */}
+              <ResumeLink className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-bg transition-transform duration-150 ease-out active:scale-[0.97]" />
+              <Link href={`/${NEW_RULES.slug}`} className="inline-flex h-11 items-center text-sm text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">
+                Watched F1 before? {NEW_RULES.title}
+              </Link>
+            </div>
           </div>
         </div>
         <div
@@ -68,35 +68,24 @@ export default function Home() {
               <p className="mt-3 leading-relaxed text-pretty text-ink-2">{part.blurb}</p>
             </div>
             <div className="mt-8 overflow-hidden rounded-2xl border border-line bg-surface">
-              <ol className={`cells grid sm:grid-cols-2 ${list.length % 4 === 0 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
-                {list.map((c) => {
-                  const inner = (
-                    <>
-                      <span className="flex items-center justify-between">
+              <ol className={`cells grid sm:grid-cols-2 ${list.length === 4 ? "lg:grid-cols-4" : list.length === 3 ? "lg:grid-cols-3" : ""}`}>
+                {list.map((c) => (
+                  <li key={c.slug} className="bg-surface">
+                    <Link href={`/${c.slug}`} className="group flex h-full flex-col p-5 transition-colors hover:bg-surface-2">
+                      <span className="flex h-4 items-center justify-between gap-3">
                         <span className="label tnum">{c.number}</span>
-                        {!c.ready && <span className="label rounded-full border border-line px-2 py-1">Soon</span>}
-                        {c.ready && (
+                        <span className="flex items-center gap-3">
+                          <ReadMark slug={c.slug} />
                           <span aria-hidden className="text-ink-3 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-ink">
                             →
                           </span>
-                        )}
+                        </span>
                       </span>
-                      <span className={`mt-10 text-xl font-semibold tracking-[-0.02em] ${c.ready ? "" : "text-ink-3"}`}>{c.title}</span>
+                      <span className="mt-10 text-xl font-semibold tracking-[-0.02em]">{c.title}</span>
                       <span className="mt-2 text-sm leading-relaxed text-pretty text-ink-3">{c.blurb}</span>
-                    </>
-                  );
-                  return (
-                    <li key={c.slug} className="bg-surface">
-                      {c.ready ? (
-                        <Link href={`/${c.slug}`} className="group flex h-full flex-col p-5 transition-colors hover:bg-surface-2">
-                          {inner}
-                        </Link>
-                      ) : (
-                        <div className="flex h-full flex-col p-5">{inner}</div>
-                      )}
-                    </li>
-                  );
-                })}
+                    </Link>
+                  </li>
+                ))}
               </ol>
             </div>
           </section>

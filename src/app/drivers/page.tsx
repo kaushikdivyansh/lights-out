@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ChapterFooter } from "@/components/ChapterFooter";
+import { ChapterLink } from "@/components/ChapterLink";
 import { ChapterSection } from "@/components/ChapterSection";
 import { ChampionsGrid } from "@/components/drivers/ChampionsGrid";
 import { DriverExplorer } from "@/components/drivers/DriverExplorer";
@@ -60,7 +61,8 @@ export default function DriversPage() {
         </p>
         <p>
           Each driver picks a number when they arrive in F1, and most keep it for their whole career; the champion may swap
-          theirs for #1. Pick a driver to meet them.
+          theirs for #1. Pick a driver to meet them. Their teams, and where each one came from, are in{" "}
+          <ChapterLink slug="teams" />.
         </p>
       </ChapterSection>
 

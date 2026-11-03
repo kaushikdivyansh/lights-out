@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
-import { getChapter } from "@/lib/chapters";
+import { explainedIn } from "@/lib/chapters";
 import { GLOSSARY_GROUPS, glossary, isTermSlug, type TermSlug } from "@/lib/glossary";
 import { termJsonLd } from "@/lib/structured-data";
 
@@ -25,7 +25,7 @@ export default async function TermPage({ params }: PageProps<"/glossary/[slug]">
   const { slug } = await params;
   if (!isTermSlug(slug)) notFound();
   const entry = glossary[slug];
-  const chapter = "chapter" in entry ? getChapter(entry.chapter) : undefined;
+  const home = "chapter" in entry ? explainedIn(entry.chapter) : undefined;
   const group = GLOSSARY_GROUPS.find((g) => g.key === entry.group);
   const related = (Object.keys(glossary) as TermSlug[]).filter((s) => s !== slug && glossary[s].group === entry.group);
 
@@ -43,21 +43,15 @@ export default async function TermPage({ params }: PageProps<"/glossary/[slug]">
         <h1 className="mt-4 font-display text-5xl font-semibold tracking-[-0.015em] sm:text-6xl">{entry.term}</h1>
         <p className="mt-6 text-xl leading-relaxed text-pretty text-ink-2">{entry.definition}</p>
 
-        {chapter && (
+        {home && (
           <div className="mt-10 rounded-2xl border border-line bg-surface p-5">
             <p className="label">Learn it properly</p>
-            {chapter.ready ? (
-              <Link href={`/${chapter.slug}`} className="group mt-2 inline-flex items-baseline gap-2 text-lg font-medium">
-                Chapter {chapter.number}: {chapter.title}
-                <span aria-hidden className="text-ink-3 transition-transform duration-200 group-hover:translate-x-0.5">
-                  →
-                </span>
-              </Link>
-            ) : (
-              <p className="mt-2 text-lg font-medium text-ink-3">
-                Chapter {chapter.number}: {chapter.title} · coming soon
-              </p>
-            )}
+            <Link href={home.href} className="group mt-2 inline-flex items-baseline gap-2 text-lg font-medium">
+              {home.title}
+              <span aria-hidden className="text-ink-3 transition-transform duration-200 group-hover:translate-x-0.5">
+                →
+              </span>
+            </Link>
           </div>
         )}
       </div>

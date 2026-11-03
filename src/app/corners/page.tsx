@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ChapterFooter } from "@/components/ChapterFooter";
+import { BuildsOn } from "@/components/ChapterLink";
 import { BankingDiagram } from "@/components/corners/BankingDiagram";
 import { CornerSim, type Step } from "@/components/corners/CornerSim";
 import { JsonLd } from "@/components/JsonLd";
@@ -86,6 +87,7 @@ export default function CornersPage() {
           moment the driver brakes or lifts. Every driver gets it. Together with{" "}
           <Term slug="overtake-mode">Overtake Mode</Term>, it replaces <Term slug="drs">DRS</Term>.
         </p>
+        <BuildsOn slug={chapter.slug} />
       </header>
 
       <section aria-labelledby="anatomy" className="border-t border-line py-16">
