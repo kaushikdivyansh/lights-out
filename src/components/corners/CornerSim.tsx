@@ -3,6 +3,7 @@
 import { useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Markers, Phase, SimResult } from "@/lib/track/sim";
+import { PlayButton, usePlayback } from "@/components/Playback";
 import { RichText } from "@/components/RichText";
 import { convertSpeed, unitLabel, useSpeedUnit } from "@/components/units";
 import { CAR_LENGTH, Car, CarGhost } from "./Car";
@@ -12,6 +13,13 @@ export const PHASE_COLOR: Record<Phase, string> = {
   brake: "var(--brake)",
   balance: "var(--coast)",
   throttle: "var(--throttle)",
+};
+
+/** For text: darker in light mode so labels stay readable. */
+const PHASE_TEXT: Record<Phase, string> = {
+  brake: "var(--brake-ink)",
+  balance: "var(--coast-ink)",
+  throttle: "var(--throttle-ink)",
 };
 
 export const PHASE_LABEL: Record<Phase, string> = {
@@ -60,14 +68,9 @@ export function CornerSim({ data, variant = "card", steps, label }: Props) {
 
   const reduced = useReducedMotion();
   const unit = useSpeedUnit();
-  // null until the viewer presses play/pause; until then, follow their motion preference.
-  const [choice, setChoice] = useState<boolean | null>(null);
-  const playing = choice ?? !reduced;
-  const [inView, setInView] = useState(false);
   const [activeStep, setActiveStep] = useState(-1);
   const [mode, setMode] = useState<Mode>(variant === "anatomy" ? "overview" : "follow");
 
-  const rootRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const carRef = useRef<SVGGElement>(null);
   const wheelLRef = useRef<SVGGElement>(null);
@@ -227,7 +230,7 @@ export function CornerSim({ data, variant = "card", steps, label }: Props) {
       gTrailRef.current?.setAttribute("points", gTrail.current.join(" "));
       if (phaseRef.current) {
         phaseRef.current.textContent = PHASE_LABEL[st.phase];
-        phaseRef.current.style.color = color;
+        phaseRef.current.style.color = PHASE_TEXT[st.phase];
       }
       // The wrapper fills the trace, so translate percentages are fractions of the trace.
       const dot = traceDotRef.current;
@@ -247,39 +250,31 @@ export function CornerSim({ data, variant = "card", steps, label }: Props) {
     [cameraFor, data.phaseRuns, duration, ghosts, markers, reduced, samples, sMax, steps],
   );
 
-  // Only animate while on screen.
-  useEffect(() => {
-    const el = rootRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.2 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  useEffect(() => {
-    // With reduced motion, rest the car on the apex rather than at the start.
-    if (reduced && !placedRef.current) timeRef.current = samples.t[markers.apex];
-    placedRef.current = true;
-    draw(timeRef.current, 0, true);
-    runningRef.current = playing && inView;
-    if (!runningRef.current) return;
-    let raf = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
+  const {
+    ref: rootRef,
+    playing,
+    running,
+    setPlaying,
+  } = usePlayback({
+    autoplay: true,
+    onFrame: (dt) => {
       timeRef.current += dt * rate;
       const wrapped = timeRef.current > duration + HOLD;
       if (wrapped) timeRef.current = 0;
       draw(timeRef.current, dt, wrapped);
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => {
-      runningRef.current = false;
-      cancelAnimationFrame(raf);
-    };
-  }, [playing, inView, draw, rate, duration, reduced, samples.t, markers.apex]);
+    },
+  });
+
+  // Place the car before it moves. With reduced motion, rest it on the apex rather than at the start.
+  useEffect(() => {
+    if (reduced && !placedRef.current) timeRef.current = samples.t[markers.apex];
+    placedRef.current = true;
+    draw(timeRef.current, 0, true);
+  }, [draw, reduced, samples.t, markers.apex]);
+
+  useEffect(() => {
+    runningRef.current = running;
+  }, [running]);
 
   // A new unit shows on the next frame; when paused, redraw now.
   useEffect(() => {
@@ -337,7 +332,7 @@ export function CornerSim({ data, variant = "card", steps, label }: Props) {
       ))}
 
       {/* white edge lines, asphalt, grain and the darker rubbered-in racing line */}
-      <path d={data.centerPath} fill="none" stroke="oklch(0.92 0 0 / 0.8)" strokeWidth={data.halfWidth * 2 + 0.6} strokeLinejoin="round" />
+      <path d={data.centerPath} fill="none" stroke="var(--track-edge)" strokeWidth={data.halfWidth * 2 + 0.6} strokeLinejoin="round" />
       <path d={data.centerPath} fill="none" stroke="var(--asphalt)" strokeWidth={data.halfWidth * 2} strokeLinejoin="round" />
       <path d={data.centerPath} fill="none" stroke={`url(#${uid}-grain)`} strokeWidth={data.halfWidth * 2} strokeLinejoin="round" />
       <path d={data.linePath} fill="none" stroke="black" strokeOpacity={0.22} strokeWidth={2.2} strokeLinecap="round" />
@@ -433,25 +428,7 @@ export function CornerSim({ data, variant = "card", steps, label }: Props) {
     </div>
   );
 
-  const controls = (
-    <button
-      type="button"
-      onClick={() => setChoice(!playing)}
-      aria-label={playing ? "Pause animation" : "Play animation"}
-      className="relative grid size-8 shrink-0 place-items-center rounded-full border border-line-strong text-ink-2 transition-[color,transform] duration-150 before:absolute before:-inset-1.5 before:content-[''] hover:text-ink active:scale-[0.94]"
-    >
-      {playing ? (
-        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden>
-          <rect x="1.5" y="1" width="2.4" height="8" rx="0.6" fill="currentColor" />
-          <rect x="6.1" y="1" width="2.4" height="8" rx="0.6" fill="currentColor" />
-        </svg>
-      ) : (
-        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden>
-          <path d="M2.5 1.2v7.6a.5.5 0 0 0 .76.43l6.1-3.8a.5.5 0 0 0 0-.86l-6.1-3.8A.5.5 0 0 0 2.5 1.2Z" fill="currentColor" />
-        </svg>
-      )}
-    </button>
-  );
+  const controls = <PlayButton playing={playing} onClick={() => setPlaying(!playing)} />;
 
   if (hero) {
     return (
@@ -484,7 +461,7 @@ export function CornerSim({ data, variant = "card", steps, label }: Props) {
                   type="button"
                   aria-pressed={on}
                   onClick={() => setMode(m.key)}
-                  className={`relative rounded-full px-2.5 py-1 text-xs font-medium transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-2 before:content-[''] ${
+                  className={`relative rounded-full px-2.5 py-1 text-xs font-medium transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-[''] ${
                     on ? "bg-ink text-bg" : "text-ink-2 hover:text-ink"
                   }`}
                 >
@@ -500,7 +477,7 @@ export function CornerSim({ data, variant = "card", steps, label }: Props) {
           <Pedals throttleRef={throttleRef} brakeRef={brakeRef} />
           <GCircle dotRef={gDotRef} trailRef={gTrailRef} />
           <div className="ml-auto flex min-w-0 flex-col items-end justify-between gap-3 self-stretch py-1">
-            <span ref={phaseRef} className="label" style={{ color: PHASE_COLOR.throttle }}>
+            <span ref={phaseRef} className="label" style={{ color: PHASE_TEXT.throttle }}>
               Throttle
             </span>
             <AeroLight lightRef={aeroLightRef} />
@@ -575,7 +552,7 @@ export function CornerSim({ data, variant = "card", steps, label }: Props) {
 }
 
 /** The car's interpolated state at time t. */
-function stateAt(sm: Samples, t: number) {
+export function stateAt(sm: Samples, t: number) {
   const n = sm.t.length;
   let lo = 0;
   let hi = n - 1;

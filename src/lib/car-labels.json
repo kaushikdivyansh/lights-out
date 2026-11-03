@@ -1,0 +1,228 @@
+{
+  "apart": [
+    {
+      "text": "Front wing",
+      "x": 0.939,
+      "y": 0.7532,
+      "inFrame": true
+    },
+    {
+      "text": "Nose",
+      "x": 0.836,
+      "y": 0.6107,
+      "inFrame": true
+    },
+    {
+      "text": "Survival cell",
+      "x": 0.5724,
+      "y": 0.498,
+      "inFrame": true
+    },
+    {
+      "text": "Power unit",
+      "x": 0.4048,
+      "y": 0.4284,
+      "inFrame": true
+    },
+    {
+      "text": "Engine cover",
+      "x": 0.3983,
+      "y": 0.3003,
+      "inFrame": true
+    },
+    {
+      "text": "Sidepods",
+      "x": 0.3821,
+      "y": 0.5267,
+      "inFrame": true
+    },
+    {
+      "text": "Floor",
+      "x": 0.5616,
+      "y": 0.6182,
+      "inFrame": true
+    },
+    {
+      "text": "Rear wing",
+      "x": 0.2636,
+      "y": 0.387,
+      "inFrame": true
+    },
+    {
+      "text": "Wheels",
+      "x": 0.5243,
+      "y": 0.7015,
+      "inFrame": true
+    }
+  ],
+  "front-wing": [
+    {
+      "text": "Main plane",
+      "x": 0.5574,
+      "y": 0.6097,
+      "inFrame": true
+    },
+    {
+      "text": "Moving flaps",
+      "x": 0.4258,
+      "y": 0.5659,
+      "inFrame": true
+    },
+    {
+      "text": "Endplate",
+      "x": 0.3149,
+      "y": 0.5868,
+      "inFrame": true
+    },
+    {
+      "text": "Nose",
+      "x": 0.3812,
+      "y": 0.3366,
+      "inFrame": true
+    }
+  ],
+  "cell": [
+    {
+      "text": "Halo",
+      "x": 0.5056,
+      "y": 0.3703,
+      "inFrame": true
+    },
+    {
+      "text": "Driver",
+      "x": 0.3761,
+      "y": 0.366,
+      "inFrame": true
+    },
+    {
+      "text": "Mirror",
+      "x": 0.3863,
+      "y": 0.4646,
+      "inFrame": true
+    },
+    {
+      "text": "Survival cell",
+      "x": 0.5128,
+      "y": 0.5108,
+      "inFrame": true
+    }
+  ],
+  "power-unit": [
+    {
+      "text": "V6 engine",
+      "x": 0.5353,
+      "y": 0.4399,
+      "inFrame": true
+    },
+    {
+      "text": "Turbo",
+      "x": 0.3719,
+      "y": 0.4045,
+      "inFrame": true
+    },
+    {
+      "text": "Electric motor",
+      "x": 0.6294,
+      "y": 0.541,
+      "inFrame": true
+    },
+    {
+      "text": "Battery",
+      "x": 0.7201,
+      "y": 0.5242,
+      "inFrame": true
+    },
+    {
+      "text": "Gearbox",
+      "x": 0.1217,
+      "y": 0.4298,
+      "inFrame": true
+    }
+  ],
+  "sidepods": [
+    {
+      "text": "Radiator inlet",
+      "x": 0.7691,
+      "y": 0.53,
+      "inFrame": true
+    },
+    {
+      "text": "Cooling louvres",
+      "x": 0.4637,
+      "y": 0.469,
+      "inFrame": true
+    },
+    {
+      "text": "Sidepod",
+      "x": 0.5017,
+      "y": 0.5161,
+      "inFrame": true
+    }
+  ],
+  "floor": [
+    {
+      "text": "Floor board",
+      "x": 0.5501,
+      "y": 0.5849,
+      "inFrame": true
+    },
+    {
+      "text": "Plank",
+      "x": 0.7698,
+      "y": 0.5964,
+      "inFrame": true
+    },
+    {
+      "text": "Diffuser",
+      "x": 0.2586,
+      "y": 0.4143,
+      "inFrame": true
+    }
+  ],
+  "rear-wing": [
+    {
+      "text": "Moving flap",
+      "x": 0.4638,
+      "y": 0.3418,
+      "inFrame": true
+    },
+    {
+      "text": "Main plane",
+      "x": 0.5026,
+      "y": 0.3657,
+      "inFrame": true
+    },
+    {
+      "text": "Endplate",
+      "x": 0.6236,
+      "y": 0.4451,
+      "inFrame": true
+    },
+    {
+      "text": "Rain light",
+      "x": 0.4128,
+      "y": 0.5532,
+      "inFrame": true
+    }
+  ],
+  "wheels": [
+    {
+      "text": "Tyre",
+      "x": 0.5103,
+      "y": 0.5261,
+      "inFrame": true
+    },
+    {
+      "text": "Brake disc",
+      "x": 0.6262,
+      "y": 0.4939,
+      "inFrame": true
+    },
+    {
+      "text": "Brake duct",
+      "x": 0.6726,
+      "y": 0.5186,
+      "inFrame": true
+    }
+  ]
+}
