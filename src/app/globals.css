@@ -183,6 +183,11 @@ body {
   border-radius: 12px;
 }
 
+/* A row in a dropdown (menu-styles.ts) shows keyboard focus as its highlight, so it needs no ring too. */
+.menu-item:focus-visible {
+  outline: none;
+}
+
 /* No double-tap zoom delay on controls. */
 a,
 button,

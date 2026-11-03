@@ -50,7 +50,7 @@ export default function TracksPage() {
         </p>
       </header>
 
-      <ChapterSection id="calendar" eyebrow={`The ${season.year} calendar`} title={`${tracks.length} rounds, ${tracks.length} tracks`} figure={<TrackExplorer />} note="Drawn to scale, except that the track is wider than life and heights are doubled, so both show at this size. Tracks within a few metres of level are drawn flat.">
+      <ChapterSection id="calendar" wide eyebrow={`The ${season.year} calendar`} title={`${tracks.length} rounds, ${tracks.length} tracks`} figure={<TrackExplorer />} note="Drawn to scale, except that the track is wider than life and heights are doubled, so both show at this size. Tracks within a few metres of level are drawn flat.">
         <p>
           F1 planned 24 rounds for {season.year}. It called off the races in Bahrain and Saudi Arabia in March, and the
           Bahrain Grand Prix moved to Sepang in Malaysia, leaving {tracks.length}. {Word(sprints)} of them are sprint weekends, and{" "}

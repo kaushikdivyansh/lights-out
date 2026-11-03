@@ -1,7 +1,9 @@
 "use client";
 
+import { Menu } from "@base-ui/react/menu";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { MENU_ITEM, MENU_LABEL, MENU_POPUP, MENU_POSITIONER, menuDot } from "@/components/menu-styles";
 import { chapters } from "@/lib/chapters";
 
 type Entry = { id: string; title: string; el: HTMLElement };
@@ -20,12 +22,11 @@ export function SectionNav() {
   const [sections, setSections] = useState<Entry[]>([]);
   const [active, setActive] = useState(-1);
   const bar = useRef<HTMLDivElement>(null);
-  const menu = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!chapter) return;
     let found: Entry[] = [];
+    let article: HTMLElement | undefined;
     let frame = 0;
     const update = () => {
       frame = 0;
@@ -34,7 +35,6 @@ export function SectionNav() {
         if (s.el.getBoundingClientRect().top < READING_LINE) i = j;
       });
       setActive(i);
-      const article = document.querySelector<HTMLElement>("main article");
       if (article && bar.current) {
         const top = article.getBoundingClientRect().top + scrollY;
         const p = (scrollY - top) / Math.max(1, article.offsetHeight - innerHeight);
@@ -44,15 +44,24 @@ export function SectionNav() {
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
-    // read the page's sections once it has rendered
-    frame = requestAnimationFrame(() => {
-      found = [...document.querySelectorAll<HTMLElement>("main article > section[aria-labelledby]")].flatMap((el) => {
-        const h = document.getElementById(el.getAttribute("aria-labelledby")!);
+    // Read the chapter's sections once it is showing. Next keeps the page you came from in the document, hidden,
+    // so take only the article that is visible, and its own headings rather than the first with that id. Until the
+    // page shows (in development Next hides it until its CSS has loaded), look again each frame, for up to 2 s.
+    let tries = 0;
+    const read = () => {
+      article = [...document.querySelectorAll<HTMLElement>("main article")].find((a) => a.checkVisibility());
+      if (!article) {
+        frame = tries++ < 120 ? requestAnimationFrame(read) : 0;
+        return;
+      }
+      found = [...article.querySelectorAll<HTMLElement>(":scope > section[aria-labelledby]")].flatMap((el) => {
+        const h = el.querySelector<HTMLElement>(`#${CSS.escape(el.getAttribute("aria-labelledby")!)}`);
         return h ? [{ id: h.id, title: h.textContent!.trim(), el }] : [];
       });
       setSections(found);
       update();
-    });
+    };
+    frame = requestAnimationFrame(read);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
@@ -62,25 +71,10 @@ export function SectionNav() {
     };
   }, [chapter]);
 
-  // open the list under its button
-  useEffect(() => {
-    const el = menu.current;
-    if (!el) return;
-    const place = (e: Event) => {
-      if ((e as ToggleEvent).newState !== "open" || !trigger.current) return;
-      const r = trigger.current.getBoundingClientRect();
-      el.style.left = `${Math.max(12, Math.min(r.left, innerWidth - el.offsetWidth - 12))}px`;
-      el.style.top = `${r.bottom + 8}px`;
-    };
-    el.addEventListener("toggle", place);
-    return () => el.removeEventListener("toggle", place);
-  }, [chapter]);
-
   if (!chapter) return null;
   const current = active >= 0 ? sections[active] : undefined;
 
   const jump = (s: Entry) => {
-    menu.current?.hidePopover();
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: s.el.getBoundingClientRect().top + scrollY - HEADER, behavior: reduce ? "auto" : "smooth" });
   };
@@ -88,49 +82,35 @@ export function SectionNav() {
   return (
     <>
       <span aria-hidden className="hidden h-5 w-px bg-line-strong sm:block" />
-      <button
-        ref={trigger}
-        type="button"
-        popoverTarget="chapter-sections"
-        data-section-nav
-        className="flex h-11 min-w-0 items-center gap-2.5 rounded-full px-2 text-left text-sm hover:bg-surface-2"
-      >
-        <span className="label tnum shrink-0">{chapter.number}</span>
-        <span className="min-w-0 truncate font-medium">{current ? current.title : chapter.title}</span>
-        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden className="shrink-0 text-ink-3">
-          <path d="M2 3.5l3 3 3-3" stroke="currentColor" strokeWidth="1.4" fill="none" strokeLinecap="round" />
-        </svg>
-      </button>
-      <div
-        ref={menu}
-        id="chapter-sections"
-        popover="auto"
-        className="fixed inset-auto m-0 h-fit w-72 max-w-[calc(100vw-24px)] rounded-xl border border-line bg-surface p-1.5 text-ink shadow-[0_8px_30px_var(--shadow)]"
-      >
-        <p className="label px-3 pt-2 pb-1">
-          Chapter {chapter.number} · {chapter.title}
-        </p>
-        <ol>
-          {sections.map((s, i) => (
-            <li key={s.id}>
-              <a
-                href={`#${s.el.id || s.id}`}
-                aria-current={i === active ? "location" : undefined}
-                onClick={(e) => {
-                  e.preventDefault();
-                  jump(s);
-                }}
-                className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm transition-colors hover:bg-surface-2 ${
-                  i === active ? "text-ink" : "text-ink-2"
-                }`}
-              >
-                <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${i === active ? "bg-signal" : i < active ? "bg-ink-3" : "bg-line-strong"}`} />
-                {s.title}
-              </a>
-            </li>
-          ))}
-        </ol>
-      </div>
+      <Menu.Root modal={false}>
+        <Menu.Trigger
+          data-section-nav
+          className="flex h-11 min-w-0 items-center gap-2.5 rounded-full px-2 text-left text-sm hover:bg-surface-2 data-popup-open:bg-surface-2"
+        >
+          <span className="label tnum shrink-0">{chapter.number}</span>
+          <span className="min-w-0 truncate font-medium">{current ? current.title : chapter.title}</span>
+          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden className="shrink-0 text-ink-3">
+            <path d="M2 3.5l3 3 3-3" stroke="currentColor" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+          </svg>
+        </Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner sideOffset={8} align="start" collisionPadding={12} className={MENU_POSITIONER}>
+            <Menu.Popup className={`${MENU_POPUP} w-72 max-w-[calc(100vw-24px)]`}>
+              <Menu.Group>
+                <Menu.GroupLabel className={MENU_LABEL}>
+                  Chapter {chapter.number} · {chapter.title}
+                </Menu.GroupLabel>
+                {sections.map((s, i) => (
+                  <Menu.Item key={s.id} onClick={() => jump(s)} className={`${MENU_ITEM} ${i === active ? "text-ink" : ""}`}>
+                    <span aria-hidden className={menuDot(i === active ? "here" : i < active ? "done" : "ahead")} />
+                    {s.title}
+                  </Menu.Item>
+                ))}
+              </Menu.Group>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
       <div
         ref={bar}
         aria-hidden

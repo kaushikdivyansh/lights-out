@@ -6,7 +6,7 @@ Decided on 2026-11-03 from a prototype (`/proto/layouts`, since deleted), over t
 
 Rhythm, with the Breakout and Tempo riffs, minus Breakout's tinted band.
 
-- **Each section's shape follows its graphic.** Graphics that are wide and short at full width (ratio under 0.4: the weekend timeline, the start lights, the flags, the pit-stop timeline, the tyre lineup, the timing sectors, the braking comparison, the engine families) make a wide section. Everything else makes a split section. The shape is set per section in the page (`<ChapterSection wide>`), not measured in the browser, so nothing moves after load.
+- **Each section's shape follows its graphic.** Graphics that are wide and short at full width (ratio under 0.4: the weekend timeline, the start lights, the flags, the pit-stop timeline, the tyre lineup, the timing sectors, the braking comparison, the engine families) make a wide section. So does the track explorer, whose card goes two-pane on wide screens (the track left, the round and its details right) so it fits one screen. Everything else makes a split section. The shape is set per section in the page (`<ChapterSection wide>`), not measured in the browser, so nothing moves after load.
 - **Split sections**, from 1024 px: the text stays pinned on one side while the graphic runs beside it, 5 : 8. Every second split section in a chapter is mirrored, so consecutive splits don't repeat one beat.
 - **Wide sections**: the heading sits beside the text, and the graphic runs below at up to 80rem (1280 px), past the 72rem text column.
 - **Tempo**: wide sections slow down with a 3.75rem heading, an 18 px lead and more space above and below. Split sections speed up with a 1.5rem heading, 15 px text and tighter spacing.
