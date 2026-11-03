@@ -52,93 +52,10 @@ TREADS = {
 CAMERA = dict(loc=(1.7, 1.55, 0.78), target=(0.0, 0.0, 0.32), lens=86)
 
 
-def _math(nodes, links, kind, a=None, b=None):
-    n = nodes.new("ShaderNodeMath")
-    n.operation = kind
-    for i, v in enumerate((a, b)):
-        if v is None:
-            continue
-        if isinstance(v, (int, float)):
-            n.inputs[i].default_value = v
-        else:
-            links.new(v, n.inputs[i])
-    return n.outputs[0]
-
-
-def tyre_rubber(name, w_tyre, r_tyre):
-    """
-    Rubber as it looks on a tyre: the tread matte and scuffed in fine streaks running round the
-    tyre, the sidewall a smoother satin black, both with the soft sheen that makes rubber read as
-    rubber rather than plastic. Kept faint: the studio's big softbox turns any more into a grey haze.
-    """
-    m = B.principled(name, (0.01, 0.01, 0.011), rough=0.6, spec=0.35)
-    nt = m.node_tree
-    nodes, links = nt.nodes, nt.links
-    op = lambda kind, a=None, b=None: _math(nodes, links, kind, a, b)  # noqa: E731
-    b = nodes["Principled BSDF"]
-    b.inputs["Sheen Weight"].default_value = 0.06
-    b.inputs["Sheen Roughness"].default_value = 0.55
-    b.inputs["Sheen Tint"].default_value = (0.35, 0.35, 0.37, 1)
-
-    tc = nodes.new("ShaderNodeTexCoord")
-    sep = nodes.new("ShaderNodeSeparateXYZ")
-    links.new(tc.outputs["Object"], sep.inputs[0])
-    x, y, z = sep.outputs["X"], sep.outputs["Y"], sep.outputs["Z"]
-    radius = op("SQRT", op("ADD", op("MULTIPLY", x, x), op("MULTIPLY", z, z)))
-    around = op("MULTIPLY", op("ARCTAN2", x, z), r_tyre)
-    # 1 on the tread, 0 on the sidewalls, with a soft step over the shoulder
-    tread = nodes.new("ShaderNodeMapRange")
-    tread.inputs["From Min"].default_value = r_tyre - 0.03
-    tread.inputs["From Max"].default_value = r_tyre - 0.008
-    links.new(radius, tread.inputs["Value"])
-    tread = tread.outputs["Result"]
-
-    # scuffs: noise stretched round the tyre, long and fine
-    streak = nodes.new("ShaderNodeCombineXYZ")
-    links.new(op("MULTIPLY", around, 9), streak.inputs["X"])
-    links.new(op("MULTIPLY", y, 420), streak.inputs["Y"])
-    noise = nodes.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = 1.0
-    noise.inputs["Detail"].default_value = 6
-    links.new(streak.outputs[0], noise.inputs["Vector"])
-    fine = nodes.new("ShaderNodeTexNoise")
-    fine.inputs["Scale"].default_value = 420
-    links.new(tc.outputs["Object"], fine.inputs["Vector"])
-
-    # roughness: sidewall 0.5 to 0.62, tread 0.72 to 0.95 along the scuffs
-    side_r = nodes.new("ShaderNodeMapRange")
-    side_r.inputs["To Min"].default_value = 0.4
-    side_r.inputs["To Max"].default_value = 0.5
-    links.new(fine.outputs["Fac"], side_r.inputs["Value"])
-    tread_r = nodes.new("ShaderNodeMapRange")
-    tread_r.inputs["To Min"].default_value = 0.72
-    tread_r.inputs["To Max"].default_value = 0.95
-    links.new(noise.outputs["Fac"], tread_r.inputs["Value"])
-    rough = nodes.new("ShaderNodeMix")
-    links.new(tread, rough.inputs["Factor"])
-    links.new(side_r.outputs["Result"], rough.inputs["A"])
-    links.new(tread_r.outputs["Result"], rough.inputs["B"])
-    links.new(rough.outputs["Result"], b.inputs["Roughness"])
-
-    # the tread a shade lighter and dustier where it has been scuffed
-    col = nodes.new("ShaderNodeMix")
-    col.data_type = "RGBA"
-    col.inputs["A"].default_value = (0.009, 0.009, 0.01, 1)
-    col.inputs["B"].default_value = (0.022, 0.021, 0.02, 1)
-    links.new(op("MULTIPLY", tread, op("POWER", noise.outputs["Fac"], 2.0)), col.inputs["Factor"])
-    links.new(col.outputs["Result"], b.inputs["Base Color"])
-
-    bump = nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.08
-    links.new(op("ADD", op("MULTIPLY", noise.outputs["Fac"], tread), op("MULTIPLY", fine.outputs["Fac"], 0.3)), bump.inputs["Height"])
-    links.new(bump.outputs["Normal"], b.inputs["Normal"])
-    return m
-
-
 def grooved_rubber(name, tread, w_tyre, r_tyre):
     """Tyre rubber with real grooves: shader displacement on a finely subdivided tyre."""
     t = TREADS[tread]
-    m = tyre_rubber(name, w_tyre, r_tyre)
+    m = B.tyre_rubber(name, w_tyre, r_tyre)
     nt = m.node_tree
     nodes, links = nt.nodes, nt.links
 
@@ -181,7 +98,7 @@ def grooved_rubber(name, tread, w_tyre, r_tyre):
 
 def wheel_materials(chequer_rgb, tread, w_tyre, r_tyre, key):
     return {
-        "rubber": grooved_rubber(f"rubber_{key}", tread, w_tyre, r_tyre) if tread else tyre_rubber(f"rubber_{key}", w_tyre, r_tyre),
+        "rubber": grooved_rubber(f"rubber_{key}", tread, w_tyre, r_tyre) if tread else B.tyre_rubber(f"rubber_{key}", w_tyre, r_tyre),
         "stripe": B.chequer(f"chequer_{key}", chequer_rgb),
         "sidewall": B.principled(f"sidewall_{key}", (0.75, 0.75, 0.75), rough=0.6, spec=0.3),
         "rim_lip": B.principled(f"rim_lip_{key}", (0.42, 0.42, 0.44), rough=0.22, metal=1.0),

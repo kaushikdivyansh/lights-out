@@ -57,7 +57,7 @@ OFFSETS = {
 SIDEWAYS = {"sidepods", "wheels", "brakes"}
 
 # Straight Mode: how far each moving flap turns about its leading edge (degrees).
-FLAP_TRAVEL = {"fw_flap1": -14, "fw_flap2": -26, "rw_flap": -18}
+FLAP_TRAVEL = {"fw_flap1": -14, "fw_flap2": -26, "rw_flap": -18, "rw_gurney": -18}  # the Gurney lip rides on the flap
 
 # How see-through a part is while another is in focus.
 GHOST = 0.9
@@ -185,6 +185,7 @@ def label_anchors(cam, step_id):
 HERO = dict(cam=(7.9, -5.6, 1.55), target=(0.05, 0, 0.45), size=(2400, 1000))
 
 
+
 def smooth(t):
     return t * t * (3 - 2 * t)
 
@@ -275,6 +276,9 @@ def pose(parts, state):
         o["dim"] = dim
         # faded parts stop casting shadows, or they leave dark blots on the ground
         o.visible_shadow = dim < 0.5
+        if o.name.startswith("engine_bay_deck"):
+            # it only closes a gap on the assembled car; apart, it would float loose
+            o.hide_render = state["explode"] > 0.02
         if o.name.startswith("brake_") and not o.name.startswith("brake_scoop"):
             o["glow"] = state["brakes"]
         o.update_tag()
@@ -335,6 +339,7 @@ def encode(png, out_dir, name, small_width=SMALL_SIZE):
             subprocess.run(args + [flat, "-o", os.path.join(d, name + ".webp")], check=True)
 
 
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     ap = argparse.ArgumentParser()
@@ -356,6 +361,7 @@ def main():
     B.build_car()
     B.build_studio(os.path.join(HERE, "assets", "studio_small_09_2k.hdr"))
     B.configure_render(args.samples, 1.0)
+    B.product_light()
     scene = bpy.context.scene
     scene.render.resolution_x = scene.render.resolution_y = args.size
     add_ghosting_and_glow()
@@ -422,4 +428,5 @@ def main():
     print("DONE", out)
 
 
-main()
+if __name__ == "__main__":
+    main()
