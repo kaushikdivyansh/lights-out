@@ -80,14 +80,14 @@ export default function TyresPage() {
       <JsonLd data={chapterJsonLd(chapter)} />
       <header className="max-w-2xl pt-16 pb-12 sm:pt-24">
         <p className="label">Chapter {chapter.number}</p>
-        <h1 className="mt-4 text-5xl font-semibold tracking-[-0.035em] sm:text-6xl">Tyres</h1>
+        <h1 className="mt-4 font-display text-5xl font-semibold tracking-[-0.015em] sm:text-6xl">Tyres</h1>
         <p className="mt-5 text-lg leading-relaxed text-pretty text-ink-2">
           Four patches of rubber are the only parts of the car touching the road. Every bit of braking, cornering and
           acceleration goes through them. Look after them and you win; wear them out and you crawl home.
         </p>
       </header>
 
-      <Section id="compounds" eyebrow="Soft, medium, hard" title="Five rubbers, three per race" figure={<CompoundRange />}>
+      <Section id="compounds" title="Five rubbers, three per race" figure={<CompoundRange />}>
         <p>
           {tyres.supplier} makes {tyres.dry.length} dry tyres for {season.year}, from the hardest, {tyres.dry[0]}, to the
           softest, {tyres.dry[tyres.dry.length - 1]}. They look identical apart from the coloured stripe; the difference is
@@ -99,7 +99,7 @@ export default function TyresPage() {
         </p>
       </Section>
 
-      <Section id="lineup" eyebrow="Every kind of weather" title="Slicks, inters and wets" figure={<TyreLineup />}>
+      <Section id="lineup" title="Slicks, inters and wets" figure={<TyreLineup />}>
         <p>
           The dry tyres are slicks: completely smooth, for the most rubber on the road. When it rains, a slick
           aquaplanes on the water, so there are two grooved tyres too. The{" "}
@@ -114,7 +114,7 @@ export default function TyresPage() {
         </p>
       </Section>
 
-      <Section id="strategy" eyebrow="Strategy" title="Plan your own race" figure={<StintSimulator best={best} />}>
+      <Section id="strategy" title="Plan your own race" figure={<StintSimulator best={best} />}>
         <p>
           A soft tyre is fastest, but it wears out quickly. A hard tyre is slower, but lasts. And in a dry race every
           driver must use at least {tyres.compoundsPerDryRace === 2 ? "two" : tyres.compoundsPerDryRace} different
@@ -128,8 +128,7 @@ export default function TyresPage() {
       </Section>
 
       <section aria-labelledby="wear" className="border-t border-line py-16">
-        <p className="label">Wear and tear</p>
-        <h2 id="wear" className="mt-3 text-3xl font-semibold tracking-[-0.025em]">
+        <h2 id="wear" className="font-display text-3xl font-semibold tracking-[-0.01em]">
           How a tyre dies
         </h2>
         <p className="mt-4 max-w-2xl leading-relaxed text-pretty text-ink-2">
@@ -137,22 +136,24 @@ export default function TyresPage() {
           Before they go on the car, dry tyres are warmed in electric blankets, and drivers spend the whole race trying
           to keep them in that window.
         </p>
-        <ul className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-5">
-          {wear.map((w) => (
-            <li key={w.name} className="flex flex-col gap-3 bg-surface p-5">
-              <svg viewBox="0 0 60 40" className="h-10 w-14 text-ink-3" aria-hidden>
-                {w.art}
-              </svg>
-              <h3 className="font-medium">{w.name}</h3>
-              <p className="text-sm leading-relaxed text-pretty text-ink-2">
-                <RichText text={w.body} />
-              </p>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-8 overflow-hidden rounded-2xl border border-line bg-surface">
+          <ul className="cells grid sm:grid-cols-2 lg:grid-cols-5">
+            {wear.map((w) => (
+              <li key={w.name} className="flex flex-col gap-3 bg-surface p-5">
+                <svg viewBox="0 0 60 40" className="h-10 w-14 text-ink-3" aria-hidden>
+                  {w.art}
+                </svg>
+                <h3 className="font-medium">{w.name}</h3>
+                <p className="text-sm leading-relaxed text-pretty text-ink-2">
+                  <RichText text={w.body} />
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
-      <Section id="rain" eyebrow="Changing conditions" title="When to switch in the rain" figure={<CrossoverChart />}>
+      <Section id="rain" title="When to switch in the rain" figure={<CrossoverChart />}>
         <p>
           Rain makes strategy a guessing game. Each kind of tyre is fastest in a different range of wetness, and the
           point where the next one becomes quicker is the <RichText text="[[crossover]]" />. Pit too soon and you
@@ -174,15 +175,15 @@ function Section({
   children,
 }: {
   id: string;
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   figure: ReactNode;
   children: ReactNode;
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 border-t border-line py-16">
-      <p className="label">{eyebrow}</p>
-      <h2 id={`${id}-title`} className="mt-3 text-3xl font-semibold tracking-[-0.025em]">
+      {eyebrow && <p className="label mb-3">{eyebrow}</p>}
+      <h2 id={`${id}-title`} className="font-display text-3xl font-semibold tracking-[-0.01em]">
         {title}
       </h2>
       <div className="mt-4 flex max-w-2xl flex-col gap-4 leading-relaxed text-pretty text-ink-2">{children}</div>

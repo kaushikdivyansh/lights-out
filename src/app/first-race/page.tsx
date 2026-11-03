@@ -52,6 +52,7 @@ const watchFor = [
   "The timing tower down the side of the screen in [[qualifying]]. Watch the drop-out zone at the bottom of Q1 and Q2: drivers in it have one last lap to escape.",
   "A [[safety-car|safety car]] or [[vsc|VSC]] mid-race. Teams often dive into the pits under one, because a [[pit-stop|pit stop]] costs far less time while everyone else is going slowly.",
   "Who pits first. If a driver stops early and the rival behind them suddenly jumps ahead after their own stop, you’ve just watched an [[undercut]].",
+  "Blue flags. A car about to be lapped is shown one and has to let the leaders by, which is why a slower car sometimes moves aside without a fight.",
 ];
 
 export default function FirstRacePage() {
@@ -60,14 +61,14 @@ export default function FirstRacePage() {
       <JsonLd data={chapterJsonLd(chapter)} />
       <header className="max-w-2xl pt-16 pb-12 sm:pt-24">
         <p className="label">Chapter {chapter.number}</p>
-        <h1 className="mt-4 text-5xl font-semibold tracking-[-0.035em] sm:text-6xl">Your first race</h1>
+        <h1 className="mt-4 font-display text-5xl font-semibold tracking-[-0.015em] sm:text-6xl">Your first race</h1>
         <p className="mt-5 text-lg leading-relaxed text-pretty text-ink-2">
           You know how a car gets round a corner. Now the bigger picture: what happens across a race weekend, how the
           grid is decided, what the flags mean, and why a safety car can turn a race upside down.
         </p>
       </header>
 
-      <Section id="weekend" title="The weekend" eyebrow="Friday to Sunday" figure={<WeekendTimeline />}>
+      <Section id="weekend" title="The weekend" figure={<WeekendTimeline />}>
         <p>
           A grand prix weekend is three days. Friday and Saturday morning are practice, where teams learn the track and
           tune the car. Nothing is at stake. Saturday afternoon is <RichText text="[[qualifying]]" />, and Sunday is the
@@ -79,7 +80,7 @@ export default function FirstRacePage() {
         </p>
       </Section>
 
-      <Section id="qualifying" title="Qualifying" eyebrow="How the grid is decided" figure={<QualifyingKnockout />}>
+      <Section id="qualifying" title="Qualifying" figure={<QualifyingKnockout />}>
         <p>
           Overtaking is hard, so where you start matters enormously. Qualifying is a knockout. Each driver tries to set
           their fastest single lap, and after each round the slowest drop out.
@@ -92,7 +93,7 @@ export default function FirstRacePage() {
         </p>
       </Section>
 
-      <Section id="start" title="Lights out" eyebrow="The start" figure={<StartLights />}>
+      <Section id="start" title="Lights out" figure={<StartLights />}>
         <p>
           The cars line up on the grid in qualifying order. Five red lights come on, one a second. Then, after a
           pause that nobody can predict, they all go out at once, and the race is on. Move before they go out and
@@ -100,7 +101,7 @@ export default function FirstRacePage() {
         </p>
       </Section>
 
-      <Section id="points" title="Points" eyebrow="Who wins the championship" figure={<PointsChart />}>
+      <Section id="points" title="Points" figure={<PointsChart />}>
         <p>
           The top ten in a grand prix score points, from {points.race[0]} for a win down to{" "}
           {points.race[points.race.length - 1]} for tenth. In a sprint, the top {points.sprint.length} score, from{" "}
@@ -109,14 +110,14 @@ export default function FirstRacePage() {
         </p>
       </Section>
 
-      <Section id="flags" title="Flags" eyebrow="The language of the marshals" figure={<FlagsExplorer />}>
+      <Section id="flags" title="Flags" figure={<FlagsExplorer />}>
         <p>
           Marshals around the track, and light panels at the side of the circuit, use flags to tell drivers what’s
           happening ahead. Most are warnings; a few are orders. Tap one.
         </p>
       </Section>
 
-      <Section id="safety-car" title="Safety car and VSC" eyebrow="When something goes wrong" figure={<SafetyCarSim />}>
+      <Section id="safety-car" title="Safety car and VSC" figure={<SafetyCarSim />}>
         <p>
           After a crash, the race can be slowed down while marshals clear the track. A{" "}
           <RichText text="[[vsc|Virtual Safety Car]]" /> makes every driver slow to the same pace, so the gaps stay as they
@@ -125,7 +126,7 @@ export default function FirstRacePage() {
         </p>
       </Section>
 
-      <Section id="pit-stops" title="Pit stops" eyebrow="Why everyone stops at least once" figure={<PitStopTimeline />}>
+      <Section id="pit-stops" title="Pit stops" figure={<PitStopTimeline />}>
         <p>
           Tyres wear out, and in a dry race every driver must use at least two different{" "}
           <RichText text="[[compound|compounds]]" />, so everyone stops at least once. The tyre change itself takes
@@ -142,23 +143,25 @@ export default function FirstRacePage() {
 
       <section aria-labelledby="new-2026" className="border-t border-line py-16">
         <p className="label">New for {season.year}</p>
-        <h2 id="new-2026" className="mt-3 text-3xl font-semibold tracking-[-0.025em]">
+        <h2 id="new-2026" className="mt-3 font-display text-3xl font-semibold tracking-[-0.01em]">
           What changed this year
         </h2>
         <p className="mt-3 max-w-2xl leading-relaxed text-pretty text-ink-2">
           {season.year} brought the biggest rule change in a generation. If you’ve seen F1 before, these are the
           things that are different now.
         </p>
-        <ul className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
-          {changes.map((c) => (
-            <li key={c.title} className="flex flex-col gap-2 bg-surface p-5">
-              <h3 className="font-medium">{c.title}</h3>
-              <p className="text-sm leading-relaxed text-pretty text-ink-2">
-                <RichText text={c.body} />
-              </p>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-8 overflow-hidden rounded-2xl border border-line bg-surface">
+          <ul className="cells grid sm:grid-cols-2 lg:grid-cols-3">
+            {changes.map((c) => (
+              <li key={c.title} className="flex flex-col gap-2 bg-surface p-5">
+                <h3 className="font-medium">{c.title}</h3>
+                <p className="text-sm leading-relaxed text-pretty text-ink-2">
+                  <RichText text={c.body} />
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       <WatchFor items={watchFor} />
@@ -176,15 +179,15 @@ function Section({
 }: {
   id: string;
   title: string;
-  eyebrow: string;
+  eyebrow?: string;
   /** The graphic for this section, shown full width below the text. */
   figure?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 border-t border-line py-16">
-      <p className="label">{eyebrow}</p>
-      <h2 id={`${id}-title`} className="mt-3 text-3xl font-semibold tracking-[-0.025em]">
+      {eyebrow && <p className="label mb-3">{eyebrow}</p>}
+      <h2 id={`${id}-title`} className="font-display text-3xl font-semibold tracking-[-0.01em]">
         {title}
       </h2>
       <div className="mt-4 flex max-w-2xl flex-col gap-4 leading-relaxed text-pretty text-ink-2">{children}</div>

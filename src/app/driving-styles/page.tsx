@@ -108,14 +108,14 @@ export default function DrivingStylesPage() {
       <JsonLd data={chapterJsonLd(chapter)} />
       <header className="max-w-2xl pt-16 pb-12 sm:pt-24">
         <p className="label">Chapter {chapter.number}</p>
-        <h1 className="mt-4 text-5xl font-semibold tracking-[-0.035em] sm:text-6xl">Driving styles</h1>
+        <h1 className="mt-4 font-display text-5xl font-semibold tracking-[-0.015em] sm:text-6xl">Driving styles</h1>
         <p className="mt-5 text-lg leading-relaxed text-pretty text-ink-2">
           Put two drivers in the same car and they’ll find different ways to be fast. They brake differently, shape the corner differently
           and want the car to feel different. Here’s what they do, and why it matters.
         </p>
       </header>
 
-      <Section id="v-or-u" eyebrow="Two ways through a corner" title="V or U" figure={<StyleCompare corners={corners} />}>
+      <Section id="v-or-u" title="V or U" figure={<StyleCompare corners={corners} />}>
         <p>
           A <strong className="font-medium text-ink">V-shaped</strong> driver brakes late and hard in a straight line, turns the car sharply
           around the <RichText text="[[apex]]" /> and gets it pointing straight early, so they can get back on the power sooner. A{" "}
@@ -131,7 +131,7 @@ export default function DrivingStylesPage() {
         </p>
       </Section>
 
-      <Section id="braking" eyebrow="Braking" title="Brake, then turn, or trail it" figure={<BrakingStyles />}>
+      <Section id="braking" title="Brake, then turn, or trail it" figure={<BrakingStyles />}>
         <p>
           <RichText text="The simplest way into a corner is to finish braking in a straight line, then turn. Most F1 drivers [[trail-braking|trail-brake]] instead: they keep some brake on as they turn in and ease it off as the steering builds." />
         </p>
@@ -140,7 +140,7 @@ export default function DrivingStylesPage() {
         </p>
       </Section>
 
-      <Section id="balance" eyebrow="How the car should feel" title="Pointy or planted" figure={<SetupWindow />}>
+      <Section id="balance" title="Pointy or planted" figure={<SetupWindow />}>
         <p>
           <RichText text="Drivers also differ in how they want the car to behave. Some like a [[pointy-front|pointy front end]] that turns in instantly and live with a rear that can snap. Most prefer a planted rear that gives them confidence in fast corners, and accept a little [[understeer]] for it." />
         </p>
@@ -150,8 +150,7 @@ export default function DrivingStylesPage() {
       </Section>
 
       <section aria-labelledby="red-bull" className="border-t border-line py-16">
-        <p className="label">The hardest seat in F1</p>
-        <h2 id="red-bull" className="mt-3 text-3xl font-semibold tracking-[-0.025em]">
+        <h2 id="red-bull" className="font-display text-3xl font-semibold tracking-[-0.01em]">
           Red Bull’s second seat
         </h2>
         <div className="mt-4 flex max-w-2xl flex-col gap-4 leading-relaxed text-pretty text-ink-2">
@@ -168,8 +167,7 @@ export default function DrivingStylesPage() {
       </section>
 
       <section aria-labelledby="legends" className="border-t border-line py-16">
-        <p className="label">Famous styles</p>
-        <h2 id="legends" className="mt-3 text-3xl font-semibold tracking-[-0.025em]">
+        <h2 id="legends" className="font-display text-3xl font-semibold tracking-[-0.01em]">
           Six drivers, six ways to be fast
         </h2>
         <ul className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
@@ -191,7 +189,7 @@ export default function DrivingStylesPage() {
 
       <section aria-labelledby="battery" className="border-t border-line py-16">
         <p className="label">New for {season.year}</p>
-        <h2 id="battery" className="mt-3 text-3xl font-semibold tracking-[-0.025em]">
+        <h2 id="battery" className="mt-3 font-display text-3xl font-semibold tracking-[-0.01em]">
           Driving the battery
         </h2>
         <div className="mt-4 flex max-w-2xl flex-col gap-4 leading-relaxed text-pretty text-ink-2">
@@ -221,15 +219,15 @@ function Section({
   children,
 }: {
   id: string;
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   figure: ReactNode;
   children: ReactNode;
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 border-t border-line py-16">
-      <p className="label">{eyebrow}</p>
-      <h2 id={`${id}-title`} className="mt-3 text-3xl font-semibold tracking-[-0.025em]">
+      {eyebrow && <p className="label mb-3">{eyebrow}</p>}
+      <h2 id={`${id}-title`} className="font-display text-3xl font-semibold tracking-[-0.01em]">
         {title}
       </h2>
       <div className="mt-4 flex max-w-2xl flex-col gap-4 leading-relaxed text-pretty text-ink-2">{children}</div>

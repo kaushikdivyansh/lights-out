@@ -35,7 +35,6 @@ export const metadata: Metadata = {
 const watchFor = [
   "The sector colours on the timing screen. A purple sector mid-lap means a driver is on for a fast one, before the lap is even done.",
   "[[street-circuit|Street circuits]] like Monaco, Baku and Singapore. With walls close on both sides, one small mistake ends a race, and overtaking is hard.",
-  "Hills. At Spa and Austin the cars climb and drop, so a slow car can lose a lot of time on one uphill stretch.",
 ];
 
 export default function TracksPage() {
@@ -44,7 +43,7 @@ export default function TracksPage() {
       <JsonLd data={chapterJsonLd(chapter)} />
       <header className="max-w-2xl pt-16 pb-12 sm:pt-24">
         <p className="label">Chapter {chapter.number}</p>
-        <h1 className="mt-4 text-5xl font-semibold tracking-[-0.035em] sm:text-6xl">The tracks</h1>
+        <h1 className="mt-4 font-display text-5xl font-semibold tracking-[-0.015em] sm:text-6xl">The tracks</h1>
         <p className="mt-5 text-lg leading-relaxed text-pretty text-ink-2">
           No two F1 tracks are the same. Some are fast and open, some twist through city streets, some climb hills. Here’s
           every track on the {season.year} calendar, and how a lap is split up for timing.
@@ -64,7 +63,7 @@ export default function TracksPage() {
         </p>
       </Section>
 
-      <Section id="sectors" eyebrow="Timing" title="Three sectors" figure={<TimingSectors />}>
+      <Section id="sectors" title="Three sectors" figure={<TimingSectors />}>
         <p>
           <RichText text="Every lap is split into three [[sector|sectors]], timed on their own. The colours on each track above show where they begin and end." />
         </p>
@@ -75,7 +74,7 @@ export default function TracksPage() {
         </p>
       </Section>
 
-      <Section id="compare" eyebrow="Side by side" title="No two alike" figure={<TrackCompare />}>
+      <Section id="compare" title="No two alike" figure={<TrackCompare />}>
         <p>
           {hilliest.circuit} climbs the most, about {roundClimb(hilliest.render.climbM)} m from its lowest point to its highest. {Word(level)} of
           the tracks are within a few metres of level. Switch between lap length, corners and climb to see how different they
@@ -94,11 +93,11 @@ export default function TracksPage() {
   );
 }
 
-function Section({ id, eyebrow, title, figure, note = false, children }: { id: string; eyebrow: string; title: string; figure: ReactNode; note?: boolean; children: ReactNode }) {
+function Section({ id, eyebrow, title, figure, note = false, children }: { id: string; eyebrow?: string; title: string; figure: ReactNode; note?: boolean; children: ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 border-t border-line py-16">
-      <p className="label">{eyebrow}</p>
-      <h2 id={`${id}-title`} className="mt-3 text-3xl font-semibold tracking-[-0.025em]">
+      {eyebrow && <p className="label mb-3">{eyebrow}</p>}
+      <h2 id={`${id}-title`} className="font-display text-3xl font-semibold tracking-[-0.01em]">
         {title}
       </h2>
       <div className="mt-4 flex max-w-2xl flex-col gap-4 leading-relaxed text-pretty text-ink-2">{children}</div>
