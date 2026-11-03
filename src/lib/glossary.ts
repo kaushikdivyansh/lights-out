@@ -370,6 +370,18 @@ export const glossary = {
     definition: "The other driver in the same team. With the same car, they’re the one rival a driver can be measured against fairly.",
     chapter: "teams",
   },
+  sector: {
+    term: "Sector",
+    group: "weekend",
+    definition: "One of the three parts every lap is split into for timing, so you can see where on the track a driver is quick or slow.",
+    chapter: "tracks",
+  },
+  "street-circuit": {
+    term: "Street circuit",
+    group: "weekend",
+    definition: "A track laid out on public roads that are closed for the race weekend, with walls close on both sides. Monaco is the most famous.",
+    chapter: "tracks",
+  },
   superlicence: {
     term: "Superlicence",
     group: "teams",

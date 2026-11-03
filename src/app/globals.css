@@ -59,6 +59,11 @@
   --carbon: oklch(0.195 0.006 286);
   --carbon-edge: oklch(0.285 0.009 286);
   --lamp-red: oklch(0.62 0.24 27);
+  /* The three timing sectors, as F1's graphics colour them. The same in both themes: the
+     track renders bake these in (blender/render_track.py SECTORS). */
+  --sector-1: #e3242b;
+  --sector-2: #2b6fe0;
+  --sector-3: #f0b400;
 
   /* Tyre compound markings. Hard (white) and medium (yellow) darken in light mode to stay visible. */
   --tyre-soft: oklch(0.62 0.22 27);
@@ -100,6 +105,9 @@
   --color-rubber: var(--rubber);
   --color-carbon: var(--carbon);
   --color-carbon-edge: var(--carbon-edge);
+  --color-sector-1: var(--sector-1);
+  --color-sector-2: var(--sector-2);
+  --color-sector-3: var(--sector-3);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);

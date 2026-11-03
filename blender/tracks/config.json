@@ -1,0 +1,388 @@
+{
+  "_comment": "Written by track_fetch.py (and hand-tuned): one entry per track, keyed by the slug in src/lib/calendar.ts. outline: the circuit id in source/f1-circuits.geojson. lengthM: the official lap length. multiviewer: where the corner numbers come from (api.multiviewer.app); without it, `corners` gives the official count and the tightest bends are numbered. sectors: 'timing' places them from a qualifying lap's sector times (OpenF1, see `timing`), or a list of the FIA circuit map's sector lengths in metres. elevation: the OpenTopoData dataset to sample.",
+  "australia": {
+    "outline": "au-1953",
+    "lengthM": 5278,
+    "sectors": "timing",
+    "elevation": "flat",
+    "multiviewer": {
+      "key": 10,
+      "year": 2026
+    },
+    "timing": {
+      "year": 2026,
+      "session": 11230,
+      "driver": 63,
+      "lap": 78.518,
+      "samples": 312
+    }
+  },
+  "china": {
+    "outline": "cn-2004",
+    "lengthM": 5451,
+    "sectors": "timing",
+    "elevation": "aster30m",
+    "multiviewer": {
+      "key": 49,
+      "year": 2026
+    },
+    "timing": {
+      "year": 2026,
+      "session": 11241,
+      "driver": 12,
+      "lap": 92.064,
+      "samples": 376
+    }
+  },
+  "japan": {
+    "outline": "jp-1962",
+    "lengthM": 5807,
+    "sectors": "timing",
+    "elevation": "srtm30m",
+    "multiviewer": {
+      "key": 46,
+      "year": 2026
+    },
+    "timing": {
+      "year": 2026,
+      "session": 11249,
+      "driver": 12,
+      "lap": 88.778,
+      "samples": 365
+    }
+  },
+  "miami": {
+    "outline": "us-2022",
+    "lengthM": 5412,
+    "sectors": "timing",
+    "elevation": "flat",
+    "multiviewer": {
+      "key": 151,
+      "year": 2026
+    },
+    "timing": {
+      "year": 2026,
+      "session": 11276,
+      "driver": 12,
+      "lap": 87.798,
+      "samples": 350
+    }
+  },
+  "canada": {
+    "outline": "ca-1978",
+    "lengthM": 4361,
+    "sectors": "timing",
+    "elevation": "flat",
+    "multiviewer": {
+      "key": 23,
+      "year": 2026
+    },
+    "timing": {
+      "year": 2026,
+      "session": 11287,
+      "driver": 63,
+      "lap": 72.578,
+      "samples": 314
+    }
+  },
+  "monaco": {
+    "outline": "mc-1929",
+    "lengthM": 3337,
+    "sectors": "timing",
+    "elevation": "eudem25m",
+    "multiviewer": {
+      "key": 22,
+      "year": 2026
+    },
+    "timing": {
+      "year": 2026,
+      "session": 11295,
+      "driver": 12,
+      "lap": 72.051,
+      "samples": 292
+    }
+  },
+  "barcelona": {
+    "outline": "es-1991",
+    "lengthM": 4657,
+    "sectors": "timing",
+    "elevation": "eudem25m",
+    "multiviewer": {
+      "key": 15,
+      "year": 2026
+    },
+    "timing": {
+      "year": 2026,
+      "session": 11303,
+      "driver": 63,
+      "lap": 74.679,
+      "samples": 300
+    }
+  },
+  "austria": {
+    "outline": "at-1969",
+    "lengthM": 4326,
+    "sectors": "timing",
+    "elevation": "eudem25m",
+    "multiviewer": {
+      "key": 19,
+      "year": 2026
+    },
+    "timing": {
+      "year": 2026,
+      "session": 11311,
+      "driver": 63,
+      "lap": 66.113,
+      "samples": 278
+    }
+  },
+  "great-britain": {
+    "outline": "gb-1948",
+    "lengthM": 5891,
+    "sectors": "timing",
+    "elevation": "eudem25m",
+    "multiviewer": {
+      "key": 2,
+      "year": 2026
+    },
+    "timing": {
+      "year": 2026,
+      "session": 11322,
+      "driver": 12,
+      "lap": 88.111,
+      "samples": 360
+    }
+  },
+  "belgium": {
+    "outline": "be-1925",
+    "lengthM": 7004,
+    "sectors": "timing",
+    "elevation": "eudem25m",
+    "multiviewer": {
+      "key": 7,
+      "year": 2026
+    },
+    "timing": {
+      "year": 2026,
+      "session": 11330,
+      "driver": 12,
+      "lap": 104.361,
+      "samples": 423
+    }
+  },
+  "hungary": {
+    "outline": "hu-1986",
+    "lengthM": 4381,
+    "sectors": "timing",
+    "elevation": "eudem25m",
+    "multiviewer": {
+      "key": 4,
+      "year": 2026
+    },
+    "timing": {
+      "year": 2026,
+      "session": 11338,
+      "driver": 1,
+      "lap": 77.207,
+      "samples": 323
+    }
+  },
+  "netherlands": {
+    "outline": "nl-1948",
+    "lengthM": 4259,
+    "sectors": "timing",
+    "elevation": "eudem25m",
+    "multiviewer": {
+      "key": 55,
+      "year": 2026
+    },
+    "timing": {
+      "year": 2026,
+      "session": 11349,
+      "driver": 1,
+      "lap": 71.163,
+      "samples": 281
+    }
+  },
+  "italy": {
+    "outline": "it-1922",
+    "lengthM": 5793,
+    "sectors": "timing",
+    "elevation": "eudem25m",
+    "multiviewer": {
+      "key": 39,
+      "year": 2026
+    },
+    "timing": {
+      "year": 2026,
+      "session": 11357,
+      "driver": 10,
+      "lap": 81.786,
+      "samples": 336
+    }
+  },
+  "spain": {
+    "outline": "es-2026",
+    "lengthM": 5414,
+    "sectors": "timing",
+    "elevation": "eudem25m",
+    "timing": {
+      "year": 2026,
+      "session": 11365,
+      "driver": 1,
+      "lap": 91.824,
+      "samples": 360
+    },
+    "corners": 22
+  },
+  "azerbaijan": {
+    "outline": "az-2016",
+    "lengthM": 6003,
+    "sectors": "timing",
+    "elevation": "srtm30m",
+    "multiviewer": {
+      "key": 144,
+      "year": 2026
+    },
+    "timing": {
+      "year": 2026,
+      "session": 11373,
+      "driver": 63,
+      "lap": 102.526,
+      "samples": 416
+    }
+  },
+  "malaysia": {
+    "outline": "my-1999",
+    "lengthM": 5543,
+    "sectors": "timing",
+    "elevation": "srtm30m",
+    "timing": {
+      "year": 2026,
+      "session": 11730,
+      "driver": 3,
+      "lap": 95.13,
+      "samples": 388
+    },
+    "corners": 15
+  },
+  "singapore": {
+    "outline": "sg-2008",
+    "lengthM": 4927,
+    "sectors": "timing",
+    "elevation": "flat",
+    "multiviewer": {
+      "key": 61,
+      "year": 2026
+    },
+    "timing": {
+      "year": 2026,
+      "session": 11384,
+      "driver": 3,
+      "lap": 91.373,
+      "samples": 370
+    }
+  },
+  "united-states": {
+    "outline": "us-2012",
+    "lengthM": 5513,
+    "sectors": "timing",
+    "elevation": "ned10m",
+    "multiviewer": {
+      "key": 9,
+      "year": 2026
+    },
+    "timing": {
+      "year": 2026,
+      "session": 11392,
+      "driver": 12,
+      "lap": 94.035,
+      "samples": 374
+    }
+  },
+  "mexico": {
+    "outline": "mx-1962",
+    "lengthM": 4304,
+    "sectors": "timing",
+    "elevation": "flat",
+    "multiviewer": {
+      "key": 65,
+      "year": 2026
+    },
+    "timing": {
+      "year": 2026,
+      "session": 11400,
+      "driver": 44,
+      "lap": 76.514,
+      "samples": 304
+    }
+  },
+  "brazil": {
+    "outline": "br-1940",
+    "lengthM": 4309,
+    "sectors": "timing",
+    "elevation": "srtm30m",
+    "multiviewer": {
+      "key": 14,
+      "year": 2025
+    },
+    "timing": {
+      "year": 2025,
+      "session": 9865,
+      "driver": 4,
+      "lap": 69.511,
+      "samples": 291
+    }
+  },
+  "las-vegas": {
+    "outline": "us-2023",
+    "lengthM": 6201,
+    "sectors": "timing",
+    "elevation": "ned10m",
+    "multiviewer": {
+      "key": 152,
+      "year": 2025
+    },
+    "timing": {
+      "year": 2025,
+      "session": 9854,
+      "driver": 4,
+      "lap": 107.934,
+      "samples": 437
+    }
+  },
+  "qatar": {
+    "outline": "qa-2004",
+    "lengthM": 5419,
+    "sectors": "timing",
+    "elevation": "flat",
+    "multiviewer": {
+      "key": 150,
+      "year": 2025
+    },
+    "timing": {
+      "year": 2025,
+      "session": 9846,
+      "driver": 81,
+      "lap": 79.387,
+      "samples": 321
+    }
+  },
+  "abu-dhabi": {
+    "outline": "ae-2009",
+    "lengthM": 5281,
+    "sectors": "timing",
+    "elevation": "aster30m",
+    "multiviewer": {
+      "key": 70,
+      "year": 2025
+    },
+    "timing": {
+      "year": 2025,
+      "session": 9835,
+      "driver": 1,
+      "lap": 82.207,
+      "samples": 326
+    }
+  }
+}
