@@ -45,6 +45,7 @@ BACKGROUNDS = {"light": "ffffff", "dark": "121315"}
 
 # Sector colours, as on F1's timing graphics.
 SECTORS = ["#e3242b", "#2b6fe0", "#f0b400"]
+LIGHT_GAIN = 2.1  # how much brighter the studio makes a lit top face, measured off the renders
 
 
 def srgb_to_linear(hex_):
@@ -54,7 +55,12 @@ def srgb_to_linear(hex_):
 
 def materials():
     # matte, with little sheen: the overhead softbox would otherwise wash the colours out to pastel
-    sector = [B.principled(f"sector{i + 1}", srgb_to_linear(h), rough=0.9, spec=0.12) for i, h in enumerate(SECTORS)]
+    # The studio lifts the lit top of the track about LIGHT_GAIN times, which took the yellow's green channel past
+    # full and turned amber to lemon. Painted that much darker, the top shows the colour the page keys it with.
+    sector = [
+        B.principled(f"sector{i + 1}", tuple(c / LIGHT_GAIN for c in srgb_to_linear(h)), rough=0.9, spec=0.12)
+        for i, h in enumerate(SECTORS)
+    ]
     wall = B.principled("wall", srgb_to_linear("#8e9198"), rough=0.75)
     white = B.principled("line_white", (0.85, 0.85, 0.85), rough=0.5)
     black = B.principled("line_black", (0.01, 0.01, 0.012), rough=0.5)
