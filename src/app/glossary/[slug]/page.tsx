@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { JsonLd } from "@/components/JsonLd";
 import { explainedIn } from "@/lib/chapters";
 import { GLOSSARY_GROUPS, glossary, isTermSlug, type TermSlug } from "@/lib/glossary";
@@ -21,7 +22,17 @@ export async function generateMetadata({ params }: PageProps<"/glossary/[slug]">
   };
 }
 
-export default async function TermPage({ params }: PageProps<"/glossary/[slug]">) {
+// The term is read from the URL inside <Suspense>, so the page's shared shell can be sent at once on every
+// navigation. Every term is built ahead (generateStaticParams), so the fallback is rarely seen.
+export default function TermPage(props: PageProps<"/glossary/[slug]">) {
+  return (
+    <Suspense fallback={<div className="mx-auto min-h-[70vh] max-w-6xl" aria-busy />}>
+      <Term {...props} />
+    </Suspense>
+  );
+}
+
+async function Term({ params }: PageProps<"/glossary/[slug]">) {
   const { slug } = await params;
   if (!isTermSlug(slug)) notFound();
   const entry = glossary[slug];
