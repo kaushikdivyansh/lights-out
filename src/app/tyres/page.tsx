@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { ChapterFooter } from "@/components/ChapterFooter";
+import { ChapterSection } from "@/components/ChapterSection";
 import { JsonLd } from "@/components/JsonLd";
 import { RichText } from "@/components/RichText";
 import { CompoundRange, TyreLineup } from "@/components/tyres/Compounds";
@@ -87,7 +88,7 @@ export default function TyresPage() {
         </p>
       </header>
 
-      <Section id="compounds" title="Five rubbers, three per race" figure={<CompoundRange />}>
+      <ChapterSection id="compounds" title="Five rubbers, three per race" figure={<CompoundRange />}>
         <p>
           {tyres.supplier} makes {tyres.dry.length} dry tyres for {season.year}, from the hardest, {tyres.dry[0]}, to the
           softest, {tyres.dry[tyres.dry.length - 1]}. They look identical apart from the coloured stripe; the difference is
@@ -97,9 +98,9 @@ export default function TyresPage() {
           For each race, {tyres.supplier} picks three neighbouring ones and calls them hard (white), medium (yellow) and
           soft (red). So “soft” is a different rubber at a rough, hot track than at a smooth street circuit.
         </p>
-      </Section>
+      </ChapterSection>
 
-      <Section id="lineup" title="Slicks, inters and wets" figure={<TyreLineup />}>
+      <ChapterSection id="lineup" wide title="Slicks, inters and wets" figure={<TyreLineup />}>
         <p>
           The dry tyres are slicks. They’re completely smooth, to put the most rubber on the road. When it rains, a slick
           aquaplanes on the water, so there are two grooved tyres too. The{" "}
@@ -112,9 +113,9 @@ export default function TyresPage() {
           {tyres.allocation.drySplit.hard} hard), plus {tyres.allocation.intermediate} sets of intermediates and{" "}
           {tyres.allocation.wet} of wets, for practice, qualifying and the race.
         </p>
-      </Section>
+      </ChapterSection>
 
-      <Section id="strategy" title="Plan your own race" figure={<StintSimulator best={best} />}>
+      <ChapterSection id="strategy" title="Plan your own race" figure={<StintSimulator best={best} />}>
         <p>
           A soft tyre is fastest, but it wears out quickly. A hard tyre is slower, but lasts. And in a dry race every
           driver must use at least {tyres.compoundsPerDryRace === 2 ? "two" : tyres.compoundsPerDryRace} different
@@ -125,7 +126,7 @@ export default function TyresPage() {
           next tyres have to last too long; stop too late and you fall off <RichText text="[[cliff|the cliff]]" />. The
           gap between good plans is often a second or two, after an hour and a half of racing.
         </p>
-      </Section>
+      </ChapterSection>
 
       <section aria-labelledby="wear" className="border-t border-line py-16">
         <h2 id="wear" className="font-display text-3xl font-semibold tracking-[-0.01em]">
@@ -153,13 +154,13 @@ export default function TyresPage() {
         </div>
       </section>
 
-      <Section id="rain" title="When to switch in the rain" figure={<CrossoverChart />}>
+      <ChapterSection id="rain" title="When to switch in the rain" figure={<CrossoverChart />}>
         <p>
           Rain makes strategy a guessing game. Each kind of tyre is fastest in a different range of wetness, and the
           point where the next one becomes quicker is the <RichText text="[[crossover]]" />. Pit too soon and you
           slither around; too late and rivals on the right tyres fly past. Drag the slider to see where the lines cross.
         </p>
-      </Section>
+      </ChapterSection>
 
       <WatchFor items={watchFor} />
       <ChapterFooter slug="tyres" />
@@ -167,27 +168,3 @@ export default function TyresPage() {
   );
 }
 
-function Section({
-  id,
-  eyebrow,
-  title,
-  figure,
-  children,
-}: {
-  id: string;
-  eyebrow?: string;
-  title: string;
-  figure: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 border-t border-line py-16">
-      {eyebrow && <p className="label mb-3">{eyebrow}</p>}
-      <h2 id={`${id}-title`} className="font-display text-3xl font-semibold tracking-[-0.01em]">
-        {title}
-      </h2>
-      <div className="mt-4 flex max-w-2xl flex-col gap-4 leading-relaxed text-pretty text-ink-2">{children}</div>
-      <div className="mt-8 max-w-4xl">{figure}</div>
-    </section>
-  );
-}

@@ -64,3 +64,7 @@ export const calendar: Round[] = [
 
 /** Rounds already run as of CALENDAR_AS_OF. */
 export const isRun = (r: Round) => r.date <= CALENDAR_AS_OF;
+
+/** A race date as "8 Nov": short, so it fits the narrowest tiles. */
+export const raceDay = (iso: string) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });

@@ -2,9 +2,10 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
-import { useEffect, useId, useRef, useState } from "react";
-import { CALENDAR_AS_OF, isRun } from "@/lib/calendar";
+import { useEffect, useRef, useState } from "react";
+import { CALENDAR_AS_OF, isRun, raceDay } from "@/lib/calendar";
 import { isLevel, roundClimb, tracks } from "@/lib/tracks";
+import { RoundPicker } from "./RoundPicker";
 import { TrackLabels } from "./TrackLabels";
 
 // three.js only loads once the explorer comes near the screen; until then, and until each model is in, the still shows
@@ -14,17 +15,15 @@ const model = (slug: string) => [`/tracks/3d/${slug}.glb`, `/tracks/3d/${slug}.j
 const SECTOR_BG = ["bg-sector-1", "bg-sector-2", "bg-sector-3"];
 const TYPE = { permanent: "Permanent circuit", street: "Street circuit", hybrid: "Part street, part circuit" } as const;
 const km = (m: number) => `${(m / 1000).toFixed(2)} km`;
-// short month, so the date fits its tile on the narrowest phones
-const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 const srcSet = (theme: string, slug: string) => `/tracks/${theme}/sm/${slug}.webp 800w, /tracks/${theme}/lg/${slug}.webp 1600w`;
-const SIZES = "(min-width: 1024px) 64rem, 100vw";
+// on wide screens the track takes three-fifths of an 80rem card
+const SIZES = "(min-width: 1024px) 48rem, 100vw";
 // open on the next race still to come, or the last one once the season is over
 const NEXT = tracks.findIndex((t) => t.date > CALENDAR_AS_OF);
 const START = NEXT === -1 ? tracks.length - 1 : NEXT;
 
 /** Every round of the calendar: the track in 3D, coloured by sector, with its numbers. */
 export function TrackExplorer() {
-  const id = useId();
   const reduced = useReducedMotion();
   const [i, setI] = useState(START);
   // the track whose 3D model has taken over from its still
@@ -68,17 +67,18 @@ export function TrackExplorer() {
   }, [i, prefetch3d]);
 
   const facts = [
-    { label: isRun(t) ? "Raced" : "Race day", value: day(t.date) },
+    { label: isRun(t) ? "Raced" : "Race day", value: raceDay(t.date) },
     { label: "Lap", value: `${t.lengthKm.toFixed(3)} km` },
-    { label: "Laps", value: t.laps },
+    { label: `Race, ${t.laps} laps`, value: `${t.distanceKm.toFixed(1)} km` },
     { label: "Corners", value: t.corners },
     { label: "Climb", value: isLevel(t) ? "Level" : `~${roundClimb(t.render.climbM)} m` },
     { label: "First grand prix", value: t.firstGp },
   ];
 
+  // On wide screens the card is two panes: the track on the left, the round picker and its details on the right.
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-surface">
-      <div className="flex items-center gap-2 border-b border-line p-3">
+    <div className="overflow-hidden rounded-2xl border border-line bg-surface lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-rows-[auto_1fr]">
+      <div className="flex items-center gap-2 border-b border-line p-3 lg:col-start-2 lg:row-start-1 lg:border-l">
         <button
           type="button"
           onClick={() => show(i - 1)}
@@ -89,22 +89,7 @@ export function TrackExplorer() {
             <path d="M8.5 2.5 4 7l4.5 4.5" />
           </svg>
         </button>
-        <label htmlFor={`${id}-round`} className="sr-only">
-          Round
-        </label>
-        {/* 16px text, so iOS doesn't zoom in when it's tapped */}
-        <select
-          id={`${id}-round`}
-          value={i}
-          onChange={(e) => show(Number(e.target.value))}
-          className="h-11 min-w-0 flex-1 rounded-full border border-line-strong bg-surface px-4 text-base"
-        >
-          {tracks.map((r, k) => (
-            <option key={r.slug} value={k}>
-              {`${r.round}. ${r.grandPrix}${isRun(r) ? "" : " (to come)"}`}
-            </option>
-          ))}
-        </select>
+        <RoundPicker rounds={tracks} value={i} onChange={show} />
         <button
           type="button"
           onClick={() => show(i + 1)}
@@ -123,7 +108,7 @@ export function TrackExplorer() {
 
       {/* the render keeps its 16:10 frame, so switching tracks never moves the page; the strip
           under it holds the 3D model's hint and reset button, clear of the track */}
-      <figure ref={figure} className="pb-11">
+      <figure ref={figure} className="pb-11 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-center">
         <div className="relative aspect-[16/10]">
           <motion.div
             key={t.slug}
@@ -152,22 +137,24 @@ export function TrackExplorer() {
         </div>
       </figure>
 
-      <div className="border-t border-line p-4 sm:p-5">
+      <div className="border-t border-line p-4 sm:p-5 lg:col-start-2 lg:row-start-2 lg:border-t-0 lg:border-l">
         {/* Space is reserved for the longest of each line (the name, the note, the details) at
             every width, so stepping through the rounds never moves the page. */}
-        <p className="flex h-6 items-center justify-between gap-3">
-          <span className="label truncate">{t.place}</span>
-          {!isRun(t) && <span className="label shrink-0 rounded-full border border-line-strong px-2 py-0.5">To come</span>}
-        </p>
+        <p className="label flex h-6 items-center truncate">{t.place}</p>
         <h3 className="mt-1.5 min-h-16 text-2xl font-semibold tracking-[-0.02em] sm:min-h-8">{t.circuit}</h3>
         <p className="mt-2 min-h-[4.875rem] leading-relaxed text-pretty text-ink-2 sm:min-h-[3.25rem]">{t.knownFor}</p>
 
-        <ul aria-label="Sectors" className="mt-4 grid grid-cols-3 gap-2">
+        {/* The lap unrolled: one strip cut in proportion to each sector's length, which also keys the track's colours.
+            Each part keeps room for its own label (the shortest sector on the calendar is under a fifth of a lap). */}
+        <ul aria-label="Sectors" className="mt-4 flex gap-[3px]">
           {t.render.sectorM.map((m, k) => (
-            <li key={k} className="flex flex-col gap-1">
-              <span aria-hidden className={`h-1.5 rounded-full ${SECTOR_BG[k]}`} />
-              <span className="text-xs text-ink-3">Sector {k + 1}</span>
-              <span className="text-sm font-medium tnum">{km(m)}</span>
+            <li key={k} className="flex min-w-14 flex-col gap-1" style={{ flex: `${m} 1 0` }}>
+              <span aria-hidden className={`h-1.5 ${SECTOR_BG[k]} ${k === 0 ? "rounded-l-full" : ""} ${k === 2 ? "rounded-r-full" : ""}`} />
+              <span className="text-xs text-ink-3">
+                <span className="sm:hidden">S{k + 1}</span>
+                <span className="hidden sm:inline">Sector {k + 1}</span>
+              </span>
+              <span className="text-sm font-medium whitespace-nowrap tnum">{km(m)}</span>
             </li>
           ))}
         </ul>
@@ -183,7 +170,7 @@ export function TrackExplorer() {
         <p className="mt-3 min-h-8 text-xs leading-4 text-ink-3 sm:min-h-4">
           {t.render.corners.length === 0 && "Corner positions aren’t available for this track. "}
           {TYPE[t.type]}
-          {t.sprint ? " · Sprint weekend" : ""} · {t.distanceKm.toFixed(1)} km race
+          {t.sprint ? " · Sprint weekend" : ""}
         </p>
       </div>
     </div>

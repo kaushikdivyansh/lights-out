@@ -183,6 +183,11 @@ body {
   border-radius: 12px;
 }
 
+/* A row in a dropdown (menu-styles.ts) shows keyboard focus as its highlight, so it needs no ring too. */
+.menu-item:focus-visible {
+  outline: none;
+}
+
 /* No double-tap zoom delay on controls. */
 a,
 button,
@@ -241,5 +246,62 @@ h3 {
   .cells > * {
     border-right: 1px solid var(--line);
     border-bottom: 1px solid var(--line);
+  }
+
+  /* Chapter sections (ChapterSection), from two columns' width up. A split section pins its text beside its
+     graphic, and every second split section in a chapter is mirrored so the page doesn't repeat one beat. A wide
+     section sets its heading beside its text, and its graphic runs past the text column below, up to 80rem.
+     See docs/decisions/chapter-layout.md. */
+  @media (width >= 64rem) {
+    .chapter-split,
+    .chapter-wide {
+      display: grid;
+      column-gap: 3.5rem;
+      align-items: start;
+    }
+    .chapter-split {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+      grid-template-rows: auto auto 1fr;
+    }
+    .chapter-split > * {
+      grid-column: 1;
+    }
+    .chapter-split > .chapter-text {
+      grid-row-end: -1;
+      position: sticky;
+      top: 6rem;
+    }
+    .chapter-split > .chapter-figure {
+      grid-column: 2;
+      grid-row: 1 / -1;
+    }
+    .chapter-split:nth-child(even of .chapter-split) {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+    }
+    .chapter-split:nth-child(even of .chapter-split) > * {
+      grid-column: 2;
+    }
+    .chapter-split:nth-child(even of .chapter-split) > .chapter-figure {
+      grid-column: 1;
+    }
+    .chapter-wide {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+    .chapter-wide > * {
+      grid-column: 1;
+    }
+    .chapter-wide > .chapter-text {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+    .chapter-wide > .chapter-figure {
+      grid-column: 1 / -1;
+      justify-self: center;
+      width: min(100vw - 4rem, 80rem);
+    }
+    /* a graphic narrower than that sits in the middle */
+    .chapter-wide > .chapter-figure > :first-child {
+      margin-inline: auto;
+    }
   }
 }

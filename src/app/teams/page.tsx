@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import { ChapterFooter } from "@/components/ChapterFooter";
+import { ChapterSection } from "@/components/ChapterSection";
 import { JsonLd } from "@/components/JsonLd";
 import { RichText } from "@/components/RichText";
 import { EngineFamilies } from "@/components/teams/EngineFamilies";
@@ -62,7 +62,7 @@ export default function TeamsPage() {
         </p>
       </header>
 
-      <Section id="grid" eyebrow={`The ${season.year} grid`} title="Eleven teams, two cars each" figure={<TeamExplorer />}>
+      <ChapterSection id="grid" eyebrow={`The ${season.year} grid`} title="Eleven teams, two cars each" figure={<TeamExplorer />}>
         <p>
           <RichText
             text={`Every team is a [[constructors|constructor]]. It must design and build its own car, and it enters two of them. Both drivers’ points count towards the Constructors’ Championship, which also decides how the prize money is shared.`}
@@ -73,18 +73,18 @@ export default function TeamsPage() {
             text={`Each team is run by a [[team-principal|team principal]], and under the [[cost-cap|cost cap]] it can spend at most $${season.costCapMillionUsd} million a season on its cars. Pick a team to meet it.`}
           />
         </p>
-      </Section>
+      </ChapterSection>
 
-      <Section id="family-tree" title="Same factory, new name" figure={<FamilyTree />}>
+      <ChapterSection id="family-tree" title="Same factory, new name" figure={<FamilyTree />}>
         <p>
           Most teams have raced under several names. When a team is sold, its factory, staff and entry carry on, and the
           new owner renames it. Count by factory and Mercedes began as Tyrrell in 1970, Red Bull as Stewart, and Aston
           Martin as Jordan.
         </p>
         <p>Tap a team to see every name it has raced under.</p>
-      </Section>
+      </ChapterSection>
 
-      <Section id="titles" title="The haves and the have-nots" figure={<TitlesChart />}>
+      <ChapterSection id="titles" title="The haves and the have-nots" figure={<TitlesChart />}>
         <p>
           Titles pile up in a few hands. {champions} teams on the grid have been constructors’ champions, under one name or
           another, and {grid.length - champions} never have. Switch between constructors’ titles, drivers’ titles and race
@@ -94,9 +94,9 @@ export default function TeamsPage() {
           The chart runs to the end of {STATS_THROUGH}. This season Kimi Antonelli has already clinched the{" "}
           {season.year} drivers’ title for Mercedes, aged 20, the youngest champion ever.
         </p>
-      </Section>
+      </ChapterSection>
 
-      <Section id="engines" title="Five engines, eleven teams" figure={<EngineFamilies />}>
+      <ChapterSection id="engines" wide title="Five engines, eleven teams" figure={<EngineFamilies />}>
         <p>
           <RichText
             text={`Only ${season.powerUnits.length} companies build F1 engines. A [[works-team|works team]] builds its own engine, or is the official partner of the company that does; [[customer-team|customer teams]] buy one. A customer gets the same engine, but the works team designs its car around it first.`}
@@ -106,7 +106,7 @@ export default function TeamsPage() {
           New engine rules in {season.year} shook up the list: Audi and Ford (with Red Bull) arrived, Honda teamed up with
           Aston Martin, and Renault stopped making engines, so Alpine now buys Mercedes ones.
         </p>
-      </Section>
+      </ChapterSection>
 
       <section aria-labelledby="rivalries" className="border-t border-line py-16">
         <h2 id="rivalries" className="font-display text-3xl font-semibold tracking-[-0.01em]">
@@ -138,15 +138,3 @@ export default function TeamsPage() {
   );
 }
 
-function Section({ id, eyebrow, title, figure, children }: { id: string; eyebrow?: string; title: string; figure: ReactNode; children: ReactNode }) {
-  return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 border-t border-line py-16">
-      {eyebrow && <p className="label mb-3">{eyebrow}</p>}
-      <h2 id={`${id}-title`} className="font-display text-3xl font-semibold tracking-[-0.01em]">
-        {title}
-      </h2>
-      <div className="mt-4 flex max-w-2xl flex-col gap-4 leading-relaxed text-pretty text-ink-2">{children}</div>
-      <div className="mt-8 max-w-5xl">{figure}</div>
-    </section>
-  );
-}
