@@ -1,0 +1,254 @@
+{
+ "framesPerStep": 10,
+ "clipFrames": 8,
+ "steps": [
+  {
+   "id": "intro",
+   "explode": 0,
+   "focus": [],
+   "cam": [
+    5.7,
+    -5.4,
+    1.95
+   ],
+   "target": [
+    0.1,
+    0,
+    0.4
+   ]
+  },
+  {
+   "id": "apart",
+   "explode": 1,
+   "focus": [],
+   "cam": [
+    6.9,
+    -7.4,
+    4.3
+   ],
+   "target": [
+    -0.2,
+    0,
+    0.95
+   ]
+  },
+  {
+   "id": "front-wing",
+   "explode": 1,
+   "focus": [
+    "frontWing",
+    "nose"
+   ],
+   "cam": [
+    6.0,
+    -2.9,
+    1.5
+   ],
+   "target": [
+    3.3,
+    0,
+    0.45
+   ]
+  },
+  {
+   "id": "cell",
+   "explode": 1,
+   "focus": [
+    "cell"
+   ],
+   "cam": [
+    3.4,
+    -3.9,
+    2.7
+   ],
+   "target": [
+    0.5,
+    0,
+    1.15
+   ]
+  },
+  {
+   "id": "power-unit",
+   "explode": 1,
+   "focus": [
+    "powerUnit"
+   ],
+   "cam": [
+    -0.5,
+    -3.0,
+    2.9
+   ],
+   "target": [
+    -1.2,
+    0,
+    1.3
+   ]
+  },
+  {
+   "id": "sidepods",
+   "explode": 1,
+   "focus": [
+    "sidepods"
+   ],
+   "cam": [
+    1.5,
+    -5.2,
+    2.3
+   ],
+   "target": [
+    -0.5,
+    -0.75,
+    0.85
+   ]
+  },
+  {
+   "id": "floor",
+   "explode": 1,
+   "focus": [
+    "floor"
+   ],
+   "cam": [
+    3.6,
+    -4.4,
+    2.2
+   ],
+   "target": [
+    -0.3,
+    0,
+    0.1
+   ]
+  },
+  {
+   "id": "rear-wing",
+   "explode": 1,
+   "focus": [
+    "rearWing"
+   ],
+   "cam": [
+    -5.9,
+    -2.8,
+    1.9
+   ],
+   "target": [
+    -3.25,
+    0,
+    1.0
+   ]
+  },
+  {
+   "id": "wheels",
+   "explode": 1,
+   "focus": [
+    "wheels",
+    "brakes"
+   ],
+   "cam": [
+    3.7,
+    -3.9,
+    1.05
+   ],
+   "target": [
+    1.45,
+    -1.45,
+    0.38
+   ],
+   "brakes": 1
+  },
+  {
+   "id": "together",
+   "explode": 0,
+   "focus": [],
+   "cam": [
+    -5.6,
+    -5.4,
+    1.95
+   ],
+   "target": [
+    0.1,
+    0,
+    0.4
+   ]
+  }
+ ],
+ "clips": {
+  "front-wing": 2,
+  "rear-wing": 7
+ },
+ "offsets": {
+  "frontWing": [
+   0.95,
+   0,
+   0.1
+  ],
+  "nose": [
+   0.6,
+   0,
+   0.55
+  ],
+  "cell": [
+   0,
+   0,
+   0.7
+  ],
+  "powerUnit": [
+   -0.35,
+   0,
+   1.0
+  ],
+  "engineCover": [
+   -0.3,
+   0,
+   1.75
+  ],
+  "sidepods": [
+   0,
+   0.55,
+   0.45
+  ],
+  "floor": [
+   0,
+   0,
+   0
+  ],
+  "rearWing": [
+   -1.0,
+   0,
+   0.5
+  ],
+  "wheels": [
+   0,
+   0.85,
+   0
+  ],
+  "brakes": [
+   0,
+   0.5,
+   0
+  ]
+ },
+ "sideways": [
+  "brakes",
+  "sidepods",
+  "wheels"
+ ],
+ "ghost": 0.9,
+ "flapTravel": {
+  "fw_flap1": -14,
+  "fw_flap2": -26,
+  "rw_flap": -18,
+  "rw_gurney": -18
+ },
+ "lens": 50,
+ "sensor": 36,
+ "shadow": {
+  "x": [
+   -3.399999901652336,
+   3.7999999076128006
+  ],
+  "y": [
+   -3.5999999046325684,
+   3.5999999046325684
+  ]
+ },
+ "note": "Blender coordinates: X forward, Y left, Z up. glTF is Y up: (x, y, z) -> (x, z, -y)."
+}
