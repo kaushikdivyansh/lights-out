@@ -23,7 +23,8 @@ export function EngineFamilies() {
 
   return (
     <div className="overflow-hidden rounded-2xl border border-line bg-surface">
-      <ul className="cells grid sm:grid-cols-2 lg:grid-cols-5">
+      {/* five across only from 72rem: at 64rem a fifth of the width wrapped "Racing Bulls" beside its Customer tag */}
+      <ul className="cells grid sm:grid-cols-2 lg:grid-cols-3 min-[72rem]:grid-cols-5">
         {families.map(({ pu, teams }) => (
           <li key={pu} className="flex flex-col gap-4 bg-surface p-5">
             <div>

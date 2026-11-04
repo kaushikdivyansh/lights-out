@@ -5,7 +5,6 @@ import { useState } from "react";
 import { RichText } from "@/components/RichText";
 import { season } from "@/lib/season";
 import { grid, sum } from "@/lib/teams";
-import { statsAsOf } from "@/lib/results";
 
 /** Pick a team to see who they are, what they've won and who drives for them. */
 export function TeamExplorer() {
@@ -43,10 +42,10 @@ export function TeamExplorer() {
         })}
       </div>
 
-      {/* min height fits the longest team at each layout (measured at 375, 768, 1024 and 1152 px wide), so switching teams
-          doesn't move the page. From 64rem the panel sits in the narrower figure column, and from 72rem the list beside
-          it leaves the panel 371px wide, so the longest story (Mercedes) runs to 631px. */}
-      <div className="relative min-h-[45rem] border-t border-line p-5 sm:min-h-[30rem] lg:min-h-[32rem] min-[72rem]:min-h-[41rem] min-[72rem]:border-t-0 min-[72rem]:border-l">
+      {/* min height fits the longest team (Mercedes) at the narrowest width of each layout, so switching teams doesn't
+          move the page: 695px at 360, 498px at 640 and 1024, 642px at 1152, where the list beside it (656px) sets
+          the height anyway. Re-measure if a story, the stats or the details below change. */}
+      <div className="@container relative min-h-[43.5rem] border-t border-line p-5 sm:min-h-[31.25rem] min-[72rem]:min-h-[41rem] min-[72rem]:border-t-0 min-[72rem]:border-l">
         {/* announce just the team, not the whole panel */}
         <p className="sr-only" aria-live="polite">
           {team.name}
@@ -69,18 +68,25 @@ export function TeamExplorer() {
             <RichText text={team.story} />
           </p>
 
+          {/* a label can wrap to two lines where its neighbours don't, so each cell pins its number to the bottom
+              and the three numbers share a line */}
           <dl className="mt-6 grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-line bg-line">
             {stats.map((s) => (
-              <div key={s.label} className="bg-surface p-3">
+              <div key={s.label} className="flex flex-col justify-between gap-1 bg-surface p-3">
                 <dt className="text-xs leading-snug text-ink-3">{s.label}</dt>
-                <dd className="mt-1 text-2xl font-semibold tracking-[-0.02em] tnum">{s.value}</dd>
+                <dd className="text-2xl font-semibold tracking-[-0.02em] tnum">{s.value}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-2 text-xs text-ink-3">Under every name, up to date {statsAsOf}.</p>
+          {/* only where it changes the numbers; the date is in the page's footnote */}
+          {team.formerly.length > 0 && (
+            <p className="mt-2 text-xs text-pretty text-ink-3">Includes what it won under its earlier names.</p>
+          )}
 
-          <dl className="mt-6 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
-            <div>
+          {/* three across only when the panel is wide enough; in a narrow panel the drivers take their own line, where
+              a third of the width wrapped two names onto four lines */}
+          <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 text-sm @lg:grid-cols-3">
+            <div className="col-span-2 @lg:col-span-1">
               <dt className="label">Drivers {season.year}</dt>
               <dd className="mt-1">{team.drivers.join(" and ")}</dd>
             </div>

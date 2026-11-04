@@ -71,16 +71,19 @@ export function FamilyTree() {
                   <span aria-hidden className="absolute inset-y-[5px] left-0 right-0 rounded-full bg-line" />
                   {t.lineage.map((e, i) => {
                     const current = i === t.lineage.length - 1;
+                    const width = `calc(${pct(e.to + 1) - pct(e.from)}% - 1px)`;
                     return (
                       <span
                         key={e.name + e.from}
                         aria-hidden
                         className={`absolute inset-y-0 rounded-[3px] ${current ? "" : i % 2 ? "bg-ink-3/55" : "bg-ink-3/35"}`}
-                        style={{
-                          left: `${pct(e.from)}%`,
-                          width: `calc(${pct(e.to + 1) - pct(e.from)}% - 1px)`,
-                          background: current ? t.color : undefined,
-                        }}
+                        // today's name runs to the right edge, so it is pinned there and kept at least 5px wide:
+                        // a name new this year (Cadillac, Audi) is one year, about 2px on a phone
+                        style={
+                          current
+                            ? { right: 0, width: `max(5px, ${width})`, background: t.color }
+                            : { left: `${pct(e.from)}%`, width }
+                        }
                       />
                     );
                   })}
@@ -99,8 +102,14 @@ export function FamilyTree() {
         </div>
       </div>
 
-      {/* the selected team's names in full; the min height fits the longest list (Alpine), so the page doesn't jump */}
-      <div className="min-h-[20.5rem] border-t border-line p-4 sm:min-h-[10.5rem] sm:p-5" aria-live="polite">
+      {/* the selected team's names in full; the min height fits the longest list at the narrowest width of each layout,
+          so the page doesn't jump: 328px at 360 (Alpine), 202px at 640 and at 1024 where the chart sits in the figure
+          column (Alpine, Aston Martin), 168px from 768 to 1023 where it runs full width */}
+      <div className="min-h-[20.5rem] border-t border-line p-4 sm:min-h-[12.75rem] sm:p-5 md:min-h-[10.5rem] lg:min-h-[12.75rem]">
+        {/* announce just the team, as TeamExplorer does; its button's label already reads out every name */}
+        <p className="sr-only" aria-live="polite">
+          {team.name}
+        </p>
         <p className="label">{team.name}, every name it has raced under</p>
         <ol className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-2 text-sm">
           {team.lineage.map((e, i) => (
