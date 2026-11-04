@@ -290,12 +290,48 @@ def strut(name, a, b, chord=0.08, thickness=0.024, nose_down=3.0, part=None, mat
     return skin(name, rings, part, material, subsurf=0)
 
 
-def curve_tube(name, points, radius, part=None, material=None):
+def member(name, a, b, M, chord=0.08, thickness=0.024, part=None, bracket=True):
+    """
+    A suspension member as it is built: the carbon fairing stops short of each end,
+    where a titanium sleeve carries a spherical bearing, and the inboard end sits in
+    a clevis bolted to the chassis or gearbox. `a` is the inboard pickup.
+    """
+    a, b = Vector(a), Vector(b)
+    axis = (b - a).normalized()
+    gap = 0.045
+    strut(name, a + axis * gap, b - axis * gap, chord=chord, thickness=thickness, part=part, material=M["strut"])
+    r = thickness * 0.42
+    for k, (end, inward) in enumerate(((a, axis), (b, -axis))):
+        rod(f"{name}_sleeve_{k}", end + inward * 0.012, end + inward * (gap + 0.01), r=r, part=part, material=M["axle"])
+        bm = bmesh.new()
+        bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=r * 1.35)
+        mesh_object(f"{name}_eye_{k}", bm, part, material=M["axle"]).location = end + inward * 0.008
+    if bracket:
+        block(f"{name}_clevis", tuple(a - axis * 0.006), (0.034, 0.03, 0.03), part=part, material=M["clevis"], bevel=0.006)
+
+
+def curve_tube(name, points, radius, part=None, material=None, oval=None):
+    """A round tube along a smooth curve through `points`; `oval` = (across, tall) half
+    sizes swaps the round section for a flattened one that stays level, like the halo's fairing."""
     cu = bpy.data.curves.new(name, "CURVE")
     cu.dimensions = "3D"
-    cu.bevel_depth = radius
-    cu.bevel_resolution = 6
     cu.use_fill_caps = True
+    if oval:
+        prof = bpy.data.curves.new(f"{name}_section", "CURVE")
+        ring = prof.splines.new("NURBS")
+        ring.points.add(15)
+        for k, pt in enumerate(ring.points):
+            t = 2 * math.pi * k / 16
+            pt.co = (oval[1] * math.cos(t), oval[0] * math.sin(t), 0, 1)
+        ring.use_cyclic_u = True
+        ring.order_u = 4
+        ring.resolution_u = 4
+        cu.bevel_mode = "OBJECT"
+        cu.bevel_object = bpy.data.objects.new(f"{name}_section", prof)
+        cu.twist_mode = "Z_UP"
+    else:
+        cu.bevel_depth = radius
+        cu.bevel_resolution = 6
     sp = cu.splines.new("NURBS")
     sp.points.add(len(points) - 1)
     for p, co in zip(sp.points, points):
@@ -331,23 +367,32 @@ def principled(name, color, rough=0.4, metal=0.0, coat=0.0, coat_rough=0.03, spe
 def livery(name, base, accent, axis, lo, hi, lower_z=None, lower_tilt=0.0):
     """
     Glossy paint with a stripe: `accent` where the object-space coordinate on
-    `axis` falls between lo and hi, `base` elsewhere. With `lower_z`, everything
-    below that height is bare black carbon, as on real cars; `lower_tilt` slopes
-    that line, raising it by that much per metre rearwards.
+    `axis` falls between lo and hi, `base` elsewhere. `axis` is "X", "Y" or "Z", or a
+    direction (x, y, z) for a band that runs across the body at an angle. With
+    `lower_z`, everything below that height is bare black carbon, as on real cars;
+    `lower_tilt` slopes that line, raising it by that much per metre rearwards.
     """
-    m = principled(name, base, rough=0.28, coat=1.0, coat_rough=0.02)
+    m = orange_peel(principled(name, base, rough=0.28, coat=1.0, coat_rough=0.02))
     nt = m.node_tree
     tc = nt.nodes.new("ShaderNodeTexCoord")
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(tc.outputs["Object"], sep.inputs[0])
+    if isinstance(axis, str):
+        along = sep.outputs[axis]
+    else:
+        dot = nt.nodes.new("ShaderNodeVectorMath")
+        dot.operation = "DOT_PRODUCT"
+        dot.inputs[1].default_value = axis
+        nt.links.new(tc.outputs["Object"], dot.inputs[0])
+        along = dot.outputs["Value"]
     gt = nt.nodes.new("ShaderNodeMath")
     gt.operation = "GREATER_THAN"
     gt.inputs[1].default_value = lo
     lt = nt.nodes.new("ShaderNodeMath")
     lt.operation = "LESS_THAN"
     lt.inputs[1].default_value = hi
-    nt.links.new(sep.outputs[axis], gt.inputs[0])
-    nt.links.new(sep.outputs[axis], lt.inputs[0])
+    nt.links.new(along, gt.inputs[0])
+    nt.links.new(along, lt.inputs[0])
     both = nt.nodes.new("ShaderNodeMath")
     both.operation = "MULTIPLY"
     nt.links.new(gt.outputs[0], both.inputs[0])
@@ -378,32 +423,228 @@ def livery(name, base, accent, axis, lo, hi, lower_z=None, lower_tilt=0.0):
     return m
 
 
-def carbon(name, gloss=True):
-    """Twill carbon fibre: two interleaved wave bands give the weave."""
-    m = principled(name, (0.01, 0.01, 0.011), rough=0.4 if gloss else 0.72, coat=0.7 if gloss else 0.0, coat_rough=0.18, spec=0.3 if gloss else 0.22)
+def grain(m, scale, strength):
+    """A fine random texture in the surface itself: sand-cast metal, wrinkle paint."""
     nt = m.node_tree
     tc = nt.nodes.new("ShaderNodeTexCoord")
-    mp = nt.nodes.new("ShaderNodeMapping")
-    mp.inputs["Scale"].default_value = (180, 180, 180)
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = scale
+    noise.inputs["Detail"].default_value = 3
+    nt.links.new(tc.outputs["Object"], noise.inputs["Vector"])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = strength
+    nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], nt.nodes["Principled BSDF"].inputs["Normal"])
+    return m
+
+
+def orange_peel(m, strength=0.012):
+    """The faint ripple of a sprayed clear coat. It breaks reflections up slightly, as on real paint."""
+    nt = m.node_tree
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 700
+    noise.inputs["Detail"].default_value = 2
+    nt.links.new(tc.outputs["Object"], noise.inputs["Vector"])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = strength
+    nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], nt.nodes["Principled BSDF"].inputs["Coat Normal"])
+    return m
+
+
+def panel_lines(m, seams=(), fasteners=()):
+    """
+    Panel joints and quarter-turn fasteners drawn into a paint shader, so they follow
+    every curve of the bodywork without cutting the mesh. Both sides are mirrored (the
+    shader reads |y|), and object coordinates keep each seam on its panel when the car
+    comes apart.
+
+    A seam is (n, c, within): the plane n . p = c, limited to where every (axis, lo, hi)
+    in `within` holds for axis . p. A fastener row is (n, c, along, pitch, offset, within):
+    heads every `pitch` metres along `along`, `offset` metres off the seam's plane.
+    Each joint is a 3 mm V-groove that darkens the paint; each fastener a ringed head.
+    """
+    nt = m.node_tree
+    nodes, links = nt.nodes, nt.links
+    bsdf = nodes["Principled BSDF"]
+    tc = nodes.new("ShaderNodeTexCoord")
+    sep = nodes.new("ShaderNodeSeparateXYZ")
+    links.new(tc.outputs["Object"], sep.inputs[0])
+    comb = nodes.new("ShaderNodeCombineXYZ")
+    links.new(sep.outputs["X"], comb.inputs["X"])
+    links.new(_math(nodes, links, "ABSOLUTE", sep.outputs["Y"]), comb.inputs["Y"])
+    links.new(sep.outputs["Z"], comb.inputs["Z"])
+    P = comb.outputs[0]
+
+    def dot(axis):
+        v = Vector(axis).normalized()
+        d = nodes.new("ShaderNodeVectorMath")
+        d.operation = "DOT_PRODUCT"
+        d.inputs[1].default_value = v
+        links.new(P, d.inputs[0])
+        return d.outputs["Value"], Vector(axis).length
+
+    def inside(within, value):
+        for axis, lo, hi in within:
+            t, k = dot(axis)
+            value = _math(nodes, links, "MULTIPLY", value, _math(nodes, links, "GREATER_THAN", t, lo / k))
+            value = _math(nodes, links, "MULTIPLY", value, _math(nodes, links, "LESS_THAN", t, hi / k))
+        return value
+
+    def vee(dist, half):
+        # 1 on the line, falling to 0 at `half` either side
+        return _math(nodes, links, "MAXIMUM", _math(nodes, links, "SUBTRACT", 1.0, _math(nodes, links, "DIVIDE", _math(nodes, links, "ABSOLUTE", dist), half)), 0.0)
+
+    depth = None
+    for n, c, within in seams:
+        d, k = dot(n)
+        g = inside(within, vee(_math(nodes, links, "SUBTRACT", d, c / k), 0.0016))
+        depth = g if depth is None else _math(nodes, links, "MAXIMUM", depth, g)
+    for n, c, along, pitch, offset, within in fasteners:
+        d, k = dot(n)
+        across = _math(nodes, links, "SUBTRACT", d, c / k + offset)
+        t, ka = dot(along)
+        u = _math(nodes, links, "MULTIPLY", _math(nodes, links, "SUBTRACT", _math(nodes, links, "FRACT", _math(nodes, links, "DIVIDE", t, pitch)), 0.5), pitch)
+        r = _math(nodes, links, "SQRT", _math(nodes, links, "ADD", _math(nodes, links, "MULTIPLY", u, u), _math(nodes, links, "MULTIPLY", across, across)))
+        ring = inside(within, vee(_math(nodes, links, "SUBTRACT", r, 0.0055), 0.0008))
+        depth = ring if depth is None else _math(nodes, links, "MAXIMUM", depth, ring)
+    if depth is None:
+        return m
+
+    # the groove: a bump into the base normal and, under the orange peel, the clear coat's
+    bump = nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 1.0
+    bump.inputs["Distance"].default_value = 0.0012
+    links.new(_math(nodes, links, "MULTIPLY", depth, -1.0), bump.inputs["Height"])
+    links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    peel = next((n for n in nodes if n.bl_idname == "ShaderNodeBump" and n is not bump), None)
+    if peel is not None:
+        links.new(bump.outputs["Normal"], peel.inputs["Normal"])
+    # and the shadow in it: darken whatever colour the paint already has
+    shade = nodes.new("ShaderNodeMix")
+    shade.data_type = "RGBA"
+    shade.inputs["B"].default_value = (0.02, 0.02, 0.022, 1)
+    base = bsdf.inputs["Base Color"]
+    if base.is_linked:
+        links.new(base.links[0].from_socket, shade.inputs["A"])
+    else:
+        shade.inputs["A"].default_value = base.default_value
+    links.new(_math(nodes, links, "MULTIPLY", depth, 0.85), shade.inputs["Factor"])
+    links.new(shade.outputs["Result"], base)
+    return m
+
+
+TOWS_PER_M = 220  # tow width about 4.5 mm, as on a 3K twill
+
+
+def carbon(name, gloss=True):
+    """
+    Twill carbon fibre, the 2x2 weave on a real car. The fibre bundles (tows) run at right angles in
+    alternate cells, each with a sheen along its fibres, so neighbouring tows catch the light differently
+    and the weave shimmers as the view moves. Each tow is darker at its edges and a touch different in
+    tone. Gloss parts sit under a clear coat with a faint ripple; satin parts have none.
+    """
+    m = principled(name, (0.01, 0.01, 0.011), rough=0.32 if gloss else 0.55, coat=1.0 if gloss else 0.0, coat_rough=0.03, spec=0.5 if gloss else 0.35)
+    nt = m.node_tree
+    nodes, links = nt.nodes, nt.links
+    op = lambda kind, a=None, b=None: _math(nodes, links, kind, a, b)  # noqa: E731
+    b = nodes["Principled BSDF"]
+    tc = nodes.new("ShaderNodeTexCoord")
+    mp = nodes.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (TOWS_PER_M,) * 3
     mp.inputs["Rotation"].default_value = (0, 0, math.radians(45))
-    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
-    w1 = nt.nodes.new("ShaderNodeTexWave")
-    w1.bands_direction = "X"
-    w2 = nt.nodes.new("ShaderNodeTexWave")
-    w2.bands_direction = "Y"
-    for w in (w1, w2):
-        w.inputs["Scale"].default_value = 1.0
-        w.inputs["Distortion"].default_value = 0
-        nt.links.new(mp.outputs["Vector"], w.inputs["Vector"])
-    mul = nt.nodes.new("ShaderNodeMath")
-    mul.operation = "MULTIPLY"
-    nt.links.new(w1.outputs["Fac"], mul.inputs[0])
-    nt.links.new(w2.outputs["Fac"], mul.inputs[1])
-    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    links.new(tc.outputs["Object"], mp.inputs["Vector"])
+    sep = nodes.new("ShaderNodeSeparateXYZ")
+    links.new(mp.outputs["Vector"], sep.inputs[0])
+    x, y = sep.outputs["X"], sep.outputs["Y"]
+    u, v = op("FLOOR", x), op("FLOOR", y)
+    # 2x2 twill: the cells alternate in diagonal pairs between tows along X (warp) and along Y (weft)
+    warp = op("LESS_THAN", op("FLOORED_MODULO", op("ADD", u, v), 4), 2)
+    across = op("ADD", op("MULTIPLY", warp, op("FRACT", y)), op("MULTIPLY", op("SUBTRACT", 1, warp), op("FRACT", x)))
+    profile = op("POWER", op("SINE", op("MULTIPLY", across, math.pi)), 0.5)
+    cell = nodes.new("ShaderNodeCombineXYZ")
+    links.new(u, cell.inputs["X"])
+    links.new(v, cell.inputs["Y"])
+    rnd = nodes.new("ShaderNodeTexWhiteNoise")
+    rnd.noise_dimensions = "3D"
+    links.new(cell.outputs[0], rnd.inputs["Vector"])
+    tone = op("MULTIPLY_ADD", rnd.outputs["Value"], 0.35)
+    tone.node.inputs[2].default_value = 0.65
+    ramp = nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].color = (0.003, 0.003, 0.0035, 1)
-    ramp.color_ramp.elements[1].color = (0.022, 0.022, 0.025, 1)
-    nt.links.new(mul.outputs[0], ramp.inputs["Fac"])
+    ramp.color_ramp.elements[1].color = (0.016, 0.016, 0.018, 1)
+    links.new(op("MULTIPLY", profile, tone), ramp.inputs["Fac"])
+    links.new(ramp.outputs["Color"], b.inputs["Base Color"])
+    # kept modest: from a distance a tow is a pixel or two, and a strong sheen turns into streaks
+    b.inputs["Anisotropic"].default_value = 0.4 if gloss else 0.25
+    links.new(op("MULTIPLY", warp, 0.25), b.inputs["Anisotropic Rotation"])
+    tangent = nodes.new("ShaderNodeTangent")
+    tangent.direction_type = "RADIAL"
+    tangent.axis = "Z"
+    links.new(tangent.outputs["Tangent"], b.inputs["Tangent"])
+    if gloss:
+        orange_peel(m)
+    return m
+
+
+def heat_tinted_titanium(name):
+    """Titanium exhaust, blued and straw-gold by heat towards its hot end, bare grey back from it."""
+    m = principled(name, (0.36, 0.3, 0.27), rough=0.26, metal=1.0)
+    nt = m.node_tree
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Generated"], sep.inputs[0])
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 6
+    nt.links.new(tc.outputs["Object"], noise.inputs["Vector"])
+    t = nt.nodes.new("ShaderNodeMath")
+    t.operation = "MULTIPLY_ADD"
+    t.inputs[1].default_value = 0.25
+    nt.links.new(noise.outputs["Fac"], t.inputs[0])
+    nt.links.new(sep.outputs["X"], t.inputs[2])
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    els = ramp.color_ramp.elements
+    els[0].position, els[0].color = 0.05, (0.16, 0.13, 0.32, 1)
+    els[1].position, els[1].color = 0.75, (0.36, 0.3, 0.27, 1)
+    gold = els.new(0.35)
+    gold.color = (0.62, 0.45, 0.17, 1)
+    nt.links.new(t.outputs[0], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
+    return m
+
+
+def brushed(name, colour, rough=0.26):
+    """Brushed metal: a strong sheen along the brushing and fine grain lines across it."""
+    m = principled(name, colour, rough=rough, metal=1.0)
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    b.inputs["Anisotropic"].default_value = 0.85
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (12, 1400, 12)
+    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 1.0
+    noise.inputs["Detail"].default_value = 4
+    nt.links.new(mp.outputs["Vector"], noise.inputs["Vector"])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.05
+    nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], b.inputs["Normal"])
+    tangent = nt.nodes.new("ShaderNodeTangent")
+    tangent.direction_type = "RADIAL"
+    tangent.axis = "X"
+    nt.links.new(tangent.outputs["Tangent"], b.inputs["Tangent"])
+    return m
+
+
+def iridium_visor(name):
+    """A tinted race visor with an iridium coating: thin-film interference shifts it from gold to violet."""
+    m = principled(name, (0.02, 0.018, 0.014), rough=0.03, metal=0.6, coat=1.0)
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Thin Film Thickness"].default_value = 420
+    b.inputs["Thin Film IOR"].default_value = 1.9
     return m
 
 
@@ -517,22 +758,48 @@ def build_car():
     WHITE = (0.8, 0.81, 0.83)
     RED = (0.55, 0.018, 0.025)
     M = {
-        "nose": livery("nose_paint", WHITE, RED, "X", S.NOSE_TIP_X - 0.18, 9),
+        # the joint where the nose box bolts to the chassis bulkhead
+        "nose": panel_lines(livery("nose_paint", WHITE, RED, "X", S.NOSE_TIP_X - 0.18, 9), seams=[((1, 0, 0), S.XA + 0.012, ())]),
         # painted down to a line that rises from the nose to the sidepods, bare carbon below
-        "cell": livery("cell_paint", WHITE, RED, "Z", 9, 9, lower_z=0.3686, lower_tilt=0.0853),
-        "white": principled("paint_white", WHITE, rough=0.28, coat=1.0, coat_rough=0.02),
-        "red": principled("paint_red", RED, rough=0.28, coat=1.0, coat_rough=0.02),
-        "pod": livery("sidepod_paint", WHITE, RED, "Z", 0.47, 0.49, lower_z=0.3),
-        "cover": livery("cover_paint", WHITE, RED, "Z", 0.8, 0.84, lower_z=0.47),
+        "cell": panel_lines(
+            livery("cell_paint", WHITE, RED, "Z", 9, 9, lower_z=0.3686, lower_tilt=0.0853),
+            # the dash panel ahead of the cockpit, held by a row of fasteners across the top
+            seams=[((1, 0, 0), 0.92, [((0, 0, 1), 0.5, 9)])],
+            fasteners=[((1, 0, 0), 0.92, (0, 1, 0), 0.07, 0.014, [((0, 0, 1), 0.56, 9), ((0, 1, 0), 0.02, 0.2)])],
+        ),
+        "white": orange_peel(principled("paint_white", WHITE, rough=0.28, coat=1.0, coat_rough=0.02)),
+        "red": orange_peel(principled("paint_red", RED, rough=0.28, coat=1.0, coat_rough=0.02)),
+        # a red sweep down each sidepod, falling with the downwash ramp
+        "pod": panel_lines(
+            livery("sidepod_paint", WHITE, RED, (-0.12, 0.0, 1.0), 0.46, 0.53, lower_z=0.3),
+            seams=[
+                # the inlet surround, a separate panel swept back like the inlet itself
+                ((1, 0.5, 0), 0.69, ()),
+                # top panel to flank, along the shoulder
+                ((-0.05, 0, 1), 0.415, [((1, 0, 0), -1.3, 0.6)]),
+            ],
+            fasteners=[((-0.05, 0, 1), 0.415, (1, 0, 0), 0.09, 0.014, [((1, 0, 0), -1.2, 0.5)])],
+        ),
+        # a red spine along the engine cover, sweeping down to the fin
+        "cover": panel_lines(
+            livery("cover_paint", WHITE, RED, (-0.25, 0.0, 1.0), 0.98, 9, lower_z=0.47),
+            seams=[
+                # where the cover meets the roll hoop and airbox
+                ((1, 0, 0), -0.4, ()),
+                # cover to sidepod, falling with the bodywork towards the gearbox
+                ((-0.17, 0, 1), 0.722, [((1, 0, 0), -1.75, -0.4)]),
+            ],
+            fasteners=[((-0.17, 0, 1), 0.722, (1, 0, 0), 0.1, 0.014, [((1, 0, 0), -1.65, -0.45)])],
+        ),
         "helmet": livery("helmet_paint", (0.9, 0.62, 0.05), RED, "Z", -0.035, 0.0),
         "carbon": carbon("carbon_gloss"),
         "carbon_satin": carbon("carbon_satin", gloss=False),
         "wingcarbon": carbon("carbon_wing", gloss=False),
-        "visor": principled("visor", (0.02, 0.018, 0.012), rough=0.03, metal=0.6, coat=1.0),
+        "visor": iridium_visor("visor"),
         "lens": principled("camera_lens", (0.01, 0.012, 0.02), rough=0.02, coat=1.0),
-        "black": principled("gloss_black", (0.005, 0.005, 0.006), rough=0.08, coat=1.0),
+        "black": orange_peel(principled("gloss_black", (0.005, 0.005, 0.006), rough=0.08, coat=1.0)),
         "matte_black": principled("matte_black", (0.008, 0.008, 0.009), rough=0.6, spec=0.3),
-        "rubber": rubber("rubber"),
+        "rubber": tyre_rubber("rubber", S.TYRE_W_FRONT, S.TYRE_R_FRONT),
         "rim": principled("magnesium_rim", (0.05, 0.05, 0.055), rough=0.32, metal=0.9),
         "disc_cover": carbon("wheel_disc_carbon"),
         "nut": principled("wheel_nut", (0.12, 0.12, 0.13), rough=0.3, metal=1.0),
@@ -542,16 +809,27 @@ def build_car():
         "axle": principled("axle_titanium", (0.62, 0.6, 0.58), rough=0.22, metal=1.0),
         "nut_ring": principled("nut_anodised", (0.6, 0.02, 0.03), rough=0.28, metal=0.7),
         "sidewall": principled("sidewall_text", (0.75, 0.75, 0.75), rough=0.6, spec=0.3),
-        "titanium": principled("exhaust_titanium", (0.36, 0.3, 0.27), rough=0.28, metal=1.0),
+        "titanium": heat_tinted_titanium("exhaust_titanium"),
         "plank": principled("plank", (0.5, 0.38, 0.24), rough=0.65, spec=0.3),
-        "light": emissive("rain_light", (1.0, 0.05, 0.03), 8),
+        # a deep red lens, faintly lit, as the rain lights look on a parked car
+        "light": emissive("rain_light", (0.5, 0.012, 0.01), 0.8),
         "safety_light": emissive("mirror_safety_light", (1.0, 0.75, 0.35), 3),
         "mirror": principled("mirror_glass", (0.85, 0.86, 0.88), rough=0.02, metal=1.0),
-        "pu_metal": principled("pu_aluminium", (0.62, 0.62, 0.64), rough=0.3, metal=1.0),
-        "electric": principled("mgu_k_blue", (0.04, 0.2, 0.85), rough=0.3, coat=1.0),
-        "battery": principled("battery_green", (0.06, 0.5, 0.2), rough=0.35, coat=0.6),
+        "pu_metal": brushed("pu_aluminium", (0.62, 0.62, 0.64)),
+        "cast": grain(principled("cast_aluminium", (0.52, 0.52, 0.54), rough=0.42, metal=1.0), 650, 0.08),
+        "wrinkle": grain(principled("wrinkle_black", (0.01, 0.01, 0.012), rough=0.62, spec=0.25), 1400, 0.3),
+        "anodised_blue": principled("mgu_k_anodised", (0.02, 0.07, 0.3), rough=0.3, metal=1.0),
+        "hv": principled("hv_orange", (0.8, 0.17, 0.015), rough=0.45),
+        "hose": principled("coolant_hose", (0.02, 0.02, 0.022), rough=0.7, spec=0.3),
         "brake": principled("brake_disc", (0.05, 0.05, 0.05), rough=0.6),
         "decal_white": principled("decal_white", (0.9, 0.9, 0.9), rough=0.3, coat=1.0),
+        "decal_yellow": principled("decal_yellow", (0.95, 0.68, 0.02), rough=0.3, coat=1.0),
+        # suspension fairings: thin and round enough that gloss carbon mirrors the
+        # studio strips like chrome, so a dark satin with a soft coat instead
+        "strut": principled("strut_carbon", (0.012, 0.012, 0.014), rough=0.4, spec=0.3, coat=0.35, coat_rough=0.25),
+        "clevis": brushed("clevis_steel", (0.3, 0.3, 0.32), rough=0.3),
+        # the inside of a duct: light falls off down it, so it reads near black
+        "void": principled("duct_void", (0.002, 0.002, 0.002), rough=0.9, spec=0.1),
     }
     XC = S.XC_PLANE
 
@@ -592,7 +870,7 @@ def build_car():
         chassis_ring(XC, 0.07, 0.74, 0.3, 0.2, r=0.06, arc=0.8),
         chassis_ring(XC - 0.08, 0.09, 0.72, 0.22, 0.15, r=0.05, arc=0.5),
     ]
-    skin("survival_cell", cell_rings, part="cell", material=M["cell"], cap_start=False)
+    cell = skin("survival_cell", cell_rings, part="cell", material=M["cell"], cap_start=False)
     loft(
         "cockpit_rim",
         [
@@ -663,14 +941,23 @@ def build_car():
     hx, hz = S.HALO_FRONT
     side = [(-0.2, 0.25, S.HALO_REAR_Z), (-0.15, 0.262, 0.85), (0.0, 0.268, 0.905), (0.2, 0.245, 0.925), (0.36, 0.17, 0.93), (0.46, 0.07, 0.93)]
     hoop = [(x, -y, z) for x, y, z in side] + [(0.49, 0, 0.93)] + [(x, y, z) for x, y, z in reversed(side)]
-    curve_tube("halo", hoop, 0.027, part="cell", material=M["carbon"])
-    curve_tube("halo_pillar", [(0.49, 0, 0.925), (0.56, 0, 0.88), (0.63, 0, 0.78), (hx, 0, hz)], 0.028, part="cell", material=M["carbon"])
+    # the titanium hoop sits in a carbon fairing: a flattened oval, wider than it is tall
+    curve_tube("halo", hoop, 0.027, part="cell", material=M["carbon"], oval=(0.036, 0.022))
+    curve_tube("halo_pillar", [(0.49, 0, 0.925), (0.56, 0, 0.88), (0.63, 0, 0.78), (hx, 0, hz)], 0.028, part="cell", material=M["carbon"], oval=(0.03, 0.026))
 
     # mirrors: swept pods from Y=470 to 680 (RV-MIRROR-BODY), real mirror glass on the
     # back, the 2026 lateral safety light on the outer end, and both stays (C3.7.5)
     sweep = 0.08 / 0.21
     for s in (1, -1):
-        rbox(f"mirror_{s}", 0.428, 0.522, s * 0.475, s * 0.675, 0.648, 0.712, sweep, part="cell", material=M["white"], bevel=0.018)
+        loft(
+            f"mirror_{s}",
+            [
+                dict(x=x, y=s * 0.575, z=0.68, w=w, top=h, bot=h, n=3.2, sx=-s * sweep)
+                for x, w, h in ((0.524, 0.07, 0.008), (0.518, 0.092, 0.022), (0.5, 0.1, 0.031), (0.468, 0.102, 0.034), (0.436, 0.101, 0.033), (0.428, 0.097, 0.028))
+            ],
+            part="cell",
+            material=M["white"],
+        )
         rbox(f"mirror_glass_{s}", 0.424, 0.432, s * 0.487, s * 0.663, 0.658, 0.702, sweep, part="cell", material=M["mirror"], bevel=0.004)
         rbox(f"mirror_light_{s}", 0.375, 0.43, s * 0.672, s * 0.679, 0.672, 0.688, 0, part="cell", material=M["safety_light"], bevel=0.003)
         strut(f"mirror_inner_stay_{s}", (0.49, s * 0.24, 0.62), (0.47, s * 0.49, 0.66), chord=0.06, thickness=0.014, part="cell", material=M["carbon"])
@@ -715,12 +1002,14 @@ def build_car():
             [
                 dict(x=0.56, y=s * 0.52, z=0.45, w=0.16, top=0.09, bot=0.07, n=4, sx=-0.5 * s),
                 dict(x=0.55, y=s * 0.52, z=0.45, w=0.175, top=0.1, bot=0.09, n=4, sx=-0.5 * s),
-                dict(x=0.35, y=s * 0.53, z=0.43, w=0.19, top=0.14, bot=0.3, wb=0.06, n=3.4, sx=-0.3 * s),
-                dict(x=0.0, y=s * 0.5, z=0.4, w=0.2, top=0.17, bot=0.3, wb=0.05, n=3.2),
-                dict(x=-0.4, y=s * 0.44, z=0.37, w=0.19, top=0.17, bot=0.3, wb=0.05, n=3.0),
-                dict(x=-0.9, y=s * 0.34, z=0.33, w=0.14, top=0.14, bot=0.27, wb=0.05, n=2.8),
-                dict(x=-1.4, y=s * 0.24, z=0.3, w=0.09, top=0.1, bot=0.22, n=2.6),
-                dict(x=-1.75, y=s * 0.17, z=0.3, w=0.05, top=0.06, bot=0.18, n=2.6),
+                # the top falls away soon after the inlet (the downwash ramp every 2026 car has) and the
+                # flanks tuck in hard below the shoulder (the undercut)
+                dict(x=0.35, y=s * 0.53, z=0.45, w=0.19, top=0.13, bot=0.31, wb=0.045, n=3.4, sx=-0.3 * s),
+                dict(x=0.0, y=s * 0.5, z=0.42, w=0.2, top=0.12, bot=0.3, wb=0.035, n=3.2),
+                dict(x=-0.4, y=s * 0.44, z=0.38, w=0.19, top=0.1, bot=0.27, wb=0.035, n=3.0),
+                dict(x=-0.9, y=s * 0.34, z=0.34, w=0.14, top=0.08, bot=0.24, wb=0.035, n=2.8),
+                dict(x=-1.4, y=s * 0.24, z=0.3, w=0.09, top=0.07, bot=0.2, n=2.6),
+                dict(x=-1.75, y=s * 0.17, z=0.29, w=0.05, top=0.05, bot=0.16, n=2.6),
                 dict(x=-1.78, y=s * 0.17, z=0.3, w=0.01, top=0.01, bot=0.01),
             ],
             part="sidepods",
@@ -752,7 +1041,7 @@ def build_car():
 
     # --- engine cover: spine from Z=967 behind the roll hoop down to Z=570 at the
     #     gearbox (RS-EC), with the airbox and the shark fin ---
-    loft(
+    cover = loft(
         "engine_cover",
         [
             dict(x=-0.27, z=0.8, w=0.12, top=0.14, bot=0.1),
@@ -767,6 +1056,10 @@ def build_car():
         part="engineCover",
         material=M["cover"],
     )
+    # the deck that closes the slot between the cover's flanks and the sidepods' shoulders,
+    # so the engine doesn't show through from above; it lifts off with the cover
+    for s in (1, -1):
+        slab(f"engine_bay_deck_{s}", [(-0.27, s * 0.12), (-0.27, s * 0.3), (-0.6, s * 0.3), (-1.0, s * 0.22), (-1.0, s * 0.12)], 0.39, 0.4, part="engineCover", material=M["carbon_satin"], bevel=0.003)
     loft(
         "airbox_inlet",
         [
@@ -793,23 +1086,99 @@ def build_car():
         part="engineCover",
         material=M["red"],
     )
-    # --- power unit, hidden under the engine cover until the car comes apart: the
-    #     1.6-litre 90-degree V6 (silver), its turbo, the MGU-K (blue), the battery
-    #     (green) under the fuel cell, and the gearbox behind (C5) ---
-    block("pu_crankcase", (-0.8, 0, 0.27), (0.6, 0.26, 0.2), part="powerUnit", material=M["pu_metal"])
+    # --- power unit, hidden under the engine cover until the car comes apart (C5): the
+    #     1.6-litre 90-degree V6 bolted to the back of the survival cell, its single turbo
+    #     behind it (no MGU-H from 2026), the MGU-K on the crankcase's right side and the
+    #     battery under the fuel cell, joined by high-voltage cables in safety orange ---
+    crank_z = 0.16
+    # the engine's front face and back face; set back from the cell so the heads clear the
+    # gap between the cockpit, the engine cover and the sidepods' shoulders
+    x0, x1 = -0.47, -1.02
+    pitch = 0.106  # cylinder spacing: 80 mm bores (C5.2.4) with walls between
+    loft(
+        "pu_crankcase",
+        [
+            dict(x=x0, z=crank_z - 0.02, w=0.1, top=0.1, bot=0.09, wb=0.06, n=4),
+            dict(x=x0 - 0.012, z=crank_z - 0.02, w=0.125, top=0.12, bot=0.1, wb=0.075, n=4),
+            dict(x=x1 + 0.012, z=crank_z - 0.02, w=0.125, top=0.12, bot=0.1, wb=0.075, n=4),
+            dict(x=x1, z=crank_z - 0.02, w=0.1, top=0.1, bot=0.09, wb=0.06, n=4),
+        ],
+        part="powerUnit",
+        material=M["cast"],
+        subsurf=1,
+    )
+    crank = Vector(((x0 + x1) / 2, 0, crank_z))
     for s in (1, -1):
-        bank = Vector((-0.8, s * 0.12, 0.45))
-        up = Matrix.Rotation(math.radians(-45 * s), 3, "X") @ Vector((0, 0, 1))
-        block(f"pu_bank_{s}", bank, (0.56, 0.11, 0.2), rx=-45 * s, part="powerUnit", material=M["pu_metal"])
-        block(f"pu_cam_cover_{s}", bank + up * 0.108, (0.54, 0.085, 0.022), rx=-45 * s, part="powerUnit", material=M["carbon"], bevel=0.008)
-        curve_tube(f"pu_header_{s}", [(-1.04, s * 0.2, 0.48), (-1.1, s * 0.15, 0.47), (-1.13, s * 0.06, 0.44), (-1.15, 0, 0.43)], 0.022, part="powerUnit", material=M["titanium"])
-    block("pu_plenum", (-0.8, 0, 0.57), (0.48, 0.1, 0.1), part="powerUnit", material=M["carbon_satin"])
-    lathe_x("pu_turbo", [(0.0, -1.1), (0.07, -1.105), (0.092, -1.14), (0.092, -1.2), (0.06, -1.235), (0.0, -1.24)], z=0.43, part="powerUnit", material=M["titanium"])
-    curve_tube("pu_downpipe", [(-1.24, 0, 0.43), (-1.45, 0, 0.44), (-1.65, 0, 0.45), (S.EXHAUST_EXIT_X + 0.42, 0, S.EXHAUST_Z)], 0.05, part="powerUnit", material=M["titanium"])
-    mgu = lathe_x("pu_mgu_k", [(0.0, -0.4), (0.06, -0.402), (0.068, -0.42), (0.068, -0.6), (0.05, -0.615), (0.0, -0.617)], z=0.25, part="powerUnit", material=M["electric"])
+        axis = Vector((0, s * math.sqrt(0.5), math.sqrt(0.5)))  # each bank 45 degrees off vertical
+        out = Vector((0, s * math.sqrt(0.5), -math.sqrt(0.5)))
+        fwd = Vector((s * 0.022, 0, 0))  # the left bank sits half a crank throw ahead of the right
+        block(f"pu_block_{s}", tuple(crank + fwd + axis * 0.105), (0.4, 0.125, 0.11), rx=-45 * s, part="powerUnit", material=M["cast"], bevel=0.01)
+        block(f"pu_bank_{s}", tuple(crank + fwd + axis * 0.19), (0.41, 0.13, 0.075), rx=-45 * s, part="powerUnit", material=M["cast"], bevel=0.012)
+        block(f"pu_cam_cover_{s}", tuple(crank + fwd + axis * 0.236), (0.38, 0.11, 0.022), rx=-45 * s, part="powerUnit", material=M["wrinkle"], bevel=0.008)
+        for i in (-1, 0, 1):
+            at = crank + fwd + Vector((i * pitch, 0, 0))
+            # an ignition coil on each cylinder, down the middle of the cam cover
+            rod(f"pu_coil_{s}_{i}", at + axis * 0.244, at + axis * 0.276, r=0.011, part="powerUnit", material=M["matte_black"])
+            # exhaust ports on the outside of the vee; the primaries sweep down and back to a collector
+            port = at + axis * 0.19 + out * 0.062
+            curve_tube(
+                f"pu_primary_{s}_{i}",
+                [tuple(port), tuple(port + out * 0.045), (port.x - 0.07, port.y + s * 0.02, port.z - 0.075), (x1 - 0.005, s * 0.165, 0.26 + 0.012 * i), (x1 - 0.035, s * 0.15, 0.275)],
+                0.016,
+                part="powerUnit",
+                material=M["titanium"],
+            )
+        curve_tube(f"pu_collector_{s}", [(x1 - 0.03, s * 0.152, 0.272), (x1 - 0.08, s * 0.13, 0.3), (x1 - 0.12, s * 0.075, 0.355), (x1 - 0.135, s * 0.04, 0.37)], 0.026, part="powerUnit", material=M["titanium"])
+    # the intake plenum in the vee, fed by the compressor behind it
+    loft(
+        "pu_plenum",
+        [
+            dict(x=x0 - 0.02, z=0.41, w=0.03, top=0.02, bot=0.02),
+            dict(x=x0 - 0.05, z=0.405, w=0.06, top=0.045, bot=0.035, n=3),
+            dict(x=x1 + 0.03, z=0.41, w=0.065, top=0.05, bot=0.04, n=3),
+            dict(x=x1 + 0.01, z=0.42, w=0.04, top=0.03, bot=0.03),
+        ],
+        part="powerUnit",
+        material=M["carbon_satin"],
+    )
+
+    def volute(name, xc, r, tube, material):
+        """A turbo scroll: a doughnut round the shaft with a hub on its open face."""
+        ring = [(r + tube * math.cos(a), xc + tube * math.sin(a)) for a in (2 * math.pi * k / 20 for k in range(21))]
+        obj = lathe_x(name, ring, z=turbo_z, part="powerUnit", material=material, steps=48)
+        lathe_x(f"{name}_hub", [(0.0, xc - tube * 0.6), (r * 0.8, xc - tube * 0.6), (r, xc), (r * 0.8, xc + tube * 0.6), (0.0, xc + tube * 0.6)], z=turbo_z, part="powerUnit", material=material, steps=48)
+        return obj
+
+    turbo_z = 0.39
+    # compressor and turbine back to back on one shaft, just behind the engine
+    volute("pu_compressor", x1 - 0.045, 0.05, 0.032, M["cast"])
+    lathe_x("pu_turbo_shaft", [(0.0, x1 - 0.07), (0.03, x1 - 0.07), (0.03, x1 - 0.12), (0.0, x1 - 0.12)], z=turbo_z, part="powerUnit", material=M["pu_metal"])
+    volute("pu_turbo", x1 - 0.15, 0.045, 0.03, M["titanium"])
+    curve_tube("pu_charge_pipe", [(x1 - 0.045, 0.06, 0.44), (x1 - 0.04, 0.03, 0.485), (x1 - 0.015, 0.0, 0.48), (x1 + 0.02, 0, 0.445)], 0.028, part="powerUnit", material=M["pu_metal"])
+    curve_tube("pu_downpipe", [(x1 - 0.18, 0, turbo_z), (-1.36, 0, 0.415), (-1.55, 0, 0.44), (S.EXHAUST_EXIT_X + 0.42, 0, S.EXHAUST_Z)], 0.05, part="powerUnit", material=M["titanium"])
+
+    # MGU-K: a finned motor on the crankcase, geared to the crank
+    fins = [(0.062, x0 - 0.04)] + [(0.062 + 0.006 * (k % 2), x0 - 0.05 - 0.012 * k) for k in range(15)] + [(0.062, x0 - 0.23)]
+    mgu = lathe_x("pu_mgu_k", [(0.0, x0 - 0.035), (0.05, x0 - 0.035)] + fins + [(0.045, x0 - 0.24), (0.0, x0 - 0.24)], z=0.15, part="powerUnit", material=M["anodised_blue"], steps=64)
     mgu.location.y = -0.19
-    block("pu_battery", (-0.33, 0, 0.18), (0.26, 0.4, 0.13), part="powerUnit", material=M["battery"], bevel=0.015)
-    block("pu_bellhousing", (-1.4, 0, 0.27), (0.4, 0.22, 0.22), part="powerUnit", material=M["carbon_satin"])
+    # the battery under the fuel cell, in a carbon case with its high-voltage connector
+    block("pu_battery", (-0.23, 0, 0.15), (0.28, 0.36, 0.11), part="powerUnit", material=M["carbon_satin"], bevel=0.012)
+    block("pu_battery_connector", (-0.376, -0.12, 0.16), (0.018, 0.06, 0.04), part="powerUnit", material=M["hv"], bevel=0.004)
+    warning_triangle("hv_battery", Matrix.Translation((-0.23, 0.0, 0.2062)) @ Matrix.Rotation(-math.pi / 2, 4, "Z"), M, part="powerUnit", side=0.06)
+    for k, dz in enumerate((-0.012, 0.012)):
+        curve_tube(f"pu_hv_cable_{k}", [(-0.384, -0.12, 0.16 + dz), (-0.42, -0.15, 0.165 + dz), (x0 + 0.01, -0.19, 0.17 + dz), (x0 - 0.035, -0.205, 0.175 + dz)], 0.007, part="powerUnit", material=M["hv"])
+    loft(
+        "pu_bellhousing",
+        [
+            dict(x=x1, z=0.18, w=0.09, top=0.08, bot=0.08),
+            dict(x=-1.4, z=0.22, w=0.095, top=0.09, bot=0.1, n=3),
+            dict(x=-1.62, z=0.26, w=0.12, top=0.12, bot=0.14, n=3),
+            dict(x=-1.7, z=0.27, w=0.14, top=0.13, bot=0.16, n=3),
+        ],
+        part="powerUnit",
+        material=M["carbon_satin"],
+        cap=True,
+    )
 
     # gearbox casing between the rear wheels
     loft(
@@ -878,13 +1247,14 @@ def build_car():
         # floor boards, new for 2026 (RV-FLOOR-BOARD, RS-FLOOR-BOARD), and their brace
         ribbon(
             f"floor_board_{s}",
-            [(0.9, s * 0.85, 0.015, 0.31), (0.75, s * 0.84, 0.015, 0.33), (0.6, s * 0.81, 0.015, 0.31), (0.45, s * 0.78, 0.015, 0.24), (0.3, s * 0.75, 0.015, 0.17), (0.22, s * 0.735, 0.015, 0.11)],
+            # tallest just behind the front wheel, sweeping down towards the sidepod
+            [(0.9, s * 0.85, 0.015, 0.24), (0.75, s * 0.84, 0.015, 0.26), (0.6, s * 0.81, 0.015, 0.22), (0.45, s * 0.78, 0.015, 0.15), (0.3, s * 0.75, 0.015, 0.09), (0.22, s * 0.735, 0.015, 0.05)],
             0.01,
             part="floor",
             material=M["wingcarbon"],
         )
         y0, y1 = (0.2, 0.84) if s > 0 else (-0.84, -0.2)
-        wing(f"floor_board_brace_{s}", 0.88, 0.29, 0.12, y0, y1, aoa=0, thickness=0.1, part="floor", material=M["wingcarbon"], steps=6)
+        wing(f"floor_board_brace_{s}", 0.88, 0.25, 0.12, y0, y1, aoa=0, thickness=0.1, part="floor", material=M["wingcarbon"], steps=6)
         # turning vanes under the sidepod inlet (RV-FLOOR-LED)
         for i, y in enumerate((0.36, 0.46, 0.56)):
             plate(f"floor_vane_{s}_{i}", [(0.475, 0.015), (0.475, 0.12), (0.33, 0.1), (0.325, 0.015)], s * y, 0.008, part="floor", material=M["carbon"])
@@ -906,35 +1276,45 @@ def build_car():
         t = min(abs(y) / span, 1)
         return 2.775 - 0.225 * t, 0.072 + 0.045 * t**1.5, 0.2 - 0.04 * t, 3 + 3 * t
 
+    # The flaps stay flat by the nose, then grow in chord and steepen outboard, so that they sweep
+    # up to meet the endplate as on every 2026 wing.
+    def outboard(y):
+        t = min(max((abs(y) - 0.18) / (span - 0.18), 0), 1)
+        return t * t * (3 - 2 * t)
+
     def fw_flap1(y):
-        t = min(abs(y) / span, 1)
+        t = outboard(y)
         x, z = wing_te(fw_main(y))
-        return x + 0.022, z + 0.016, 0.13, 18 + 8 * t
+        return x + 0.022, z + 0.016, 0.1 + 0.04 * t, 14 + 12 * t
 
     def fw_flap2(y):
-        t = min(abs(y) / span, 1)
+        t = outboard(y)
         x, z = wing_te(fw_flap1(y))
-        return x + 0.02, z + 0.016, 0.11, 30 + 12 * t
+        return x + 0.02, z + 0.016, 0.08 + 0.035 * t, 24 + 16 * t
 
     wing_span("fw_main", fw_main, -span, span, steps=32, thickness=0.08, part="frontWing", material=M["wingcarbon"])
     for s in (1, -1):
         y0, y1 = (0.1, 0.664) if s > 0 else (-0.664, -0.1)  # flaps stop inside the endplate
-        for flap, station, mat in (("fw_flap1", fw_flap1, M["white"]), ("fw_flap2", fw_flap2, M["red"])):
+        # bare carbon, but for the colour on the top flap
+        for flap, station, mat in (("fw_flap1", fw_flap1, M["wingcarbon"]), ("fw_flap2", fw_flap2, M["red"])):
             obj = wing_span(f"{flap}_{s}", station, y0, y1, steps=16, thickness=0.085, part="frontWing", material=mat)
             # the flap turns about its own leading edge in Straight Mode
             root, tip = Vector((station(y0)[0], y0, station(y0)[1])), Vector((station(y1)[0], y1, station(y1)[1]))
             axis = (tip - root).normalized()
             obj["pivot"], obj["axis"] = tuple(root), tuple(axis if axis.y > 0 else -axis)
-        # endplate (RV-FWEP-BODY): a flat sheet between Y=575 and 680 whose top rises
-        # from Z=167 at the nose of the wing to 375 at XF-750, and whose back edge is
-        # cut by a 925 mm cylinder round the front axle so it clears the tyre
+        # endplate (RV-FWEP-BODY): a flat sheet between Y=575 and 680, cut at the back by a
+        # 925 mm cylinder round the front axle so it clears the tyre. The volume reaches Z=375,
+        # but the 2026 cars use only its lower part: low endplates, the top front corner eased, the
+        # flaps ending against the inside
         def tyre_cut(z):
             return S.XF_AXLE + math.sqrt(0.4625**2 - (z - 0.36) ** 2) + 0.015
 
         rows = []
         for i in range(13):
-            z = 0.078 + (0.37 - 0.078) * i / 12
-            xf = min(2.6, S.fx(-1050 + (z * 1000 - 250) * 2.4)) - 0.012 * (1 - i / 12)
+            k = i / 12
+            z = 0.078 + (0.3 - 0.078) * k
+            # the leading edge leans back more and more towards the top, giving a curved top corner
+            xf = min(2.6, S.fx(-1050 + (z * 1000 - 250) * 2.4)) - 0.012 * (1 - k) - 0.05 * k**3
             rows.append((z, s * 0.664, S.FW_ENDPLATE_T, xf, tyre_cut(z)))
         sheet_rows(f"fw_endplate_{s}", rows, part="frontWing", material=M["wingcarbon"])
         # footplates (RV-FWEP-IFP / OFP): a flat foot under the endplate and an outer
@@ -957,7 +1337,7 @@ def build_car():
         )
         # dive plane off the endplate (RV-FWEP-DIVEPLANE: XF-950 to -550, Z 175-340)
         y0, y1 = (0.668, 0.86) if s > 0 else (-0.86, -0.668)
-        wing_span(f"fw_diveplane_{s}", lambda y: (2.43 - 0.08 * (abs(y) - 0.668) / 0.19, 0.3 - 0.03 * (abs(y) - 0.668) / 0.19, 0.12, 10), y0, y1, steps=6, thickness=0.1, part="frontWing", material=M["wingcarbon"])
+        wing_span(f"fw_diveplane_{s}", lambda y: (2.36 - 0.06 * (abs(y) - 0.668) / 0.19, 0.24 - 0.03 * (abs(y) - 0.668) / 0.19, 0.08, 10), y0, y1, steps=6, thickness=0.1, part="frontWing", material=M["wingcarbon"])
         # strakes under the wing, inboard of the endplate (RV-FW-STRAKE: Y 450-555)
         for y in (0.49, 0.545):
             x_le, z_le, chord, aoa = fw_main(y)
@@ -974,15 +1354,24 @@ def build_car():
         return 0.04 * t * t * (3 - 2 * t)
 
     wing_span("rw_main", lambda y: (-2.02, 0.73 + spoon(y), 0.25, 8), -rs, rs, steps=24, thickness=0.11, part="rearWing", material=M["wingcarbon"])
-    rw_flap = wing_span("rw_flap", lambda y: (-2.255, 0.785 + spoon(y), 0.2, 20), -rs + 0.01, rs - 0.01, steps=24, thickness=0.09, part="rearWing", material=M["red"])
+    def rw_flap_station(y):
+        return -2.255, 0.785 + spoon(y), 0.23, 22
+
+    rw_flap = wing_span("rw_flap", rw_flap_station, -rs + 0.01, rs - 0.01, steps=24, thickness=0.09, part="rearWing", material=M["red"])
     rw_flap["pivot"], rw_flap["axis"] = (-2.255, 0.0, 0.785), (0.0, 1.0, 0.0)
+    # Gurney flap: a 12 mm lip standing up along the flap's trailing edge, part of the flap so it moves with it
+    gx, gz = wing_te(rw_flap_station(0))
+    ys = [-rs + 0.012 + (2 * rs - 0.024) * k / 16 for k in range(17)]
+    gurney = ribbon("rw_gurney", [(gx + 0.002, y, gz + spoon(y) - 0.002, gz + spoon(y) + 0.012) for y in ys], 0.004, part="rearWing", material=M["wingcarbon"])
+    gurney["pivot"], gurney["axis"] = rw_flap["pivot"], rw_flap["axis"]
     loft(
         "rw_actuator_fairing",
         [
-            dict(x=-2.2, z=0.865, w=0.004, top=0.004, bot=0.004),
-            dict(x=-2.24, z=0.87, w=0.014, top=0.028, bot=0.02, n=2.4),
-            dict(x=-2.44, z=0.87, w=0.012, top=0.02, bot=0.02, n=2.4),
-            dict(x=-2.46, z=0.87, w=0.004, top=0.004, bot=0.004),
+            dict(x=-2.19, z=0.875, w=0.006, top=0.006, bot=0.006),
+            dict(x=-2.22, z=0.878, w=0.03, top=0.034, bot=0.026, n=2.2),
+            dict(x=-2.34, z=0.88, w=0.034, top=0.036, bot=0.028, n=2.2),
+            dict(x=-2.46, z=0.876, w=0.022, top=0.024, bot=0.02, n=2.2),
+            dict(x=-2.49, z=0.874, w=0.006, top=0.006, bot=0.006),
         ],
         part="rearWing",
         material=M["wingcarbon"],
@@ -997,7 +1386,7 @@ def build_car():
             outer = 0.375 if z <= 0.375 else (0.375 + (z - 0.375) / 0.3 * 0.2 if z <= 0.675 else 0.575)
             xf = -2.225 + (z - 0.31) / 0.39 * 0.21 if z <= 0.7 else (-2.015 if z <= 0.8 else -2.015 - (z - 0.8) / 0.07 * 0.085)
             xb = -2.475 - (z - 0.31) / 0.56 * 0.115
-            rows.append((z, s * (inner + outer) / 2, 0.02, xf, xb))
+            rows.append((z, s * (inner + outer) / 2, 0.014, xf, xb))
         return rows
 
     for s in (1, -1):
@@ -1011,12 +1400,12 @@ def build_car():
         def te(z):
             return -2.475 - (z - 0.31) / 0.56 * 0.115
 
-        plate(f"rw_light_{s}", [(te(0.72) + 0.005, 0.72), (te(0.85) + 0.005, 0.85), (te(0.85) - 0.004, 0.85), (te(0.72) - 0.004, 0.72)], s * 0.555, 0.024, part="rearWing", material=M["light"], bevel=0.002)
+        plate(f"rw_light_{s}", [(te(0.72) + 0.004, 0.72), (te(0.85) + 0.004, 0.85), (te(0.85) - 0.003, 0.85), (te(0.72) - 0.003, 0.72)], s * 0.555, 0.016, part="rearWing", material=M["light"], bevel=0.002)
         text_decal(
             f"rw_name_{s}",
             "LIGHTS OUT",
-            Matrix.Translation((-2.3, s * 0.5665, 0.79)) @ (Matrix.Rotation(math.pi, 4, "Z") if s > 0 else Matrix()) @ Matrix.Rotation(math.pi / 2, 4, "X"),
-            0.045,
+            Matrix.Translation((-2.35, s * 0.5665, 0.775)) @ (Matrix.Rotation(math.pi, 4, "Z") if s > 0 else Matrix()) @ Matrix.Rotation(math.pi / 2, 4, "X"),
+            0.058,
             M["decal_white"],
             part="rearWing",
         )
@@ -1025,6 +1414,7 @@ def build_car():
 
     # --- decals ---
     a = math.radians(16.3)
+    start_lights("nose_lights", Matrix.Translation((1.97, 0, 0.53)) @ Matrix.Rotation(a, 4, "Y") @ Matrix.Rotation(math.pi / 2, 4, "Z"), M["red"], part="nose", wrap=nose, r=0.011)
     text_decal("nose_number", "07", Matrix.Translation((2.2, 0, 0.383)) @ Matrix.Rotation(a, 4, "Y") @ Matrix.Rotation(math.pi / 2, 4, "Z"), 0.14, M["matte_black"], part="nose", wrap=nose, weight="black")
     for s in (1, -1):
         rot = (Matrix.Rotation(math.pi, 4, "Z") if s > 0 else Matrix()) @ Matrix.Rotation(math.pi / 2, 4, "X")
@@ -1032,7 +1422,16 @@ def build_car():
 
     for s in (1, -1):
         rot = (Matrix.Rotation(math.pi, 4, "Z") if s > 0 else Matrix()) @ Matrix.Rotation(math.pi / 2, 4, "X")
-        text_decal(f"pod_name_{s}", "LIGHTS OUT", Matrix.Translation((-0.24, s * 0.8, 0.385)) @ rot, 0.072, M["matte_black"], part="sidepods", wrap=pods[s])
+        # the name at sponsor size on the sidepods and the engine cover
+        text_decal(f"pod_name_{s}", "LIGHTS OUT", Matrix.Translation((-0.3, s * 0.8, 0.36)) @ rot, 0.1, M["matte_black"], part="sidepods", wrap=pods[s], weight="black")
+        text_decal(f"cover_name_{s}", "LIGHTS OUT", Matrix.Translation((-1.0, s * 0.6, 0.64)) @ rot, 0.055, M["matte_black"], part="engineCover", wrap=cover, weight="black")
+        # the brand mark, five red start lights, by the airbox
+        start_lights(f"cover_lights_{s}", Matrix.Translation((-0.56, s * 0.6, 0.78)) @ rot, M["red"], part="engineCover", wrap=cover, r=0.011)
+        # the site on the outside of each front wing endplate
+        text_decal(f"fw_site_{s}", "lightsout.fyi", Matrix.Translation((2.4, s * 0.69, 0.17)) @ rot, 0.026, M["decal_white"], part="frontWing")
+        # high-voltage warnings: beside the cockpit, over the battery, and on the engine cover
+        warning_triangle(f"hv_cell_{s}", Matrix.Translation((0.12, s * 0.6, 0.6)) @ rot, M, part="cell", wrap=cell)
+        warning_triangle(f"hv_cover_{s}", Matrix.Translation((-0.45, s * 0.6, 0.86)) @ rot, M, part="engineCover", wrap=cover, side=0.04)
         tilt = Matrix.Rotation(s * math.radians(12), 4, "Z")
         text_decal(f"nose_site_{s}", "lightsout.fyi", Matrix.Translation((2.08, s * 0.25, 0.3)) @ rot @ tilt, 0.034, M["matte_black"], part="nose", wrap=nose)
 
@@ -1051,23 +1450,23 @@ def build_car():
 
         # front: two wishbones whose inboard legs are over 300 mm apart in X and
         # above Z=250 (C10.3.5), the upper one raked for anti-dive
-        strut(f"f_upper_front_{s}", on((1.6, 0.13, 0.5)), on(up_f), part="cell", material=M["wingcarbon"])
-        strut(f"f_upper_rear_{s}", on((1.15, 0.168, 0.545)), on(up_f), part="cell", material=M["wingcarbon"])
-        strut(f"f_lower_front_{s}", on((1.62, 0.13, 0.27)), on(low_f), part="cell", material=M["wingcarbon"])
-        strut(f"f_lower_rear_{s}", on((1.2, 0.165, 0.26)), on(low_f), part="cell", material=M["wingcarbon"])
+        member(f"f_upper_front_{s}", on((1.6, 0.13, 0.5)), on(up_f), M, part="cell")
+        member(f"f_upper_rear_{s}", on((1.15, 0.168, 0.545)), on(up_f), M, part="cell")
+        member(f"f_lower_front_{s}", on((1.62, 0.13, 0.27)), on(low_f), M, part="cell")
+        member(f"f_lower_rear_{s}", on((1.2, 0.165, 0.26)), on(low_f), M, part="cell")
         # steering track rod, just below the upper wishbone's front leg
-        strut(f"f_track_rod_{s}", on((1.52, 0.15, 0.44)), on((S.XF_AXLE + 0.1, fy - 0.01, fz + 0.14)), chord=0.06, thickness=0.018, part="cell", material=M["wingcarbon"])
+        member(f"f_track_rod_{s}", on((1.52, 0.15, 0.44)), on((S.XF_AXLE + 0.1, fy - 0.01, fz + 0.14)), M, chord=0.06, thickness=0.018, part="cell")
         # pushrod from the bottom of the upright up to the rocker inside the chassis top
-        strut(f"f_pushrod_{s}", on((1.32, 0.16, 0.56)), on((S.XF_AXLE - 0.02, fy - 0.04, fz - 0.07)), chord=0.055, thickness=0.018, part="cell", material=M["wingcarbon"])
+        member(f"f_pushrod_{s}", on((1.32, 0.16, 0.56)), on((S.XF_AXLE - 0.02, fy - 0.04, fz - 0.07)), M, chord=0.055, thickness=0.018, part="cell")
 
         # rear: wishbones to the gearbox and crash structure, never the power unit
         # (C10.3.10), a toe link and a pushrod
-        strut(f"r_upper_front_{s}", on((-1.75, 0.12, 0.42)), on(up_r), part="powerUnit", material=M["wingcarbon"])
-        strut(f"r_upper_rear_{s}", on((-2.1, 0.09, 0.37)), on(up_r), part="powerUnit", material=M["wingcarbon"])
-        strut(f"r_lower_front_{s}", on((-1.75, 0.14, 0.22)), on(low_r), part="powerUnit", material=M["wingcarbon"])
-        strut(f"r_lower_rear_{s}", on((-2.05, 0.11, 0.24)), on(low_r), part="powerUnit", material=M["wingcarbon"])
-        strut(f"r_toe_link_{s}", on((-2.05, 0.1, 0.3)), on((S.XR_AXLE - 0.12, ry, rz + 0.04)), chord=0.05, thickness=0.016, part="powerUnit", material=M["wingcarbon"])
-        strut(f"r_pushrod_{s}", on((-1.8, 0.1, 0.4)), on((S.XR_AXLE + 0.02, ry - 0.03, rz - 0.02)), chord=0.05, thickness=0.016, part="powerUnit", material=M["wingcarbon"])
+        member(f"r_upper_front_{s}", on((-1.75, 0.12, 0.42)), on(up_r), M, part="powerUnit")
+        member(f"r_upper_rear_{s}", on((-2.1, 0.09, 0.37)), on(up_r), M, part="powerUnit")
+        member(f"r_lower_front_{s}", on((-1.75, 0.14, 0.22)), on(low_r), M, part="powerUnit")
+        member(f"r_lower_rear_{s}", on((-2.05, 0.11, 0.24)), on(low_r), M, part="powerUnit")
+        member(f"r_toe_link_{s}", on((-2.05, 0.1, 0.3)), on((S.XR_AXLE - 0.12, ry, rz + 0.04)), M, chord=0.05, thickness=0.016, part="powerUnit")
+        member(f"r_pushrod_{s}", on((-1.8, 0.1, 0.4)), on((S.XR_AXLE + 0.02, ry - 0.03, rz - 0.02)), M, chord=0.05, thickness=0.016, part="powerUnit")
         # driveshaft in its own fairing (C3.17.4)
         strut(f"r_driveshaft_{s}", on((S.XR_AXLE, 0.14, rz + 0.01)), on((S.XR_AXLE, ry - 0.02, rz)), chord=0.1, thickness=0.06, nose_down=0, part="powerUnit", material=M["wingcarbon"])
 
@@ -1118,7 +1517,7 @@ def build_car():
                 # rear scoop on the drum's inboard face (C3.14.4) and the drum
                 # deflector below the axle, under ZW=-170 (C3.14.5)
                 inner = s * (y - w_tyre / 2 - 0.05)
-                brake_scoop(f"brake_scoop_{tag}", x + 0.205, inner, r_tyre - 0.09, 0.028, 0.048, part="brakes", material=M["carbon"])
+                brake_scoop(f"brake_scoop_{tag}", x + 0.205, inner, r_tyre - 0.09, 0.028, 0.048, part="brakes", material=M["carbon"], void=M["void"])
                 yi = y - w_tyre / 2
                 ribbon(
                     f"drum_deflector_{tag}",
@@ -1132,7 +1531,7 @@ def build_car():
                 # (C3.14.4), and the rear deflector that turns the tyre wake inboard
                 # (C3.14.7, no more than 15 mm thick). The 2025 arch over the tyre is gone.
                 inner = s * (y - w_tyre / 2 - 0.055)
-                brake_scoop(f"brake_scoop_{tag}", x + 0.215, inner, r_tyre - 0.035, 0.034, 0.072, part="brakes", material=M["carbon"])
+                brake_scoop(f"brake_scoop_{tag}", x + 0.215, inner, r_tyre - 0.035, 0.034, 0.072, part="brakes", material=M["carbon"], void=M["void"])
                 yi = y - w_tyre / 2
                 ribbon(
                     f"drum_deflector_{tag}",
@@ -1180,24 +1579,86 @@ def wheel_assembly(tag, at, s, w_tyre, r_tyre, M, part="wheels"):
     lathe(f"nut_ring_{tag}", [(0.0179, face + s * 0.009), (0.0215, face + s * 0.007), (0.0215, face - s * 0.003), (0.0179, face - s * 0.005)], steps=32, part=part, material=M["nut_ring"]).location = at
 
 
-def rubber(name):
-    """Tyre rubber: a fine noise breaks up the sheen the way a scrubbed tyre does."""
-    m = principled(name, (0.012, 0.012, 0.013), rough=0.78, spec=0.25)
+def _math(nodes, links, kind, a=None, b=None):
+    n = nodes.new("ShaderNodeMath")
+    n.operation = kind
+    for i, v in enumerate((a, b)):
+        if v is None:
+            continue
+        if isinstance(v, (int, float)):
+            n.inputs[i].default_value = v
+        else:
+            links.new(v, n.inputs[i])
+    return n.outputs[0]
+
+
+def tyre_rubber(name, w_tyre, r_tyre):
+    """
+    Rubber as it looks on a tyre: the tread matte and scuffed in fine streaks running round the
+    tyre, the sidewall a smoother satin black, both with the soft sheen that makes rubber read as
+    rubber rather than plastic. Kept faint: the studio's big softbox turns any more into a grey haze.
+    """
+    m = principled(name, (0.01, 0.01, 0.011), rough=0.6, spec=0.35)
     nt = m.node_tree
-    tc = nt.nodes.new("ShaderNodeTexCoord")
-    noise = nt.nodes.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = 350
-    nt.links.new(tc.outputs["Object"], noise.inputs["Vector"])
-    mr = nt.nodes.new("ShaderNodeMapRange")
-    mr.inputs["To Min"].default_value = 0.62
-    mr.inputs["To Max"].default_value = 0.92
-    nt.links.new(noise.outputs["Fac"], mr.inputs["Value"])
-    b = nt.nodes["Principled BSDF"]
-    nt.links.new(mr.outputs["Result"], b.inputs["Roughness"])
-    bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.06
-    nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
-    nt.links.new(bump.outputs["Normal"], b.inputs["Normal"])
+    nodes, links = nt.nodes, nt.links
+    op = lambda kind, a=None, b=None: _math(nodes, links, kind, a, b)  # noqa: E731
+    b = nodes["Principled BSDF"]
+    b.inputs["Sheen Weight"].default_value = 0.06
+    b.inputs["Sheen Roughness"].default_value = 0.55
+    b.inputs["Sheen Tint"].default_value = (0.35, 0.35, 0.37, 1)
+
+    tc = nodes.new("ShaderNodeTexCoord")
+    sep = nodes.new("ShaderNodeSeparateXYZ")
+    links.new(tc.outputs["Object"], sep.inputs[0])
+    x, y, z = sep.outputs["X"], sep.outputs["Y"], sep.outputs["Z"]
+    radius = op("SQRT", op("ADD", op("MULTIPLY", x, x), op("MULTIPLY", z, z)))
+    around = op("MULTIPLY", op("ARCTAN2", x, z), r_tyre)
+    # 1 on the tread, 0 on the sidewalls, with a soft step over the shoulder
+    tread = nodes.new("ShaderNodeMapRange")
+    tread.inputs["From Min"].default_value = r_tyre - 0.03
+    tread.inputs["From Max"].default_value = r_tyre - 0.008
+    links.new(radius, tread.inputs["Value"])
+    tread = tread.outputs["Result"]
+
+    # scuffs: noise stretched round the tyre, long and fine
+    streak = nodes.new("ShaderNodeCombineXYZ")
+    links.new(op("MULTIPLY", around, 9), streak.inputs["X"])
+    links.new(op("MULTIPLY", y, 420), streak.inputs["Y"])
+    noise = nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 1.0
+    noise.inputs["Detail"].default_value = 6
+    links.new(streak.outputs[0], noise.inputs["Vector"])
+    fine = nodes.new("ShaderNodeTexNoise")
+    fine.inputs["Scale"].default_value = 420
+    links.new(tc.outputs["Object"], fine.inputs["Vector"])
+
+    # roughness: sidewall 0.5 to 0.62, tread 0.72 to 0.95 along the scuffs
+    side_r = nodes.new("ShaderNodeMapRange")
+    side_r.inputs["To Min"].default_value = 0.4
+    side_r.inputs["To Max"].default_value = 0.5
+    links.new(fine.outputs["Fac"], side_r.inputs["Value"])
+    tread_r = nodes.new("ShaderNodeMapRange")
+    tread_r.inputs["To Min"].default_value = 0.72
+    tread_r.inputs["To Max"].default_value = 0.95
+    links.new(noise.outputs["Fac"], tread_r.inputs["Value"])
+    rough = nodes.new("ShaderNodeMix")
+    links.new(tread, rough.inputs["Factor"])
+    links.new(side_r.outputs["Result"], rough.inputs["A"])
+    links.new(tread_r.outputs["Result"], rough.inputs["B"])
+    links.new(rough.outputs["Result"], b.inputs["Roughness"])
+
+    # the tread a shade lighter and dustier where it has been scuffed
+    col = nodes.new("ShaderNodeMix")
+    col.data_type = "RGBA"
+    col.inputs["A"].default_value = (0.009, 0.009, 0.01, 1)
+    col.inputs["B"].default_value = (0.022, 0.021, 0.02, 1)
+    links.new(op("MULTIPLY", tread, op("POWER", noise.outputs["Fac"], 2.0)), col.inputs["Factor"])
+    links.new(col.outputs["Result"], b.inputs["Base Color"])
+
+    bump = nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.08
+    links.new(op("ADD", op("MULTIPLY", noise.outputs["Fac"], tread), op("MULTIPLY", fine.outputs["Fac"], 0.3)), bump.inputs["Height"])
+    links.new(bump.outputs["Normal"], b.inputs["Normal"])
     return m
 
 
@@ -1266,6 +1727,51 @@ def text_decal(name, body, matrix, size, material, part=None, wrap=None, weight=
     sw.offset = 0.0008
     sw.target = wrap
     return obj
+
+
+def sticker(name, outline, matrix, material, part=None, wrap=None, lift=0.0008):
+    """
+    A flat shape stuck onto the bodywork like a decal: `outline` is a polygon in its own XY
+    plane, placed by `matrix` and projected along local Z onto `wrap`. `lift` stands it off the
+    surface, so stacked layers (a sticker's border, its fill, its symbol) stay in order.
+    """
+    bm = bmesh.new()
+    face = bm.faces.new([bm.verts.new((x, y, 0.0)) for x, y in outline])
+    bmesh.ops.triangulate(bm, faces=[face])
+    size = max(max(abs(x), abs(y)) for x, y in outline)
+    for _ in range(3):
+        bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if e.calc_length() > size * 0.3], cuts=1, use_grid_fill=True)
+        bmesh.ops.triangulate(bm, faces=bm.faces)
+    obj = mesh_object(name, bm, part, smooth=True, material=material)
+    obj.matrix_world = matrix
+    if wrap is not None:
+        sw = obj.modifiers.new("wrap", "SHRINKWRAP")
+        sw.wrap_method = "PROJECT"
+        sw.use_project_z = True
+        sw.use_negative_direction = True
+        sw.use_positive_direction = True
+        sw.offset = lift
+        sw.target = wrap
+    return obj
+
+
+def warning_triangle(name, matrix, M, part=None, wrap=None, side=0.05):
+    """The yellow high-voltage warning every hybrid car carries: a black-edged yellow triangle with a bolt."""
+    def tri(a):
+        return [(-a / 2, -a * 0.289), (a / 2, -a * 0.289), (0.0, a * 0.577)]
+
+    sticker(f"{name}_edge", tri(side * 1.14), matrix, M["matte_black"], part, wrap, lift=0.0008)
+    sticker(f"{name}_fill", tri(side), matrix, M["decal_yellow"], part, wrap, lift=0.0013)
+    k = side / 0.05
+    bolt = [(0.004 * k, 0.019 * k), (-0.007 * k, -0.001 * k), (0.0, -0.001 * k), (-0.004 * k, -0.017 * k), (0.008 * k, 0.003 * k), (0.001 * k, 0.003 * k)]
+    sticker(f"{name}_bolt", bolt, matrix, M["matte_black"], part, wrap, lift=0.0018)
+
+
+def start_lights(name, matrix, material, part=None, wrap=None, r=0.012):
+    """The brand mark: five red start lights in a row along the sticker's local X."""
+    circle = [(r * math.cos(t), r * math.sin(t)) for t in (i / 20 * math.tau for i in range(20))]
+    for i in range(5):
+        sticker(f"{name}_{i}", circle, matrix @ Matrix.Translation(((i - 2) * r * 2.6, 0, 0)), material, part, wrap, lift=0.0015)
 
 
 def sidewall_text(name, body, centre, side, radius, size, start, material, part=None):
@@ -1361,13 +1867,21 @@ def spokes(name, n, hub_r, rim_r, hub_y, rim_y, hub_w, rim_w, depth, part=None, 
     return mesh_object(name, bm, part, smooth=False, bevel=0.003, material=material)
 
 
-def brake_scoop(name, x0, y, z, w, h, part=None, material=None):
+def brake_scoop(name, x0, y, z, w, h, part=None, material=None, void=None):
     """A forward-facing brake-cooling inlet: a rounded lip at x0 that turns back
-    into a throat, so the opening reads as a hole rather than a lump."""
+    into a throat, so the opening reads as a hole rather than a lump. The throat's
+    floor and walls, where the duct turns towards the disc, take `void`, so they read dark."""
     sections = []
     for dx, k, dz in ((-0.09, 0.68, 0.0), (-0.006, 0.7, 0.0), (0.0, 0.84, 0.0), (-0.008, 1.0, 0.0), (-0.07, 1.05, 0.004), (-0.19, 1.1, 0.012)):
         sections.append(dict(x=x0 + dx, y=y, z=z + dz, w=w * k, top=h * k, bot=h * min(k, 1.0), n=4))
-    return loft(name, sections, ring=32, part=part, material=material)
+    obj = loft(name, sections, ring=32, part=part, material=material)
+    if void is not None:
+        obj.data.materials.append(void)
+        # loft builds the walls ring by ring, then caps the first section (the throat's floor)
+        floor = next(p for p in obj.data.polygons if p.loop_total == 32)
+        for p in [floor, *obj.data.polygons[:64]]:  # with the walls, and the lip's inner face
+            p.material_index = 1
+    return obj
 
 
 def tyre_profile(w, r1):
@@ -1432,6 +1946,61 @@ def build_studio(hdri):
     ground = mesh_object("ground", bm, smooth=False)
     ground.is_shadow_catcher = True
 
+def product_light():
+    """
+    The lessons from the tyre renders (blender/render_tyres.py), for the whole car. Used by every car render. The shadow-catching
+    floor stays out of reflections and bounced light, where it showed as a light-grey surface that the
+    tyres, the carbon and the white bodywork mirrored, washing them out. The surroundings are dimmed,
+    and a key from the hero camera's left and a rim light from behind give the car a lit side, a shaded
+    side and edges, and reflection strips give the paint and metal something bright to reflect. AgX Punchy
+    keeps the livery's colours and the carbon's blacks.
+    """
+    scene = bpy.context.scene
+    ground = bpy.data.objects["ground"]
+    ground.visible_glossy = False
+    ground.visible_diffuse = False
+    scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.25
+    scene.view_settings.look = "AgX - Punchy"
+    lights = {o.name: o for o in bpy.data.objects if o.type == "LIGHT"}
+    lights["softbox"].data.energy = 1000
+    lights["strip_left"].data.energy = 300
+    lights["strip_right"].data.energy = 260
+
+    def area(name, loc, size, size_y, power):
+        d = bpy.data.lights.new(name, "AREA")
+        d.shape = "RECTANGLE"
+        d.size, d.size_y, d.energy = size, size_y, power
+        o = bpy.data.objects.new(name, d)
+        o.location = loc
+        o.rotation_euler = (Vector((0, 0, 0.4)) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+        scene.collection.objects.link(o)
+
+    # high, so its shadow falls short and close under the car
+    area("car_key", (3.0, -5.5, 8.0), 4.0, 2.5, 3000)
+    area("car_rim", (-7.0, 5.0, 3.5), 7.0, 0.8, 1800)
+
+    # Reflection strips, as in car photography: long glowing panels that only shiny surfaces see (no light,
+    # no shadow, not in the picture), so the paint and the metal carry long, clean highlight lines.
+    def strip(name, loc, rot, length, width, strength):
+        bpy.ops.mesh.primitive_plane_add(size=1, location=loc, rotation=rot)
+        o = bpy.context.active_object
+        o.name = name
+        o.scale = (length, width, 1)
+        mat = bpy.data.materials.new(name)
+        mat.use_nodes = True
+        nt = mat.node_tree
+        nt.nodes.remove(nt.nodes["Principled BSDF"])
+        em = nt.nodes.new("ShaderNodeEmission")
+        em.inputs["Strength"].default_value = strength
+        nt.links.new(em.outputs[0], nt.nodes["Material Output"].inputs["Surface"])
+        o.data.materials.append(mat)
+        o.visible_camera = o.visible_diffuse = o.visible_shadow = False
+        o.visible_transmission = o.visible_volume_scatter = False
+
+    strip("strip_top", (0.0, 0.0, 6.0), (0, 0, 0), 9.0, 0.9, 6.0)
+    strip("strip_side_r", (0.5, -5.5, 3.0), (math.radians(65), 0, 0), 9.0, 0.7, 4.0)
+    strip("strip_side_l", (0.5, 5.5, 3.0), (math.radians(-65), 0, 0), 9.0, 0.7, 4.0)
+
 
 SHOTS = {
     "hero": dict(loc=(7.4, -5.6, 1.05), target=(0.2, 0, 0.4), lens=55),
@@ -1443,6 +2012,7 @@ SHOTS = {
     "wheel_front": dict(loc=(2.55, -2.25, 0.5), target=(1.55, -0.8, 0.34), lens=70),
     "wheel_rear": dict(loc=(-0.7, -2.35, 0.62), target=(-1.85, -0.76, 0.34), lens=60),
     "front_corner": dict(loc=(3.1, 0.05, 0.42), target=(1.55, -0.6, 0.33), lens=40),
+    "front_suspension": dict(loc=(2.95, -1.05, 1.3), target=(1.45, -0.5, 0.42), lens=40),
 }
 
 
@@ -1521,6 +2091,7 @@ def main():
     build_studio(os.path.join(HERE, "assets", "studio_small_09_2k.hdr"))
     build_camera(args.shot)
     configure_render(args.samples, args.scale)
+    product_light()
 
     out = os.path.abspath(args.out) + ".png"
     os.makedirs(os.path.dirname(out), exist_ok=True)

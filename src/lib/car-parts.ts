@@ -47,7 +47,7 @@ export const carSteps: CarStep[] = [
   {
     id: "power-unit",
     title: "Power unit",
-    body: "A 1.6-litre V6 turbo engine (silver), an electric motor (blue) and a battery (green). From 2026 the electric side makes about half of the car’s power, harvested under braking with [[recharge|Recharge]], and the engine runs on sustainable fuel. F1 calls the whole package the [[power-unit|power unit]].",
+    body: "A 1.6-litre V6 turbo engine, an electric motor and a battery. From 2026 the electric side makes about half of the car’s power, harvested under braking with [[recharge|Recharge]], and the engine runs on sustainable fuel. F1 calls the whole package the [[power-unit|power unit]].",
   },
   {
     id: "sidepods",
