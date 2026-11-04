@@ -15,7 +15,7 @@ import { GenerateMeshBVHWorker } from "three-mesh-bvh/worker";
 import { DenoiseMaterial, WebGLPathTracer } from "three-gpu-pathtracer";
 
 /*
-  PROTOTYPE. Path-traces the car once it holds still, so light bounces between the parts
+  Path-traces the car once it holds still, so light bounces between the parts
   and the contact shading is real, then fades that in over the live render. Any pose change
   stops it and the live render takes straight back over.
 

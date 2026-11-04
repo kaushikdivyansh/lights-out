@@ -2,15 +2,15 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useImperativeHandle, useRef, useState, useSyncExternalStore } from "react";
-import { CarFrames, type FramesHandle } from "@/components/car/CarFrames";
-import { CarLabels } from "@/components/car/CarLabels";
+import { CarFrames, type FramesHandle } from "./CarFrames";
+import { CarLabels } from "./CarLabels";
 import { CLIP_FRAMES, FRAMES_PER_STEP, carSteps } from "@/lib/car-parts";
 import type { ModelHandle } from "./CarModel3D";
 
 const CarModel3D = dynamic(() => import("./CarModel3D"), { ssr: false });
 
 /*
-  PROTOTYPE. The 3D car behind the same handle as the frame player, so the scroll
+  The 3D car behind the same handle as the frame player, so the scroll
   story drives either one. Until the model has loaded, the stage shows the current
   step's still frame. With reduced motion it is the frame player itself, which
   then holds each step's still pose.

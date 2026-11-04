@@ -142,7 +142,9 @@ export function CarFrames({ ref }: { ref: React.Ref<FramesHandle> }) {
     clip(stepId, index) {
       const step = carSteps.findIndex((c) => c.id === stepId);
       const pose = frameName(step * FRAMES_PER_STEP);
-      s.want = { name: `${stepId}-${Math.max(0, Math.min(CLIP_FRAMES - 1, index))}`, index: step * FRAMES_PER_STEP, fallback: pose };
+      // the 3D stage takes any point along the clip; the frames have only these
+      const k = Math.max(0, Math.min(CLIP_FRAMES - 1, Math.round(index)));
+      s.want = { name: `${stepId}-${k}`, index: step * FRAMES_PER_STEP, fallback: pose };
       // fetch the rest of this clip ahead of the remaining scroll frames
       s.queue.unshift(...Array.from({ length: CLIP_FRAMES }, (_, k) => `${stepId}-${k}`));
       pump();

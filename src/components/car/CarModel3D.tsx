@@ -31,7 +31,7 @@ import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import type { Tracer } from "./tracer";
 
 /*
-  PROTOTYPE. The car as a live three.js model, posed by the scroll exactly as
+  The car as a live three.js model, posed by the scroll exactly as
   blender/render_frames.py poses it for the frames: the same steps, cameras,
   part offsets, ghosting, flap hinges and brake glow, from public/car/3d/motion.json
   (blender/export_car_glb.py). It draws only when the pose changes, and not at all
