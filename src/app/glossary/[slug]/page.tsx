@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ArrowText } from "@/components/Arrow";
 import { JsonLd } from "@/components/JsonLd";
 import { explainedIn } from "@/lib/chapters";
 import { GLOSSARY_GROUPS, glossary, isTermSlug, type TermSlug } from "@/lib/glossary";
@@ -57,11 +58,9 @@ async function Term({ params }: PageProps<"/glossary/[slug]">) {
         {home && (
           <div className="mt-10 rounded-2xl border border-line bg-surface p-5">
             <p className="label">Learn it properly</p>
-            <Link href={home.href} className="group mt-2 inline-flex items-baseline gap-2 text-lg font-medium">
-              {home.title}
-              <span aria-hidden className="text-ink-3 transition-transform duration-200 group-hover:translate-x-0.5">
-                →
-              </span>
+            {/* padded to a 44px tap target, the padding taken back by the margins so nothing moves */}
+            <Link href={home.href} className="group -mb-2 inline-block py-2 text-lg font-medium">
+              <ArrowText text={home.title} nudge className="text-ink-3" />
             </Link>
           </div>
         )}

@@ -91,7 +91,6 @@ export function ResumeLink({ className }: { className: string }) {
   return (
     <Link href={`/${c.slug}`} className={className}>
       {at ? "Continue with" : "Start with"} {c.title.toLowerCase()}
-      <span aria-hidden>→</span>
     </Link>
   );
 }

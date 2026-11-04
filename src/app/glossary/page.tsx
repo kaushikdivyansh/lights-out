@@ -45,13 +45,8 @@ export default function GlossaryPage() {
                   .filter(([, e]) => e.group === group.key)
                   .map(([slug, e]) => (
                     <li key={slug} className="bg-surface">
-                      <Link href={`/glossary/${slug}`} className="group flex h-full flex-col gap-1.5 p-5 transition-colors hover:bg-surface-2">
-                        <span className="flex items-baseline justify-between gap-3 font-medium">
-                          {e.term}
-                          <span aria-hidden className="text-ink-3 transition-transform duration-200 group-hover:translate-x-0.5">
-                            →
-                          </span>
-                        </span>
+                      <Link href={`/glossary/${slug}`} className="flex h-full flex-col gap-1.5 p-5 transition-colors hover:bg-surface-2">
+                        <span className="font-medium">{e.term}</span>
                         <span className="line-clamp-2 text-sm leading-relaxed text-ink-3">{e.definition}</span>
                       </Link>
                     </li>
