@@ -3,6 +3,7 @@
 import { useEffect, useImperativeHandle, useRef, useState } from "react";
 import { currentTheme, onThemeChange } from "@/components/theme";
 import { CLIP_FRAMES, FRAMES_PER_STEP, carSteps } from "@/lib/car-parts";
+import { SPLIT_SIZES } from "@/lib/media";
 import { CarLabels } from "./CarLabels";
 
 /*
@@ -280,7 +281,7 @@ export function CarFrames({ ref }: { ref: React.Ref<FramesHandle> }) {
             key={theme}
             src={url(theme, "lg", "f000")}
             srcSet={poster(theme)}
-            sizes="(min-width: 1024px) 60vw, 100vw"
+            sizes={SPLIT_SIZES}
             alt=""
             className={`${theme === "light" ? "when-light" : "when-dark"} absolute inset-0 size-full object-contain`}
           />

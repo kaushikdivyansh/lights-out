@@ -7,20 +7,21 @@ import { useEffect, useRef, useState } from "react";
 import { MENU_ITEM, MENU_LABEL, MENU_POPUP, MENU_POSITIONER, menuDot } from "@/components/menu-styles";
 import { RichText } from "@/components/RichText";
 import { CLIP_FRAMES, FRAMES_PER_STEP, carSteps } from "@/lib/car-parts";
+import { SPLIT_MEDIA } from "@/lib/media";
 import { CarFrames, type FramesHandle } from "./CarFrames";
 
 /*
   Scrollytelling: the text steps scroll normally while the car stays pinned
-  beside them (above them on a phone). The step under the reading line is the
+  beside them (above them on a phone held upright). The step under the reading line is the
   active one. The car holds that step's pose while it is read, then plays the
   frames into the next pose over the last part of the step, so scrolling back
   and forth scrubs the car apart and together. Nothing is hijacked: scrolling is
   ordinary page scrolling.
 */
 
-/** The reading line. On a phone the car sits on top, so it is the middle of the space below it. */
+/** The reading line. On an upright phone the car sits on top, so it is the middle of the space below it. */
 function readingLine(stage: HTMLElement | null) {
-  const stacked = window.matchMedia("(max-width: 1023px)").matches;
+  const stacked = !window.matchMedia(SPLIT_MEDIA).matches;
   const bottom = stage?.getBoundingClientRect().bottom ?? 0;
   return stacked ? (bottom + window.innerHeight) / 2 : window.innerHeight / 2;
 }
@@ -151,19 +152,20 @@ export function CarExplorer() {
     return () => cancelAnimationFrame(raf);
   }, [straightMode, step, reduced]);
 
+  // the text column: up to 24rem, and under half the width on a sideways phone so the car gets the rest
   return (
-    <div className="lg:grid lg:grid-cols-[minmax(0,24rem)_1fr] lg:gap-10">
+    <div className="split:grid split:grid-cols-[minmax(0,min(24rem,45%))_1fr] split:gap-10">
       {/* the pinned stage: first in the DOM so it sits on top on a phone */}
       <div
         ref={stageRef}
-        className="sticky top-14 z-10 -mx-4 h-[46svh] border-b border-line bg-bg sm:-mx-6 lg:order-2 lg:mx-0 lg:h-[calc(100svh-3.5rem)] lg:border-b-0"
+        className="sticky top-14 z-10 -mx-4 h-[46svh] border-b border-line bg-bg sm:-mx-6 split:order-2 split:mx-0 split:h-[calc(100svh-3.5rem)] split:border-b-0"
       >
         <CarFrames ref={frames} />
         {/* the step being read, and every part to jump to: the story's index */}
         <Menu.Root modal={false}>
           <Menu.Trigger
             aria-label={`Part ${active + 1} of ${carSteps.length}: ${step.title}. Jump to another part`}
-            className="label tnum absolute bottom-2 left-1 flex h-11 items-center gap-2.5 rounded-full px-3 hover:bg-surface-2 hover:text-ink data-popup-open:bg-surface-2 data-popup-open:text-ink sm:left-3 lg:bottom-5 lg:-left-3"
+            className="label tnum absolute bottom-2 left-1 flex h-11 items-center gap-2.5 rounded-full px-3 hover:bg-surface-2 hover:text-ink data-popup-open:bg-surface-2 data-popup-open:text-ink sm:left-3 split:bottom-5 split:-left-3"
           >
             {String(active + 1).padStart(2, "0")} / {String(carSteps.length).padStart(2, "0")} · {step.title}
             <ChevronUp size={12} className="shrink-0" />
@@ -187,7 +189,7 @@ export function CarExplorer() {
         </Menu.Root>
       </div>
 
-      <ol className="relative lg:order-1">
+      <ol className="relative split:order-1">
         {carSteps.map((s, i) => {
           const on = i === active;
           return (
@@ -212,7 +214,7 @@ export function CarExplorer() {
                     role="group"
                     aria-label="Wing mode"
                     // keep a focused toggle clear of the pinned car on a phone
-                    className="mt-6 inline-flex scroll-mt-[calc(46svh+5rem)] scroll-mb-8 rounded-full border border-line-strong p-0.5 lg:scroll-mt-24"
+                    className="mt-6 inline-flex scroll-mt-[calc(46svh+5rem)] scroll-mb-8 rounded-full border border-line-strong p-0.5 split:scroll-mt-24"
                   >
                     {(
                       [

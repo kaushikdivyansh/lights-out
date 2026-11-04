@@ -152,6 +152,14 @@
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* split: a pinned graphic beside its text, from lg up and on a phone turned sideways (short and wide), where
+   stacking it over the text would leave the text a sliver. Same condition as SPLIT_MEDIA in src/lib/media.ts. */
+@custom-variant split {
+  @media (min-width: 64rem), (orientation: landscape) and (max-height: 32rem) and (min-width: 40rem) {
+    @slot;
+  }
+}
+
 html {
   background: var(--bg);
   -webkit-text-size-adjust: 100%;
