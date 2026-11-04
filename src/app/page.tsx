@@ -25,7 +25,7 @@ export default function Home() {
           </div>
           <div className="max-w-sm lg:pb-2">
             <p className="text-lg leading-relaxed text-pretty text-ink-2">
-              No jargon you aren’t taught first. Small, moving graphics that show you what the commentators are talking
+              Every term is explained before you need it. Small animations show you what the commentators are talking
               about, one idea at a time.
             </p>
             <div className="mt-6 flex flex-col items-start gap-2">
