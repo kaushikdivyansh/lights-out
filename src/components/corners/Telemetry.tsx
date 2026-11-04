@@ -19,14 +19,11 @@ export function SpeedGauge({
   arcRef,
   speedRef,
   gearRef,
-  unit,
   className = "w-28",
 }: {
   arcRef: Ref<SVGPathElement>;
   speedRef: Ref<SVGTextElement>;
   gearRef: Ref<SVGTextElement>;
-  /** Shown under the number, e.g. "km/h". */
-  unit: string;
   className?: string;
 }) {
   return (
@@ -50,7 +47,9 @@ export function SpeedGauge({
         0
       </text>
       <text x="50" y="66" textAnchor="middle" className="fill-ink-3" style={{ font: "500 7px var(--font-geist-mono)", letterSpacing: "0.08em" }}>
-        {unit.toUpperCase()}
+        {/* both units; UNIT_CSS shows the reader's (units.tsx) */}
+        <tspan className="when-kmh">KM/H</tspan>
+        <tspan className="when-mph">MPH</tspan>
       </text>
       <rect x="40" y="70" width="20" height="13" rx="3" fill="var(--surface-2)" />
       <text ref={gearRef} x="50" y="80" textAnchor="middle" className="tnum fill-ink" style={{ font: "600 9px var(--font-geist-mono)" }}>

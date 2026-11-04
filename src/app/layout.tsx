@@ -6,7 +6,7 @@ import Link from "next/link";
 import { LogoLights } from "@/components/LogoLights";
 import { SectionNav } from "@/components/SectionNav";
 import { THEME_SCRIPT, ThemeToggle } from "@/components/theme";
-import { UnitToggle } from "@/components/units";
+import { UNIT_CSS, UNIT_SCRIPT, UnitToggle } from "@/components/units";
 import { RESUME_SCRIPT } from "@/lib/resume";
 import { season } from "@/lib/season";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -80,6 +80,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${saira.variable} h-full`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        {/* shows speeds in a saved mph choice from the first frame (components/units.tsx) */}
+        <script dangerouslySetInnerHTML={{ __html: UNIT_SCRIPT }} />
+        <style dangerouslySetInnerHTML={{ __html: UNIT_CSS }} />
         {/* picks the home page's "Continue with" label before paint (lib/resume.ts) */}
         <script dangerouslySetInnerHTML={{ __html: RESUME_SCRIPT }} />
       </head>
