@@ -2,7 +2,7 @@
 
 import { useEffect, useImperativeHandle, useRef, useState } from "react";
 import { currentTheme, onThemeChange } from "@/components/theme";
-import { CLIP_FRAMES, FRAMES_PER_STEP, FRAMES_VERSION, carSteps } from "@/lib/car-parts";
+import { CLIP_FRAMES, FRAMES_PER_STEP, carSteps } from "@/lib/car-parts";
 import { SPLIT_SIZES } from "@/lib/media";
 import { CarLabels } from "./CarLabels";
 
@@ -41,7 +41,7 @@ export type FramesHandle = {
 };
 
 const frameName = (i: number) => `f${String(i).padStart(3, "0")}`;
-const url = (theme: Theme, size: Size, name: string) => `/car/frames/${theme}/${size}/${name}.webp?v=${FRAMES_VERSION}`;
+const url = (theme: Theme, size: Size, name: string) => `/car/frames/${theme}/${size}/${name}.webp?v=${process.env.FRAMES_VERSION}`;
 const clipFrames = (stepId: string) => Array.from({ length: CLIP_FRAMES }, (_, k) => `${stepId}-${k}`);
 
 const POSES = carSteps.map((_, i) => frameName(i * FRAMES_PER_STEP));
@@ -160,7 +160,8 @@ export function CarFrames({ ref }: { ref: React.Ref<FramesHandle> }) {
   }
 
   /**
-    What to fetch, most needed first: the frames on screen, then the step poses. A reader who
+    What to fetch, most needed first: the frames on screen, the step poses, and every third frame
+    of the stretch ahead, so the first scroll doesn't fall back to the next pose. A reader who
     never scrolls stops there. Once they scroll: the wing clips and frames of the steps around
     them, then every third frame of the rest, onwards from where they are. The frames between
     those are only fetched around the reader, and not at all on a slow connection. With reduced
@@ -169,11 +170,13 @@ export function CarFrames({ ref }: { ref: React.Ref<FramesHandle> }) {
   function* candidates() {
     yield* wanted();
     yield* POSES;
-    if (!s.scrolled) return;
+    const still = matchMedia(REDUCED_MOTION).matches;
     const step = s.want.clip ? carSteps.findIndex((c) => c.id === s.want.clip) : Math.floor(s.want.index / FRAMES_PER_STEP);
+    if (!still && step < carSteps.length - 1) yield* stretch(step, true);
+    if (!s.scrolled) return;
     const near = [step, step + 1, step - 1];
     for (const i of near) if (carSteps[i]?.aeroToggle) yield* clipFrames(carSteps[i].id);
-    if (matchMedia(REDUCED_MOTION).matches) return;
+    if (still) return;
     for (const g of near) if (g >= 0 && g < carSteps.length - 1) yield* stretch(g, s.thin);
     if (s.thin) return;
     const here = step * FRAMES_PER_STEP;

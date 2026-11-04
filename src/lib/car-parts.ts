@@ -19,8 +19,6 @@ export type CarStep = {
 export const FRAMES_PER_STEP = 30;
 /** Frames in each wing clip, from Corner Mode to Straight Mode (CLIP_FRAMES). */
 export const CLIP_FRAMES = 8;
-/** Part of every frame's URL. Browsers keep the frames for a year (next.config.ts), so bump this after a re-render. */
-export const FRAMES_VERSION = 1;
 
 const { car } = season;
 
