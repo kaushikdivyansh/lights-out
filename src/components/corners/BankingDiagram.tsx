@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useMotionValueEvent, useReducedMotion, useSpring } from "motion/react";
 import { useEffect, useId, useState } from "react";
 
@@ -60,12 +61,16 @@ export function BankingDiagram() {
           ))}
         </defs>
 
-        <text x="-222" y="-158" className="fill-ink-3" style={{ ...labelFont, letterSpacing: "0.08em" }}>
-          ← INSIDE OF CORNER
+        {/* 12-unit icons, whose drawn arrow is inset 2.5 each side: their tips land on ±222, the labels'
+            edges, and they centre on the capitals (baseline −158, cap height 7) */}
+        <ArrowLeft x={-224.5} y={-167.5} size={12} className="text-ink-3" />
+        <text x="-210" y="-158" className="fill-ink-3" style={{ ...labelFont, letterSpacing: "0.08em" }}>
+          INSIDE OF CORNER
         </text>
-        <text x="222" y="-158" textAnchor="end" className="fill-ink-3" style={{ ...labelFont, letterSpacing: "0.08em" }}>
-          OUTSIDE →
+        <text x="210" y="-158" textAnchor="end" className="fill-ink-3" style={{ ...labelFont, letterSpacing: "0.08em" }}>
+          OUTSIDE
         </text>
+        <ArrowRight x={212.5} y={-167.5} size={12} className="text-ink-3" />
 
         <g transform={`rotate(${-deg})`}>
           {/* road surface, as seen from behind the car */}

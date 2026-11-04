@@ -25,7 +25,7 @@ export default function Home() {
             <div className="mt-6 flex flex-col items-start gap-2">
               {/* "Start with your first race", or once someone has begun, "Continue with" where they left off. Its
                   label settles after load, so the link below sits on its own line and never moves with it. */}
-              <ResumeLink className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-bg transition-transform duration-150 ease-out active:scale-[0.97]" />
+              <ResumeLink className="inline-flex h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-bg transition-transform duration-150 ease-out active:scale-[0.97]" />
               <Link href={`/${NEW_RULES.slug}`} className="inline-flex h-11 items-center text-sm text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">
                 Watched F1 before? {NEW_RULES.title}
               </Link>
@@ -71,15 +71,10 @@ export default function Home() {
               <ol className={`cells grid sm:grid-cols-2 ${list.length === 4 ? "lg:grid-cols-4" : list.length === 3 ? "lg:grid-cols-3" : ""}`}>
                 {list.map((c) => (
                   <li key={c.slug} className="bg-surface">
-                    <Link href={`/${c.slug}`} className="group flex h-full flex-col p-5 transition-colors hover:bg-surface-2">
+                    <Link href={`/${c.slug}`} className="flex h-full flex-col p-5 transition-colors hover:bg-surface-2">
                       <span className="flex h-4 items-center justify-between gap-3">
                         <span className="label tnum">{c.number}</span>
-                        <span className="flex items-center gap-3">
-                          <ReadMark slug={c.slug} />
-                          <span aria-hidden className="text-ink-3 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-ink">
-                            →
-                          </span>
-                        </span>
+                        <ReadMark slug={c.slug} />
                       </span>
                       <span className="mt-10 text-xl font-semibold tracking-[-0.02em]">{c.title}</span>
                       <span className="mt-2 text-sm leading-relaxed text-pretty text-ink-3">{c.blurb}</span>

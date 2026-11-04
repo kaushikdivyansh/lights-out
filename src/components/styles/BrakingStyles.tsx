@@ -9,6 +9,8 @@
   Steering is drawn in blue, not green: green means throttle everywhere else on the site.
 */
 
+import { ArrowText } from "@/components/Arrow";
+
 type Trace = { name: string; note: string; brake: (x: number) => number; steer: (x: number) => number };
 
 const ramp = (a: number, b: number, x: number) => Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -62,7 +64,9 @@ export function BrakingStyles() {
                 <span className="flex items-center gap-1.5">
                   <span aria-hidden className="h-1 w-4 rounded-full bg-steer" /> steering
                 </span>
-                <span className="ml-auto whitespace-nowrap">into the corner →</span>
+                <span className="ml-auto whitespace-nowrap">
+                  <ArrowText text="into the corner" />
+                </span>
               </figcaption>
             </figure>
             {/* one quarter of the grip circle (the only part these paths use): down is braking, across is turning */}

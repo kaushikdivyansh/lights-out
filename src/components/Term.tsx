@@ -109,12 +109,12 @@ export function Term({ slug, children }: { slug: TermSlug; children?: ReactNode 
           >
             <span className="block font-medium text-ink">{entry.term}</span>
             <span className="mt-1 block text-pretty">{entry.definition}</span>
+            {/* 44px tall to tap; the negative margins keep the popover the size it was */}
             <Link
               href={`/glossary/${slug}`}
-              className="mt-1 inline-flex min-h-8 items-center gap-1 text-xs font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
+              className="-mt-0.5 -mb-1.5 inline-flex min-h-11 items-center text-xs font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
             >
               More about {entry.term}
-              <span aria-hidden>→</span>
             </Link>
           </motion.span>
         )}

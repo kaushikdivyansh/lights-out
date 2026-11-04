@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { NEW_RULES, nextChapter, previousChapter } from "@/lib/chapters";
+import { ArrowText } from "./Arrow";
 import { ChapterProgress } from "./progress";
 
 const LINK = "inline-block py-3 text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink";
@@ -14,11 +15,9 @@ export function ChapterFooter({ slug }: { slug: string }) {
       {next ? (
         <>
           <p className="label">Up next · Chapter {next.number}</p>
-          <Link href={`/${next.slug}`} className="group mt-3 inline-flex items-baseline gap-2 font-display text-2xl font-semibold tracking-[-0.01em]">
-            {next.title}
-            <span aria-hidden className="text-ink-3 transition-transform duration-200 group-hover:translate-x-0.5">
-              →
-            </span>
+          {/* padded to a 44px tap target, the padding taken back by the margins so nothing moves */}
+          <Link href={`/${next.slug}`} className="group mt-1.5 -mb-1.5 inline-block py-1.5 font-display text-2xl font-semibold tracking-[-0.01em]">
+            <ArrowText text={next.title} weight={2.5} nudge className="text-ink-3" />
           </Link>
           <p className="mt-2 max-w-xl leading-relaxed text-pretty text-ink-2">{next.blurb}</p>
         </>
@@ -34,8 +33,8 @@ export function ChapterFooter({ slug }: { slug: string }) {
       )}
       <p className="mt-6 flex flex-wrap gap-x-5 text-sm">
         {prev && (
-          <Link href={`/${prev.slug}`} className={LINK}>
-            <span aria-hidden>← </span>Chapter {prev.number}: {prev.title}
+          <Link href={`/${prev.slug}`} className={`group ${LINK}`}>
+            <ArrowText dir="left" text={`Chapter ${prev.number}: ${prev.title}`} nudge />
           </Link>
         )}
         <Link href="/" className={LINK}>

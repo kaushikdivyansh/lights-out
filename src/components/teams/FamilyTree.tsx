@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Arrow } from "@/components/Arrow";
 import { season } from "@/lib/season";
 import { grid } from "@/lib/teams";
 
@@ -104,11 +105,7 @@ export function FamilyTree() {
         <ol className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-2 text-sm">
           {team.lineage.map((e, i) => (
             <li key={e.name + e.from} className="flex items-center gap-2">
-              {i > 0 && (
-                <span aria-hidden className="text-ink-3">
-                  →
-                </span>
-              )}
+              {i > 0 && <Arrow className="text-ink-3" />}
               <span className="rounded-full border border-line px-2.5 py-1">
                 {e.name} <span className="text-ink-3 tnum">{e.from === e.to ? e.from : `${e.from}–${e.to === LAST ? "" : e.to}`}</span>
               </span>
