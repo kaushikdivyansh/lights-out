@@ -22,8 +22,9 @@ export function RoundPicker({ rounds, value, onChange }: { rounds: Track[]; valu
         className="flex h-11 min-w-0 flex-1 items-center gap-3 rounded-full border border-line-strong bg-surface px-4 text-left text-base transition-colors hover:bg-surface-2 data-popup-open:bg-surface-2"
       >
         <Select.Value className="min-w-0 truncate" />
-        <span className="label tnum ml-auto shrink-0">{raceDay(t.date)}</span>
-        <Select.Icon className="shrink-0 text-ink-3">
+        {/* a phone needs the room for the name ("20. São Pa…" otherwise); the explorer's stats show the date below */}
+        <span className="label tnum ml-auto shrink-0 max-sm:hidden">{raceDay(t.date)}</span>
+        <Select.Icon className="shrink-0 text-ink-3 max-sm:ml-auto">
           <ChevronDown size={12} className="block" />
         </Select.Icon>
       </Select.Trigger>

@@ -183,6 +183,16 @@ body {
   border-radius: 12px;
 }
 
+/* A link stretched over its whole row by an ::after (the corners list) rings the row it activates, not just its text. */
+.row-link:focus-visible {
+  outline: none;
+}
+.row-link:focus-visible::after {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
 /* A row in a dropdown (menu-styles.ts) shows keyboard focus as its highlight, so it needs no ring too. */
 .menu-item:focus-visible {
   outline: none;

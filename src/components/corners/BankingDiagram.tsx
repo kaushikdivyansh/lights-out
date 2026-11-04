@@ -123,7 +123,8 @@ export function BankingDiagram() {
             step={1}
             value={target}
             onChange={(e) => setTarget(Number(e.target.value))}
-            className="h-6 w-full cursor-pointer accent-[var(--ink)]"
+            // 44px tall to grab with a thumb, like the site's other sliders; the negative margin keeps the spacing of a 24px one
+            className="-my-2.5 h-11 w-full cursor-pointer accent-[var(--ink)]"
           />
           <div className="flex flex-wrap gap-1.5">
             {PRESETS.map((p) => (

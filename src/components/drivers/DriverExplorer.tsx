@@ -36,7 +36,9 @@ export function DriverExplorer() {
   ];
 
   return (
-    <div className="grid overflow-hidden rounded-2xl border border-line bg-surface lg:grid-cols-[22rem_1fr]">
+    // Side by side only from 72rem: from 64rem the chapter puts this beside its text, and until the page reaches its
+    // full width that column leaves the profile too narrow for its stats ("2019" was cut to "201").
+    <div className="grid overflow-hidden rounded-2xl border border-line bg-surface min-[72rem]:grid-cols-[22rem_1fr]">
       {/* two per row, so each team's pair sits side by side */}
       <div role="group" aria-label="Drivers" className="grid grid-cols-2 content-start gap-1 p-3">
         {drivers.map((x) => {
@@ -61,7 +63,7 @@ export function DriverExplorer() {
       </div>
 
       {/* min height fits the longest profile, so switching drivers doesn't move the page */}
-      <div className="relative min-h-[28rem] overflow-hidden border-t border-line p-5 lg:border-t-0 lg:border-l">
+      <div className="relative min-h-[28rem] overflow-hidden border-t border-line p-5 min-[72rem]:border-t-0 min-[72rem]:border-l">
         <p className="sr-only" aria-live="polite">
           {d.name}
         </p>
