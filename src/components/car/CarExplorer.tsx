@@ -4,7 +4,8 @@ import { useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { RichText } from "@/components/RichText";
 import { CLIP_FRAMES, FRAMES_PER_STEP, carSteps } from "@/lib/car-parts";
-import { CarFrames, type FramesHandle } from "./CarFrames";
+import type { FramesHandle } from "./CarFrames";
+import { Stage3D } from "./Stage3D";
 
 /*
   Scrollytelling: the text steps scroll normally while the car stays pinned
@@ -116,7 +117,8 @@ export function CarExplorer() {
     if (from === target) return;
     const show = (v: number) => {
       clipValue.current = v;
-      if (scrollFrame.current.atPose) frames.current?.clip(step.id, Math.round(v * (CLIP_FRAMES - 1)));
+      // the frames had eight positions; the model can show any point between
+      if (scrollFrame.current.atPose) frames.current?.clip(step.id, v * (CLIP_FRAMES - 1));
       if (v === 0) frames.current?.frame(scrollFrame.current.index);
     };
     if (reduced) {
@@ -142,7 +144,7 @@ export function CarExplorer() {
         ref={stageRef}
         className="sticky top-14 z-10 -mx-4 h-[46svh] border-b border-line bg-bg sm:-mx-6 lg:order-2 lg:mx-0 lg:h-[calc(100svh-3.5rem)] lg:border-b-0"
       >
-        <CarFrames ref={frames} />
+        <Stage3D ref={frames} />
         <p className="label pointer-events-none absolute bottom-3 left-4 sm:left-6 lg:left-0" aria-hidden>
           {String(active + 1).padStart(2, "0")} / {String(carSteps.length).padStart(2, "0")} · {step.title}
         </p>
