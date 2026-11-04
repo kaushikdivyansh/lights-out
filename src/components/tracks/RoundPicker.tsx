@@ -2,7 +2,6 @@
 
 import { Select } from "@base-ui/react/select";
 import { ChevronDown } from "lucide-react";
-import { ICON_STROKE } from "@/components/icon";
 import { MENU_ITEM, MENU_LABEL, MENU_POPUP, MENU_POSITIONER, menuDot } from "@/components/menu-styles";
 import { isRun, raceDay } from "@/lib/calendar";
 import type { Track } from "@/lib/tracks";
@@ -25,7 +24,7 @@ export function RoundPicker({ rounds, value, onChange }: { rounds: Track[]; valu
         <Select.Value className="min-w-0 truncate" />
         <span className="label tnum ml-auto shrink-0">{raceDay(t.date)}</span>
         <Select.Icon className="shrink-0 text-ink-3">
-          <ChevronDown size={12} {...ICON_STROKE} className="block" />
+          <ChevronDown size={12} className="block" />
         </Select.Icon>
       </Select.Trigger>
       <Select.Portal>

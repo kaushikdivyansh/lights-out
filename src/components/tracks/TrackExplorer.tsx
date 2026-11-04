@@ -4,7 +4,6 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { ICON_STROKE } from "@/components/icon";
 import { CALENDAR_AS_OF, isRun, raceDay } from "@/lib/calendar";
 import { isLevel, roundClimb, tracks } from "@/lib/tracks";
 import { RoundPicker } from "./RoundPicker";
@@ -87,7 +86,7 @@ export function TrackExplorer() {
           aria-label="Previous round"
           className="grid size-11 shrink-0 place-items-center rounded-full border border-line-strong text-ink-2 transition-colors duration-150 hover:text-ink"
         >
-          <ChevronLeft size={18} {...ICON_STROKE} />
+          <ChevronLeft size={18} />
         </button>
         <RoundPicker rounds={tracks} value={i} onChange={show} />
         <button
@@ -96,7 +95,7 @@ export function TrackExplorer() {
           aria-label="Next round"
           className="grid size-11 shrink-0 place-items-center rounded-full border border-line-strong text-ink-2 transition-colors duration-150 hover:text-ink"
         >
-          <ChevronRight size={18} {...ICON_STROKE} />
+          <ChevronRight size={18} />
         </button>
       </div>
 

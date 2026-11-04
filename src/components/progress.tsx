@@ -4,7 +4,6 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { chapters, getChapter, type Chapter } from "@/lib/chapters";
-import { ICON_STROKE } from "./icon";
 
 /*
   How far the reader has got: the chapters they've finished (scrolled to the end of) and the last one they opened.
@@ -102,7 +101,7 @@ export function ReadMark({ slug }: { slug: string }) {
   if (!useProgress()?.read.includes(slug)) return null;
   return (
     <span className="label flex items-center gap-1.5">
-      <Check size={10} {...ICON_STROKE} />
+      <Check size={10} />
       Read
     </span>
   );

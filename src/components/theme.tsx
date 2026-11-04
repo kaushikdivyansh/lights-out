@@ -7,7 +7,6 @@
 */
 
 import { Moon, Sun } from "lucide-react";
-import { ICON_STROKE } from "./icon";
 
 const KEY = "lights-out:theme";
 
@@ -53,9 +52,9 @@ export function ThemeToggle() {
       className="relative grid size-8 shrink-0 place-items-center rounded-full border border-line-strong text-ink-2 transition-[color,transform] duration-150 before:absolute before:-inset-1.5 before:content-[''] hover:text-ink active:scale-[0.94]"
     >
       {/* sun: shown in light mode */}
-      <Sun size={14} {...ICON_STROKE} className="when-light" />
+      <Sun size={14} className="when-light" />
       {/* moon: shown in dark mode */}
-      <Moon size={14} {...ICON_STROKE} className="when-dark" />
+      <Moon size={14} className="when-dark" />
     </button>
   );
 }

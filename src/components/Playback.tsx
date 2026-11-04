@@ -3,7 +3,6 @@
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { ICON_STROKE } from "./icon";
 
 /*
   One clock and one button for every animation on the site.
@@ -109,9 +108,11 @@ export function PlayButton({ playing, ended = false, onClick, labels }: { playin
 }
 
 // Play and pause are solid shapes, so no line: drawn round them it made play a blob and closed the gap
-// between the pause bars at this size. Lucide's play already has rounded corners.
+// between the pause bars at this size. Lucide's play already has rounded corners. Play sits half a pixel
+// right: Lucide draws it left of centre (its weight 0.76px left at 11px), and a triangle centred
+// exactly looks left-heavy anyway.
 function PlayIcon() {
-  return <Play size={11} strokeWidth={0} fill="currentColor" />;
+  return <Play size={11} strokeWidth={0} fill="currentColor" className="translate-x-[0.5px]" />;
 }
 
 function PauseIcon() {
@@ -119,5 +120,5 @@ function PauseIcon() {
 }
 
 function ReplayIcon() {
-  return <RotateCcw size={10} {...ICON_STROKE} />;
+  return <RotateCcw size={10} />;
 }

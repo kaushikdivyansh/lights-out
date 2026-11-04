@@ -5,7 +5,6 @@ import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ICON_STROKE } from "@/components/icon";
 import { MENU_ITEM, MENU_LABEL, MENU_POPUP, MENU_POSITIONER, menuDot } from "@/components/menu-styles";
 import { chapters } from "@/lib/chapters";
 import { useProgress } from "./progress";
@@ -94,7 +93,7 @@ export function SectionNav() {
         >
           <span className="label tnum shrink-0">{chapter.number}</span>
           <span className="min-w-0 truncate font-medium">{current ? current.title : chapter.title}</span>
-          <ChevronDown size={12} {...ICON_STROKE} className="shrink-0 text-ink-3" />
+          <ChevronDown size={12} className="shrink-0 text-ink-3" />
         </Menu.Trigger>
         <Menu.Portal>
           <Menu.Positioner sideOffset={8} align="start" collisionPadding={12} className={MENU_POSITIONER}>
