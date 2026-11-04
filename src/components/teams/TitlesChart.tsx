@@ -75,17 +75,19 @@ export function TitlesChart() {
               className="grid min-h-8 grid-cols-[6.5rem_1fr_3rem] items-center gap-3 sm:grid-cols-[8.5rem_1fr_7.5rem]"
             >
               <span className="truncate text-sm text-ink-2">{r.team.name}</span>
-              <span aria-hidden className="relative flex h-3 overflow-hidden rounded-[3px]">
-                {/* bars grow from the left: scaleX on a full-width strip, so only transform animates */}
+              <span aria-hidden className="relative flex h-3">
+                {/* bars grow from the left by clipping a full-width strip. Unlike scaleX this keeps the rounded right
+                    end round, and clip-path is still cheap to animate (no layout) */}
                 <span
-                  className="absolute inset-y-0 left-0 w-full origin-left transition-transform duration-300 ease-out motion-reduce:transition-none"
-                  style={{ transform: `scaleX(${max ? total / max : 0})` }}
+                  className="absolute inset-y-0 left-0 w-full transition-[clip-path] duration-300 ease-out motion-reduce:transition-none"
+                  style={{ clipPath: `inset(0 ${max ? 100 - (total / max) * 100 : 100}% 0 0 round 3px)` }}
                 >
                   <span className="absolute inset-y-0 left-0 opacity-35" style={{ width: "100%", background: r.team.color }} />
                   <span
                     className="absolute inset-y-0 left-0"
                     style={{
-                      width: total ? `${(r.now / total) * 100}%` : 0,
+                      // a share of the whole track, since the strip is clipped rather than scaled
+                      width: max ? `${(r.now / max) * 100}%` : 0,
                       background: r.team.color,
                     }}
                   />

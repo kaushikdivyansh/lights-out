@@ -46,8 +46,9 @@ const facts: Record<string, DriverFacts> = {
   "Arvid Lindblad": { number: 41, nationality: "British", born: "2007-08-08", debut: 2026, titles: [], wins: 0, knownFor: "The youngest driver on the grid, and the youngest Formula 2 race winner ever." },
   "Fernando Alonso": { number: 14, nationality: "Spanish", born: "1981-07-29", debut: 2001, titles: [2005, 2006], wins: 32, knownFor: "Champion in 2005 and 2006, and the oldest driver on the grid." },
   "Lance Stroll": { number: 18, nationality: "Canadian", born: "1998-10-29", debut: 2017, titles: [], wins: 0, knownFor: "His father, Lawrence Stroll, owns the Aston Martin team." },
-  "Esteban Ocon": { number: 31, nationality: "French", born: "1996-09-17", debut: 2016, titles: [], wins: 1, knownFor: "Won the 2021 Hungarian Grand Prix for Alpine." },
   "Oliver Bearman": { number: 87, nationality: "British", born: "2005-05-08", debut: 2024, titles: [], wins: 0, knownFor: "Made his debut aged 18, standing in for Carlos Sainz at Ferrari." },
+  // number 50 is his own pick (born 05/05/2005); the FIA entry list for São Paulo makes it official
+  "Rafael Câmara": { number: 50, nationality: "Brazilian", born: "2005-05-05", debut: 2026, titles: [], wins: 0, knownFor: "The 2025 Formula 3 champion, called up early when Haas dropped Esteban Ocon." },
   "Nico Hülkenberg": { number: 27, nationality: "German", born: "1987-08-19", debut: 2010, titles: [], wins: 0, knownFor: "Waited a record 239 starts for his first podium, at Silverstone in 2025." },
   "Gabriel Bortoleto": { number: 5, nationality: "Brazilian", born: "2004-10-14", debut: 2025, titles: [], wins: 0, knownFor: "Won Formula 3 in 2023 and Formula 2 in 2024, back to back." },
   "Pierre Gasly": { number: 10, nationality: "French", born: "1996-02-07", debut: 2017, titles: [], wins: 1, knownFor: "Won the 2020 Italian Grand Prix for AlphaTauri." },

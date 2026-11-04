@@ -122,7 +122,9 @@ export const season = {
     { slug: "williams", name: "Williams", powerUnit: "Mercedes", drivers: ["Alex Albon", "Carlos Sainz"], principal: "James Vowles" },
     { slug: "racing-bulls", name: "Racing Bulls", powerUnit: "Red Bull Ford", drivers: ["Liam Lawson", "Arvid Lindblad"], principal: "Alan Permane" },
     { slug: "aston-martin", name: "Aston Martin", powerUnit: "Honda", drivers: ["Fernando Alonso", "Lance Stroll"], principal: "Adrian Newey" },
-    { slug: "haas", name: "Haas", powerUnit: "Ferrari", drivers: ["Esteban Ocon", "Oliver Bearman"], principal: "Ayao Komatsu" },
+    // Haas dropped Esteban Ocon for the rest of 2026 after the Mexico City GP weekend, where Ryo Hirakawa stood in.
+    // Câmara, already signed for 2027, takes the seat from São Paulo; Haas has named him for that race so far.
+    { slug: "haas", name: "Haas", powerUnit: "Ferrari", drivers: ["Oliver Bearman", "Rafael Câmara"], principal: "Ayao Komatsu" },
     { slug: "audi", name: "Audi", powerUnit: "Audi", drivers: ["Nico Hülkenberg", "Gabriel Bortoleto"], principal: "Mattia Binotto" },
     { slug: "alpine", name: "Alpine", powerUnit: "Mercedes", drivers: ["Pierre Gasly", "Franco Colapinto"], principal: "Flavio Briatore (executive advisor)" },
     { slug: "cadillac", name: "Cadillac", powerUnit: "Ferrari", drivers: ["Sergio Pérez", "Valtteri Bottas"], principal: "Marcin Budkowski" },
