@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { TYRE_COLOR } from "./TyreIcon";
+import { Range } from "@/components/Range";
 
 /*
   When should a team switch tyres in the rain? Each tyre type is fastest in a
@@ -92,16 +93,15 @@ export function CrossoverChart() {
           </label>
           <span className="label">{word}</span>
         </div>
-        <input
+        <Range
           id={`${id}-wet`}
-          type="range"
           min={0}
           max={1}
           step={0.01}
           value={wet}
           onChange={(e) => setWet(Number(e.target.value))}
           aria-valuetext={`${word}: ${best.name} are fastest`}
-          className="h-11 w-full cursor-pointer accent-[var(--ink)]"
+          className="h-11 w-full"
         />
         <p className="flex items-center gap-2 text-sm" aria-live="polite">
           <span className="size-2.5 rounded-full" style={{ background: best.color }} />

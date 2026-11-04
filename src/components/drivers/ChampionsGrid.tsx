@@ -29,7 +29,7 @@ export function ChampionsGrid() {
                 type="button"
                 aria-pressed={on}
                 onClick={() => setPicked(on ? null : g.driver)}
-                className={`relative flex h-8 items-center gap-2 rounded-full border px-3 text-xs font-medium transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] ${
+                className={`relative flex h-8 items-center gap-2 rounded-full border px-3 text-xs font-medium transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.97] before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] ${
                   on ? "border-ink bg-ink text-bg" : "border-line-strong text-ink-2 hover:text-ink"
                 }`}
               >

@@ -1,6 +1,7 @@
 "use client";
 
-import { type ReactNode, useSyncExternalStore } from "react";
+import { type ReactNode, useRef, useSyncExternalStore } from "react";
+import { withoutTransition } from "./Segmented";
 
 /*
   The viewer's speed unit, shared by every graphic on the page and remembered
@@ -24,15 +25,19 @@ const listeners = new Set<() => void>();
 export const UNIT_SCRIPT = `(function(){try{if(localStorage.getItem("${KEY}")==="mph")document.documentElement.dataset.speedUnit="mph"}catch(e){}})()`;
 
 /**
- * Inline in <head>: shows the reader's unit (.when-kmh / .when-mph) and presses the matching toggle button.
- * Unlayered, so the pressed colours beat Tailwind's hover colour.
+ * Inline in <head>: shows the reader's unit (.when-kmh / .when-mph) and puts the toggle's pill under it.
+ *
+ * The pill can't be measured before the page's script runs, so it is worked out here instead: every character of
+ * Geist Mono (and of its fallback, see globals.css) is 0.6em wide, so each option is its 10px padding either side
+ * plus 0.6em a character, "km/h" 2.4em and "mph" 1.8em, all inside the group's 2px padding. The em is the pill's
+ * own font size, the options' 11px.
  */
 export const UNIT_CSS =
   ".when-mph{display:none}" +
   ':root[data-speed-unit="mph"] .when-mph{display:inline}' +
   ':root[data-speed-unit="mph"] .when-kmh{display:none}' +
-  ':root:not([data-speed-unit="mph"]) [data-unit-option="kmh"],' +
-  ':root[data-speed-unit="mph"] [data-unit-option="mph"]{background:var(--ink);color:var(--bg)}';
+  "[data-unit-pill]{clip-path:inset(2px calc(22px + 1.8em) 2px 2px round 9999px)}" +
+  ':root[data-speed-unit="mph"] [data-unit-pill]{clip-path:inset(2px 2px 2px calc(22px + 2.4em) round 9999px)}';
 
 function mark(unit: SpeedUnit) {
   if (unit === "mph") document.documentElement.dataset.speedUnit = "mph";
@@ -125,26 +130,46 @@ const OPTIONS: { key: SpeedUnit; label: string }[] = [
   { key: "mph", label: "mph" },
 ];
 
-/** Which button looks pressed is decided in CSS ([data-unit-option] in UNIT_CSS), so it's right before hydration. */
+const OPTION =
+  "relative rounded-full px-2.5 py-1 font-mono text-[11px] font-medium before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-['']";
+
+/**
+ * Where the pill sits is decided in CSS ([data-unit-pill] in UNIT_CSS), so it's right before hydration, and slides
+ * when the unit changes. Like Segmented, the pill is a light-on-dark copy of the labels clipped to the chosen one.
+ * The options keep their own widths, so the header gives the section title every pixel it can.
+ */
 export function UnitToggle() {
   const unit = useSpeedUnit();
+  const pill = useRef<HTMLDivElement>(null);
   return (
-    <div role="group" aria-label="Speed units" className="flex rounded-full border border-line-strong p-0.5">
-      {OPTIONS.map((o) => {
-        const on = unit === o.key;
-        return (
-          <button
-            key={o.key}
-            type="button"
-            aria-pressed={on}
-            data-unit-option={o.key}
-            onClick={() => setSpeedUnit(o.key)}
-            className="relative rounded-full px-2.5 py-1 font-mono text-[11px] font-medium text-ink-2 transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-[''] hover:text-ink"
-          >
+    <div role="group" aria-label="Speed units" className="relative flex rounded-full border border-line-strong p-0.5">
+      {OPTIONS.map((o) => (
+        <button
+          key={o.key}
+          type="button"
+          aria-pressed={unit === o.key}
+          onClick={(e) => {
+            // from the keyboard the pill moves at once, as in Segmented
+            if (e.detail === 0 && pill.current) withoutTransition(pill.current, () => setSpeedUnit(o.key));
+            else setSpeedUnit(o.key);
+          }}
+          className={`${OPTION} text-ink-2 transition-colors duration-150 hover:text-ink`}
+        >
+          {o.label}
+        </button>
+      ))}
+      <div
+        ref={pill}
+        data-unit-pill
+        aria-hidden
+        className="pointer-events-none absolute inset-0 flex rounded-full bg-ink p-0.5 font-mono text-[11px] text-bg select-none motion-safe:transition-[clip-path] motion-safe:duration-200 motion-safe:ease-in-out"
+      >
+        {OPTIONS.map((o) => (
+          <span key={o.key} className={`${OPTION} before:hidden`}>
             {o.label}
-          </button>
-        );
-      })}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }

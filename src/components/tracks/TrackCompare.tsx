@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { isLevel, roundClimb, tracks, type Track } from "@/lib/tracks";
+import { Segmented } from "@/components/Segmented";
 
 const MEASURES = {
   length: { label: "Lap length", value: (t: Track) => t.lengthKm, show: (t: Track) => `${t.lengthKm.toFixed(2)} km` },
@@ -20,21 +21,13 @@ export function TrackCompare() {
   return (
     <div className="overflow-hidden rounded-2xl border border-line bg-surface">
       <div className="border-b border-line p-3">
-        <div role="group" aria-label="Compare by" className="flex w-fit rounded-full border border-line-strong p-0.5">
-          {(Object.keys(MEASURES) as Measure[]).map((k) => (
-            <button
-              key={k}
-              type="button"
-              aria-pressed={measure === k}
-              onClick={() => setMeasure(k)}
-              className={`relative rounded-full px-3.5 py-1 text-xs font-medium transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-[''] ${
-                measure === k ? "bg-ink text-bg" : "text-ink-2 hover:text-ink"
-              }`}
-            >
-              {MEASURES[k].label}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label="Compare by"
+          value={measure}
+          onChange={setMeasure}
+          options={(Object.keys(MEASURES) as Measure[]).map((k) => ({ value: k, label: MEASURES[k].label }))}
+          itemClassName="px-3.5"
+        />
       </div>
       <ol aria-label={`Tracks by ${m.label.toLowerCase()}`} className="flex flex-col gap-1.5 p-4">
         {sorted.map((t) => (

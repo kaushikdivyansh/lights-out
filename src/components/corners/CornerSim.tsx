@@ -8,6 +8,7 @@ import { RichText } from "@/components/RichText";
 import { convertSpeed, pageSpeedUnit, useSpeedUnit } from "@/components/units";
 import { CAR_LENGTH, Car, CarGhost } from "./Car";
 import { AeroLight, GAUGE_MAX_KMH, G_CIRCLE_MAX, GCircle, Pedals, SpeedGauge } from "./Telemetry";
+import { Segmented } from "@/components/Segmented";
 
 export const PHASE_COLOR: Record<Phase, string> = {
   brake: "var(--brake)",
@@ -450,23 +451,15 @@ export function CornerSim({ data, variant = "card", steps, label }: Props) {
         <div className="relative">
           {figure}
           {minimap}
-          <div role="group" aria-label="Camera" className="absolute top-3 right-3 flex rounded-full border border-line-strong bg-bg/70 p-0.5 backdrop-blur">
-            {MODES.map((m) => {
-              const on = mode === m.key;
-              return (
-                <button
-                  key={m.key}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setMode(m.key)}
-                  className={`relative rounded-full px-2.5 py-1 text-xs font-medium transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-[''] ${
-                    on ? "bg-ink text-bg" : "text-ink-2 hover:text-ink"
-                  }`}
-                >
-                  {m.label}
-                </button>
-              );
-            })}
+          <div className="absolute top-3 right-3">
+            <Segmented
+              label="Camera"
+              value={mode}
+              onChange={setMode}
+              options={MODES.map((m) => ({ value: m.key, label: m.label }))}
+              className="bg-bg/70 backdrop-blur"
+              itemClassName="px-2.5"
+            />
           </div>
         </div>
 
@@ -522,7 +515,7 @@ export function CornerSim({ data, variant = "card", steps, label }: Props) {
                   type="button"
                   onClick={() => seek(step.key)}
                   aria-current={on ? "step" : undefined}
-                  className={`w-full rounded-xl border px-4 py-3.5 text-left transition-colors duration-200 ${
+                  className={`w-full rounded-xl border px-4 py-3.5 text-left transition-[color,background-color,border-color,transform] duration-200 active:scale-[0.99] ${
                     on ? "border-line-strong bg-surface-2" : "border-transparent hover:bg-surface"
                   }`}
                 >

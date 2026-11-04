@@ -3,6 +3,8 @@
 import { useId, useState } from "react";
 import { COMPOUNDS, type Compound, PIT_LOSS_S, RACE_LAPS, runRace, type Stint, stintsFrom } from "@/lib/tyres";
 import { TYRE_COLOR, TyreIcon } from "./TyreIcon";
+import { Segmented } from "@/components/Segmented";
+import { Range } from "@/components/Range";
 
 /*
   Plan a race: pick the tyres for each stint and the lap you pit. The chart
@@ -75,21 +77,15 @@ export function StintSimulator({ best: BEST }: { best: { stints: Stint[]; total:
   return (
     <div className="@container overflow-hidden rounded-2xl border border-line bg-surface">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
-        <div role="group" aria-label="Number of pit stops" className="flex rounded-full border border-line-strong p-0.5">
-          {([1, 2] as const).map((n) => (
-            <button
-              key={n}
-              type="button"
-              aria-pressed={stops === n}
-              onClick={() => setStops(n)}
-              className={`relative rounded-full px-3 py-1 text-xs font-medium transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-[''] ${
-                stops === n ? "bg-ink text-bg" : "text-ink-2 hover:text-ink"
-              }`}
-            >
-              {n === 1 ? "One stop" : "Two stops"}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label="Number of pit stops"
+          value={stops}
+          onChange={setStops}
+          options={[
+            { value: 1, label: "One stop" },
+            { value: 2, label: "Two stops" },
+          ]}
+        />
         <button
           type="button"
           onClick={showBest}
@@ -121,7 +117,7 @@ export function StintSimulator({ best: BEST }: { best: { stints: Stint[]; total:
                     aria-pressed={c === k}
                     aria-label={COMPOUNDS[k].label}
                     onClick={() => setCompound(i, k)}
-                    className={`grid size-11 place-items-center rounded-full border transition-colors duration-150 ${
+                    className={`grid size-11 place-items-center rounded-full border transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.94] ${
                       c === k ? "border-ink bg-surface-2" : "border-transparent hover:bg-surface-2"
                     }`}
                   >
@@ -141,15 +137,14 @@ export function StintSimulator({ best: BEST }: { best: { stints: Stint[]; total:
                   </label>
                   <span className="tnum font-mono text-sm">Lap {pits[i]}</span>
                 </div>
-                <input
+                <Range
                   id={`${id}-pit${i}`}
-                  type="range"
                   min={3}
                   max={RACE_LAPS - 3}
                   value={pits[i]}
                   onChange={(e) => setPit(i, Number(e.target.value))}
                   aria-valuetext={`Lap ${pits[i]}`}
-                  className="h-11 w-full cursor-pointer accent-[var(--ink)]"
+                  className="h-11 w-full"
                 />
               </div>
             )}

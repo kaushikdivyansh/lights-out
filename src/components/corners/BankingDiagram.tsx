@@ -3,6 +3,7 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useMotionValueEvent, useReducedMotion, useSpring } from "motion/react";
 import { useEffect, useId, useState } from "react";
+import { Range } from "@/components/Range";
 
 const PRESETS = [
   { label: "Flat", deg: 0 },
@@ -115,16 +116,15 @@ export function BankingDiagram() {
             </label>
             <span className="tnum font-mono text-sm">{Math.round(deg)}°</span>
           </div>
-          <input
+          <Range
             id={`${id}-angle`}
-            type="range"
             min={0}
             max={25}
             step={1}
             value={target}
             onChange={(e) => setTarget(Number(e.target.value))}
             // 44px tall to grab with a thumb, like the site's other sliders; the negative margin keeps the spacing of a 24px one
-            className="-my-2.5 h-11 w-full cursor-pointer accent-[var(--ink)]"
+            className="-my-2.5 h-11 w-full"
           />
           <div className="flex flex-wrap gap-1.5">
             {PRESETS.map((p) => (
@@ -133,7 +133,7 @@ export function BankingDiagram() {
                 type="button"
                 onClick={() => setTarget(p.deg)}
                 aria-pressed={target === p.deg}
-                className={`relative rounded-full border px-3 py-1.5 text-xs transition-colors before:absolute before:-inset-y-2.5 before:inset-x-0 before:content-[''] ${
+                className={`relative rounded-full border px-3 py-1.5 text-xs transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.97] before:absolute before:-inset-y-2.5 before:inset-x-0 before:content-[''] ${
                   target === p.deg ? "border-ink bg-ink text-bg" : "border-line-strong text-ink-2 hover:text-ink"
                 }`}
               >

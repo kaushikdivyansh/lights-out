@@ -6,6 +6,8 @@ import { stateAt } from "@/components/corners/CornerSim";
 import { PlayButton, usePlayback } from "@/components/Playback";
 import { SpeedUnitLabel, SpeedValue } from "@/components/units";
 import type { SimResult } from "@/lib/track/sim";
+import { Segmented } from "@/components/Segmented";
+import { Range } from "@/components/Range";
 
 /*
   Two drivers, one corner. Both cars start the clip side by side at the same
@@ -79,21 +81,13 @@ export function StyleCompare({ corners }: { corners: StyleCorner[] }) {
   return (
     <div ref={ref} className="overflow-hidden rounded-2xl border border-line bg-surface">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
-        <div role="group" aria-label="Corner" className="flex rounded-full border border-line-strong p-0.5">
-          {corners.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              aria-pressed={c.id === cornerId}
-              onClick={() => pick(c.id)}
-              className={`relative rounded-full px-3.5 py-1 text-xs font-medium transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-[''] ${
-                c.id === cornerId ? "bg-ink text-bg" : "text-ink-2 hover:text-ink"
-              }`}
-            >
-              {c.name}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label="Corner"
+          value={cornerId}
+          onChange={pick}
+          options={corners.map((c) => ({ value: c.id, label: c.name }))}
+          itemClassName="px-3.5"
+        />
         <div className="flex items-center gap-4 text-xs text-ink-2">
           {(Object.keys(STYLES) as Style[]).map((k) => (
             <span key={k} className="flex items-center gap-1.5">
@@ -165,8 +159,7 @@ export function StyleCompare({ corners }: { corners: StyleCorner[] }) {
 
       <div className="flex flex-wrap items-center gap-3 border-t border-line px-4 py-3">
         <PlayButton playing={playing} ended={t >= end} onClick={playing ? () => setPlaying(false) : play} labels={{ play: "Play", pause: "Pause", replay: "Replay" }} />
-        <input
-          type="range"
+        <Range
           min={start}
           max={end}
           step={0.05}
@@ -177,7 +170,7 @@ export function StyleCompare({ corners }: { corners: StyleCorner[] }) {
           }}
           aria-label="Time through the corner"
           aria-valuetext={`${(t - start).toFixed(1)} seconds`}
-          className="h-11 min-w-40 flex-1 accent-[var(--ink)]"
+          className="h-11 min-w-40 flex-1"
         />
         {/* fixed width on wider screens, so the scrubber doesn't stretch as this text changes */}
         <p className="w-full text-sm text-ink-2 tnum sm:w-56 sm:text-right" aria-live={playing ? "off" : "polite"}>

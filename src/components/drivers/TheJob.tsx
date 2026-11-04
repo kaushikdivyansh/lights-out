@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { Range } from "@/components/Range";
 
 /*
   What a race does to a driver's body. The g-force figures are the ones the
@@ -67,16 +68,15 @@ export function TheJob() {
             <span className="ml-1 text-sm text-ink-3">kg</span>
           </p>
         </div>
-        <input
+        <Range
           id={`${id}-g`}
-          type="range"
           min={1}
           max={MAX_G}
           step={0.5}
           value={g}
           onChange={(e) => setG(Number(e.target.value))}
           aria-valuetext={`${g}g: a ${DRIVER_KG} kilogram driver feels like ${feels} kilograms`}
-          className="mt-2 h-11 w-full cursor-pointer accent-[var(--ink)]"
+          className="mt-2 h-11 w-full"
         />
         <div className="flex justify-between text-xs text-ink-3">
           <span>1g, standing still</span>

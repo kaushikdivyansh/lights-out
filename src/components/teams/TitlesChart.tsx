@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { type GridTeam, grid, split, sum } from "@/lib/teams";
 import { statsAsOfShort } from "@/lib/results";
+import { Segmented } from "@/components/Segmented";
 
 /*
   What each team has won, counted under every name it raced as. The solid part
@@ -45,22 +46,21 @@ export function TitlesChart() {
   return (
     <div className="overflow-hidden rounded-2xl border border-line bg-surface">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
-        <div role="group" aria-label="What to count" className="flex rounded-full border border-line-strong p-0.5">
-          {METRICS.map((m) => (
-            <button
-              key={m.key}
-              type="button"
-              aria-pressed={metric === m.key}
-              onClick={() => setMetric(m.key)}
-              className={`relative rounded-full px-3.5 py-1 text-xs font-medium transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-[''] ${
-                metric === m.key ? "bg-ink text-bg" : "text-ink-2 hover:text-ink"
-              }`}
-            >
-              <span className="sm:hidden">{m.short}</span>
-              <span className="max-sm:hidden">{m.label}</span>
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label="What to count"
+          value={metric}
+          onChange={setMetric}
+          options={METRICS.map((m) => ({
+            value: m.key,
+            label: (
+              <>
+                <span className="sm:hidden">{m.short}</span>
+                <span className="max-sm:hidden">{m.label}</span>
+              </>
+            ),
+          }))}
+          itemClassName="px-3.5"
+        />
         <p className="text-xs text-ink-3">{statsAsOfShort}</p>
       </div>
 

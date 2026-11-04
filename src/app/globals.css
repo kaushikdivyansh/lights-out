@@ -206,6 +206,103 @@ body {
   outline: none;
 }
 
+/*
+  The site's slider (Range.tsx): a 4px track filled in ink between --a and --b (fractions of the way along, set
+  by the component), and an ink thumb with a ring of the card's colour that cuts it out of the track. The fill
+  stops are placed where the thumb's centre is, which runs from half a thumb in from each end, not edge to edge.
+  Pointing at the thumb rings it faintly; holding it grows it a little, so the grab is felt under a finger too.
+  The input itself stays 44px tall to grab, its focus ring drawn round the thumb rather than the whole box.
+*/
+.range {
+  --thumb: 16px;
+  --ring: var(--surface);
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.range:focus-visible {
+  outline: none;
+}
+.range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    var(--line-strong) calc(var(--thumb) / 2 + var(--a, 0) * (100% - var(--thumb))),
+    var(--ink) 0 calc(var(--thumb) / 2 + var(--b, 0) * (100% - var(--thumb))),
+    var(--line-strong) 0
+  );
+}
+.range::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    var(--line-strong) calc(var(--thumb) / 2 + var(--a, 0) * (100% - var(--thumb))),
+    var(--ink) 0 calc(var(--thumb) / 2 + var(--b, 0) * (100% - var(--thumb))),
+    var(--line-strong) 0
+  );
+}
+.range::-webkit-slider-thumb {
+  appearance: none;
+  margin-top: calc((4px - var(--thumb)) / 2);
+  width: var(--thumb);
+  height: var(--thumb);
+  border-radius: 9999px;
+  background: var(--ink);
+  box-shadow: 0 0 0 3px var(--ring);
+  transition:
+    transform 150ms ease-out,
+    box-shadow 150ms ease;
+}
+.range::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 0;
+  border-radius: 9999px;
+  background: var(--ink);
+  box-shadow: 0 0 0 3px var(--ring);
+  transition:
+    transform 150ms ease-out,
+    box-shadow 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .range:hover::-webkit-slider-thumb {
+    box-shadow:
+      0 0 0 3px var(--ring),
+      0 0 0 7px color-mix(in oklch, var(--ink) 12%, transparent);
+  }
+  .range:hover::-moz-range-thumb {
+    box-shadow:
+      0 0 0 3px var(--ring),
+      0 0 0 7px color-mix(in oklch, var(--ink) 12%, transparent);
+  }
+}
+.range:active::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+.range:active::-moz-range-thumb {
+  transform: scale(1.2);
+}
+.range:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 3px var(--ring),
+    0 0 0 5px var(--ink);
+}
+.range:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 0 0 3px var(--ring),
+    0 0 0 5px var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .range::-webkit-slider-thumb {
+    transition: none;
+  }
+  .range::-moz-range-thumb {
+    transition: none;
+  }
+}
+
 /* No double-tap zoom delay on controls. */
 a,
 button,

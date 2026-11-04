@@ -3,6 +3,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { season } from "@/lib/season";
+import { Segmented } from "@/components/Segmented";
 
 type Format = "standard" | "sprint";
 
@@ -31,26 +32,15 @@ export function WeekendTimeline() {
   return (
     <div className="overflow-hidden rounded-2xl border border-line bg-surface">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
-        <div role="group" aria-label="Weekend format" className="flex rounded-full border border-line-strong p-0.5">
-          {(
-            [
-              ["standard", "Normal weekend"],
-              ["sprint", "Sprint weekend"],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={format === key}
-              onClick={() => setFormat(key)}
-              className={`relative rounded-full px-3 py-1 text-xs font-medium transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-[''] ${
-                format === key ? "bg-ink text-bg" : "text-ink-2 hover:text-ink"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label="Weekend format"
+          value={format}
+          onChange={setFormat}
+          options={[
+            { value: "standard", label: "Normal weekend" },
+            { value: "sprint", label: "Sprint weekend" },
+          ]}
+        />
         <ul className="flex flex-wrap gap-x-4 gap-y-1" aria-label="Key">
           {Object.values(KIND_STYLE).map((k) => (
             <li key={k.label} className="label flex items-center gap-1.5">

@@ -314,7 +314,7 @@ export default function TrackModel({ slug, name, onReady }: { slug: string; name
               hostRef.current?.focus({ preventScroll: true });
             }}
             onPointerDown={(e) => e.stopPropagation()}
-            className="pointer-events-auto relative rounded-full border border-line-strong bg-surface px-3 py-1 text-xs font-medium text-ink-2 transition-colors duration-150 before:absolute before:-inset-[9px] before:content-[''] hover:text-ink"
+            className="pointer-events-auto relative rounded-full border border-line-strong bg-surface px-3 py-1 text-xs font-medium text-ink-2 transition-[color,transform] duration-150 active:scale-[0.97] before:absolute before:-inset-[9px] before:content-[''] hover:text-ink"
           >
             Reset view
           </button>

@@ -9,6 +9,7 @@ import { RichText } from "@/components/RichText";
 import { CLIP_FRAMES, FRAMES_PER_STEP, carSteps } from "@/lib/car-parts";
 import { SPLIT_MEDIA } from "@/lib/media";
 import { CarFrames, type FramesHandle } from "./CarFrames";
+import { Segmented } from "@/components/Segmented";
 
 /*
   Scrollytelling: the text steps scroll normally while the car stays pinned
@@ -212,31 +213,18 @@ export function CarExplorer() {
                   <RichText text={s.body} />
                 </p>
                 {s.aeroToggle && (
-                  <div
-                    role="group"
-                    aria-label="Wing mode"
+                  <Segmented
+                    label="Wing mode"
+                    value={on && straightMode}
+                    onChange={(value) => chooseMode(i, value)}
+                    options={[
+                      { value: false, label: "Corner Mode" },
+                      { value: true, label: "Straight Mode" },
+                    ]}
                     // keep a focused toggle clear of the pinned car on a phone
-                    className="mt-6 inline-flex scroll-mt-[calc(46svh+5rem)] scroll-mb-8 rounded-full border border-line-strong p-0.5 split:scroll-mt-24"
-                  >
-                    {(
-                      [
-                        [false, "Corner Mode"],
-                        [true, "Straight Mode"],
-                      ] as const
-                    ).map(([value, label]) => (
-                      <button
-                        key={label}
-                        type="button"
-                        aria-pressed={(on && straightMode) === value}
-                        onClick={() => chooseMode(i, value)}
-                        className={`relative rounded-full px-3.5 py-1 text-xs font-medium transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-[''] ${
-                          (on && straightMode) === value ? "bg-ink text-bg" : "text-ink-2 hover:text-ink"
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
+                    className="mt-6 scroll-mt-[calc(46svh+5rem)] scroll-mb-8 split:scroll-mt-24"
+                    itemClassName="px-3.5"
+                  />
                 )}
               </div>
             </li>
