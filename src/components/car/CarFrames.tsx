@@ -26,7 +26,6 @@ import { CarLabels } from "./CarLabels";
 export const TOTAL_FRAMES = (carSteps.length - 1) * FRAMES_PER_STEP + 1;
 const CONCURRENCY = 6;
 const EASE_S = 0.1; // time constant of the easing towards the scroll position
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
 type Theme = "light" | "dark";
 type Size = "sm" | "lg";
@@ -42,17 +41,28 @@ export type FramesHandle = {
 
 const frameName = (i: number) => `f${String(i).padStart(3, "0")}`;
 const url = (theme: Theme, size: Size, name: string) => `/car/frames/${theme}/${size}/${name}.webp?v=${process.env.FRAMES_VERSION}`;
-const clipFrames = (stepId: string) => Array.from({ length: CLIP_FRAMES }, (_, k) => `${stepId}-${k}`);
+const range = (from: number, length: number) => Array.from({ length }, (_, k) => from + k);
 
+/**
+  Every third frame is fetched first: enough to scroll through, dissolving between them (pair()).
+  Frames further apart than this would dissolve into a double image. Step poses are among them.
+*/
+const BLEND_GAP = 3;
+const coarse = (i: number) => i % BLEND_GAP === 0;
+
+// The names the loader picks from, worked out once rather than on every scroll.
 const POSES = carSteps.map((_, i) => frameName(i * FRAMES_PER_STEP));
-/** Every third frame: enough to scroll through, with the blending. Step poses are among them. */
-const coarse = (i: number) => i % 3 === 0;
-
-/** The frames of the stretch from step `g`'s pose to the next, every third one first; with `thin`, only those. */
-function stretch(g: number, thin: boolean) {
-  const all = Array.from({ length: FRAMES_PER_STEP + 1 }, (_, k) => g * FRAMES_PER_STEP + k);
-  return [...all.filter(coarse), ...(thin ? [] : all.filter((i) => !coarse(i)))].map(frameName);
-}
+const COARSE = range(0, TOTAL_FRAMES).filter(coarse).map(frameName);
+/** The stretch from each step's pose to the next: its every-third frames, and the ones between. */
+const STRETCHES = range(0, carSteps.length - 1).map((g) => {
+  const all = range(g * FRAMES_PER_STEP, FRAMES_PER_STEP + 1);
+  return { coarse: all.filter(coarse).map(frameName), fine: all.filter((i) => !coarse(i)).map(frameName) };
+});
+const CLIPS: Record<string, string[]> = Object.fromEntries(
+  carSteps.filter((c) => c.aeroToggle).map((c) => [c.id, range(0, CLIP_FRAMES).map((k) => `${c.id}-${k}`)]),
+);
+/** Every frame of a theme and size, scroll sequence and wing clips. */
+const ALL_FRAMES = TOTAL_FRAMES + Object.keys(CLIPS).length * CLIP_FRAMES;
 
 /** A data-saving or slow connection, where only every third frame is fetched. Not every browser says. */
 function slowConnection() {
@@ -77,10 +87,12 @@ export function CarFrames({ ref }: { ref: React.Ref<FramesHandle> }) {
     start: -1, // the first point asked for; the reader has scrolled once the parent asks for another
     scrolled: false,
     thin: false, // only every third frame (slowConnection)
+    still: null as MediaQueryList | null, // reduced motion
     raf: 0,
     last: 0,
     images: new Map<string, HTMLImageElement>(),
     requested: new Set<string>(),
+    fetched: 0, // how many of this theme and size's frames are requested; at ALL_FRAMES there's nothing left
     inflight: 0,
     drawn: "",
   }).current;
@@ -112,9 +124,16 @@ export function CarFrames({ ref }: { ref: React.Ref<FramesHandle> }) {
       return [either, either, 0];
     }
     const i = Math.max(0, Math.min(TOTAL_FRAMES - 1, s.shown));
-    const a = frameName(Math.floor(i));
-    const b = frameName(Math.ceil(i));
-    if (loaded(a) && loaded(b)) return [a, b, i - Math.floor(i)];
+    const a = Math.floor(i);
+    const b = Math.ceil(i);
+    if (loaded(frameName(a)) && loaded(frameName(b))) return [frameName(a), frameName(b), i - a];
+    // Not both there yet: dissolve between the nearest loaded frames either side, if they're
+    // close enough (every third frame is), or else show the nearest one.
+    let lo = a;
+    while (lo > Math.max(0, b - BLEND_GAP) && !loaded(frameName(lo))) lo--;
+    let hi = b;
+    while (hi < Math.min(TOTAL_FRAMES - 1, lo + BLEND_GAP) && !loaded(frameName(hi))) hi++;
+    if (hi > lo && loaded(frameName(lo)) && loaded(frameName(hi))) return [frameName(lo), frameName(hi), (i - lo) / (hi - lo)];
     const near = nearest(i);
     return [near, near, 0];
   }
@@ -156,7 +175,9 @@ export function CarFrames({ ref }: { ref: React.Ref<FramesHandle> }) {
   function wanted() {
     if (s.want.clip) return [Math.floor(s.want.index), Math.ceil(s.want.index)].map((k) => `${s.want.clip}-${k}`);
     const i = Math.max(0, Math.min(TOTAL_FRAMES - 1, s.want.index));
-    return [frameName(Math.floor(i)), frameName(Math.ceil(i))];
+    // on a slow connection, the every-third frames either side, which pair() dissolves between
+    const g = s.thin ? BLEND_GAP : 1;
+    return [frameName(Math.floor(i / g) * g), frameName(Math.ceil(i / g) * g)];
   }
 
   /**
@@ -170,21 +191,25 @@ export function CarFrames({ ref }: { ref: React.Ref<FramesHandle> }) {
   function* candidates() {
     yield* wanted();
     yield* POSES;
-    const still = matchMedia(REDUCED_MOTION).matches;
+    const still = s.still?.matches;
     const step = s.want.clip ? carSteps.findIndex((c) => c.id === s.want.clip) : Math.floor(s.want.index / FRAMES_PER_STEP);
-    if (!still && step < carSteps.length - 1) yield* stretch(step, true);
+    if (!still && STRETCHES[step]) yield* STRETCHES[step].coarse;
     if (!s.scrolled) return;
     const near = [step, step + 1, step - 1];
-    for (const i of near) if (carSteps[i]?.aeroToggle) yield* clipFrames(carSteps[i].id);
+    for (const i of near) if (carSteps[i]?.aeroToggle) yield* CLIPS[carSteps[i].id];
     if (still) return;
-    for (const g of near) if (g >= 0 && g < carSteps.length - 1) yield* stretch(g, s.thin);
+    for (const g of near) {
+      if (!STRETCHES[g]) continue;
+      yield* STRETCHES[g].coarse;
+      if (!s.thin) yield* STRETCHES[g].fine;
+    }
     if (s.thin) return;
-    const here = step * FRAMES_PER_STEP;
-    for (let i = 0; i < TOTAL_FRAMES; i += 3) yield frameName((here + i) % (TOTAL_FRAMES - 1));
+    const from = Math.ceil((step * FRAMES_PER_STEP) / BLEND_GAP);
+    for (let k = 0; k < COARSE.length; k++) yield COARSE[(from + k) % COARSE.length];
   }
 
   function pump() {
-    while (s.inflight < CONCURRENCY) {
+    while (s.inflight < CONCURRENCY && s.fetched < ALL_FRAMES) {
       let next: string | undefined;
       for (const n of candidates()) {
         if (!loaded(n) && !s.requested.has(key(n))) {
@@ -195,6 +220,7 @@ export function CarFrames({ ref }: { ref: React.Ref<FramesHandle> }) {
       if (!next) return;
       const k = key(next);
       s.requested.add(k);
+      s.fetched++;
       s.inflight++;
       const img = new Image();
       const settle = () => {
@@ -220,6 +246,8 @@ export function CarFrames({ ref }: { ref: React.Ref<FramesHandle> }) {
     // let go of another theme's or size's frames: each decoded 1200 px frame is several MB
     const prefix = key("");
     for (const k of s.images.keys()) if (!k.startsWith(prefix)) s.images.delete(k);
+    s.fetched = 0;
+    for (const k of s.requested) if (k.startsWith(prefix)) s.fetched++;
     s.drawn = "";
     pump();
     paint();
@@ -237,7 +265,7 @@ export function CarFrames({ ref }: { ref: React.Ref<FramesHandle> }) {
       else if (i !== s.start) s.scrolled = true;
       pump();
       // the first frame, the way back from a wing clip, and reduced motion go straight there
-      if (s.shown < 0 || wasClip || matchMedia(REDUCED_MOTION).matches) {
+      if (s.shown < 0 || wasClip || s.still?.matches) {
         s.shown = i;
         paint();
         return;
@@ -264,6 +292,7 @@ export function CarFrames({ ref }: { ref: React.Ref<FramesHandle> }) {
     const canvas = canvasRef.current!;
     s.theme = currentTheme();
     s.thin = slowConnection();
+    s.still = matchMedia("(prefers-reduced-motion: reduce)");
 
     // The frames are square: CSS fits the largest square in the stage, and the canvas draws it at device pixels.
     const fit = () => {
