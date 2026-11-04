@@ -163,9 +163,11 @@ export function CarExplorer() {
         <CarFrames ref={frames} />
         {/* the step being read, and every part to jump to: the story's index */}
         <Menu.Root modal={false}>
+          {/* a backing of the page colour keeps the label readable where the car runs under it (on a sideways phone the
+              car's square fills the stage's height); over plain page it doesn't show */}
           <Menu.Trigger
             aria-label={`Part ${active + 1} of ${carSteps.length}: ${step.title}. Jump to another part`}
-            className="label tnum absolute bottom-2 left-1 flex h-11 items-center gap-2.5 rounded-full px-3 hover:bg-surface-2 hover:text-ink data-popup-open:bg-surface-2 data-popup-open:text-ink sm:left-3 split:bottom-5 split:-left-3"
+            className="label tnum absolute bottom-2 left-1 flex h-11 items-center gap-2.5 rounded-full bg-bg/80 px-3 backdrop-blur-sm hover:bg-surface-2 hover:text-ink data-popup-open:bg-surface-2 data-popup-open:text-ink sm:left-3 split:bottom-5 split:-left-3"
           >
             {String(active + 1).padStart(2, "0")} / {String(carSteps.length).padStart(2, "0")} · {step.title}
             <ChevronUp size={12} className="shrink-0" />
