@@ -61,13 +61,20 @@ export function StartLights() {
   const outAt = useRef(0);
   // a press already handled on the way down, so the click that follows it is skipped
   const pressed = useRef(false);
+  const releaseTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const best = useSyncExternalStore(subscribeBest, getBest, () => null);
 
   const clear = () => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
   };
-  useEffect(() => clear, []);
+  useEffect(
+    () => () => {
+      clear();
+      clearTimeout(releaseTimer.current);
+    },
+    [],
+  );
 
   const start = () => {
     clear();
@@ -105,9 +112,24 @@ export function StartLights() {
   const lit = phase.kind === "lighting" ? phase.lit : phase.kind === "armed" ? 5 : 0;
   const waiting = phase.kind === "lighting" || phase.kind === "armed" || phase.kind === "go";
 
+  // A run can't be timed fairly while the reader is looking elsewhere, and a hidden tab slows the timers too, so
+  // leaving the page mid-run calls it off and puts the button back to Start rather than coming back to "late".
+  useEffect(() => {
+    if (!waiting) return;
+    const onHide = () => {
+      if (!document.hidden) return;
+      clear();
+      setPhase({ kind: "idle" });
+    };
+    document.addEventListener("visibilitychange", onHide);
+    return () => document.removeEventListener("visibilitychange", onHide);
+  }, [waiting]);
+
   // Only a reaction is taken on the way down. Start and Try again wait for the click, which a finger that lands on the
   // button and then scrolls the page never sends, so scrolling past can't start the lights.
+  // Every new press first lets go of the last one, so a press that never got its click can't swallow this one's.
   const onPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
+    pressed.current = false;
     if (!waiting || e.button !== 0) return;
     // keep the release on the button, so the press is always let go of below
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -115,19 +137,25 @@ export function StartLights() {
     react(e.timeStamp);
   };
   const onKeyDown = (e: KeyboardEvent) => {
-    if (!waiting || (e.key !== " " && e.key !== "Enter") || e.repeat) return;
+    if ((e.key !== " " && e.key !== "Enter") || e.repeat) return;
+    pressed.current = false;
+    if (!waiting) return;
     e.preventDefault();
     pressed.current = true;
     react(e.timeStamp);
   };
-  // A click with no press before it: a screen reader activating the button. A click that follows a press comes
-  // straight after the release, if at all (some browsers send none after a cancelled Space), so the press is let go
-  // of just after the release, once that click has had its turn.
+  // A click with no press before it: a screen reader activating the button. A click that follows a press is skipped,
+  // since the press was the reaction. On a phone that click arrives as its own event some time after the finger lifts,
+  // so the press is held until the click takes it, or a second after the release if no click comes (some browsers send
+  // none after a cancelled Space), never cleared straight after the release, or the late click would restart the lights.
   const onClick = () => {
     if (pressed.current) pressed.current = false;
     else react(performance.now());
   };
-  const release = () => setTimeout(() => (pressed.current = false));
+  const release = () => {
+    clearTimeout(releaseTimer.current);
+    releaseTimer.current = setTimeout(() => (pressed.current = false), 1000);
+  };
 
   return (
     <div className="overflow-hidden rounded-2xl border border-line bg-surface">
@@ -157,10 +185,11 @@ export function StartLights() {
           {phase.kind === "jump" && "Jump start! You went before the lights went out. In a race, that’s a penalty."}
           {phase.kind === "late" && "The lights went out a while ago. The field has gone without you!"}
         </p>
-        <div className="flex items-center gap-4">
+        {/* On a phone the button gets its own line, centred, with the best time under it; from sm up they sit side by side. */}
+        <div className="flex w-full flex-col-reverse items-center gap-2 sm:w-auto sm:flex-row sm:gap-4">
           {/* Room kept for the widest it can be (a best of up to 2999 ms), before there is one and after, so a new best
-              never pushes the button along: the time sits right-aligned over an invisible widest one in the same cell. */}
-          <p className="label tnum grid justify-items-end">
+              never pushes the button along: the time sits over an invisible widest one in the same cell. */}
+          <p className="label tnum grid justify-items-center sm:justify-items-end">
             <span aria-hidden className="invisible col-start-1 row-start-1">
               Best 0000 ms
             </span>
