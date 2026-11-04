@@ -7,9 +7,15 @@ import { CarLabels } from "./CarLabels";
 
 /*
   Plays the car's pre-rendered frames (blender/render_frames.py) on a canvas.
-  The parent says which frame it wants with frame(); this draws it if it has
-  loaded, or the nearest frame that has. Frames load in the background, the
-  ten step poses first, then outwards from wherever the reader is.
+  The parent says where in the sequence it is with frame(), any point between
+  two frames included; this draws that point as the two frames either side,
+  blended by how far between them it is, so the car moves in a dissolve rather
+  than in jumps. It also eases towards a new point over a tenth of a second
+  (not with reduced motion), so one notch of a scroll wheel plays through the
+  frames in between instead of skipping them. If a frame hasn't loaded, the
+  nearest one that has stands in. Frames load in the background, the ten step
+  poses first, then the rest; each is decoded before it counts as loaded, so
+  drawing it never stalls a scroll.
 
   Each frame is opaque, rendered over the page background of one theme, so only
   the current theme's set is fetched. Phones get the 640 px set, wider stages
@@ -18,6 +24,7 @@ import { CarLabels } from "./CarLabels";
 
 export const TOTAL_FRAMES = (carSteps.length - 1) * FRAMES_PER_STEP + 1;
 const CONCURRENCY = 6;
+const EASE_S = 0.1; // time constant of the easing towards the scroll position
 
 type Theme = "light" | "dark";
 type Size = "sm" | "lg";
@@ -34,12 +41,18 @@ export type FramesHandle = {
 const frameName = (i: number) => `f${String(i).padStart(3, "0")}`;
 const url = (theme: Theme, size: Size, name: string) => `/car/frames/${theme}/${size}/${name}.webp`;
 
-/** Load order: the step poses, then the wing clips, then everything else. */
+/**
+  Load order: the step poses, then the wing clips, then every third frame (enough to scroll
+  through, with the blending), then the frames between those.
+*/
 function loadOrder() {
   const poses = carSteps.map((_, i) => frameName(i * FRAMES_PER_STEP));
   const clips = carSteps.flatMap((s) => (s.aeroToggle ? Array.from({ length: CLIP_FRAMES }, (_, k) => `${s.id}-${k}`) : []));
-  const rest = Array.from({ length: TOTAL_FRAMES }, (_, i) => frameName(i)).filter((n) => !poses.includes(n));
-  return [...poses, ...clips, ...rest];
+  const all = Array.from({ length: TOTAL_FRAMES }, (_, i) => i);
+  const coarse = all.filter((i) => i % 3 === 0).map(frameName);
+  const fine = all.filter((i) => i % 3 !== 0).map(frameName);
+  const seen = new Set([...poses, ...clips]);
+  return [...poses, ...clips, ...[...coarse, ...fine].filter((n) => !seen.has(n))];
 }
 
 export function CarFrames({ ref }: { ref: React.Ref<FramesHandle> }) {
@@ -53,7 +66,11 @@ export function CarFrames({ ref }: { ref: React.Ref<FramesHandle> }) {
   const s = useRef({
     theme: "light" as Theme,
     size: "lg" as Size,
-    want: { name: frameName(0), index: 0, fallback: frameName(0) },
+    // where the parent wants to be: a point in the scroll sequence, or in a wing clip
+    want: { clip: null as string | null, index: 0 },
+    shown: -1, // the point of the scroll sequence on screen, easing towards want.index; -1 before the first
+    raf: 0,
+    last: 0,
     images: new Map<string, HTMLImageElement>(),
     requested: new Set<string>(),
     queue: [] as string[],
@@ -64,36 +81,81 @@ export function CarFrames({ ref }: { ref: React.Ref<FramesHandle> }) {
   const key = (name: string) => `${s.theme}/${s.size}/${name}`;
   const loaded = (name: string) => s.images.has(key(name));
 
+  /** The nearest loaded frame of the scroll sequence to `index`, or "". */
+  function nearest(index: number) {
+    const i = Math.round(index);
+    for (let d = 0; d < TOTAL_FRAMES; d++) {
+      for (const j of d ? [i - d, i + d] : [i]) {
+        if (j >= 0 && j < TOTAL_FRAMES && loaded(frameName(j))) return frameName(j);
+      }
+    }
+    return "";
+  }
+
+  /** The two frames either side of the point on screen, and how far towards the second it is. */
+  function pair(): [string, string, number] {
+    if (s.want.clip) {
+      const step = carSteps.findIndex((c) => c.id === s.want.clip);
+      const pose = frameName(step * FRAMES_PER_STEP);
+      const k = Math.max(0, Math.min(CLIP_FRAMES - 1, s.want.index));
+      const a = `${s.want.clip}-${Math.floor(k)}`;
+      const b = `${s.want.clip}-${Math.ceil(k)}`;
+      if (loaded(a) && loaded(b)) return [a, b, k - Math.floor(k)];
+      const either = loaded(a) ? a : loaded(b) ? b : loaded(pose) ? pose : "";
+      return [either, either, 0];
+    }
+    const i = Math.max(0, Math.min(TOTAL_FRAMES - 1, s.shown));
+    const a = frameName(Math.floor(i));
+    const b = frameName(Math.ceil(i));
+    if (loaded(a) && loaded(b)) return [a, b, i - Math.floor(i)];
+    const near = nearest(i);
+    return [near, near, 0];
+  }
+
   function paint() {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
-    let name = s.want.name;
-    if (!loaded(name)) {
-      if (name.startsWith("f")) {
-        // nearest loaded frame of the scroll sequence
-        name = "";
-        for (let d = 1; d < TOTAL_FRAMES && !name; d++) {
-          for (const i of [s.want.index - d, s.want.index + d]) {
-            if (i >= 0 && i < TOTAL_FRAMES && loaded(frameName(i))) name = frameName(i);
-          }
-        }
-      } else {
-        name = loaded(s.want.fallback) ? s.want.fallback : "";
-      }
-    }
-    if (!name || key(name) === s.drawn) return;
-    const img = s.images.get(key(name))!;
+    const [a, b, t] = pair();
+    if (!a) return;
+    // within a 64th of a frame is the frame itself: no need to redraw for that
+    const mix = Math.round(t * 64) / 64;
+    const drawn = `${key(a)}|${key(b)}|${mix}`;
+    if (drawn === s.drawn) return;
     ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    s.drawn = key(name);
+    ctx.globalAlpha = 1;
+    ctx.drawImage(s.images.get(key(mix < 1 ? a : b))!, 0, 0, canvas.width, canvas.height);
+    if (mix > 0 && mix < 1) {
+      ctx.globalAlpha = mix;
+      ctx.drawImage(s.images.get(key(b))!, 0, 0, canvas.width, canvas.height);
+      ctx.globalAlpha = 1;
+    }
+    s.drawn = drawn;
     setReady(true);
+  }
+
+  /** Ease the point on screen towards the one wanted, a frame of animation at a time. */
+  function glide(now: number) {
+    s.raf = 0;
+    const dt = Math.min(0.1, (now - s.last) / 1000);
+    s.last = now;
+    const gap = s.want.index - s.shown;
+    s.shown = Math.abs(gap) < 0.02 ? s.want.index : s.shown + gap * (1 - Math.exp(-dt / EASE_S));
+    paint();
+    if (s.shown !== s.want.index && !s.want.clip) s.raf = requestAnimationFrame(glide);
+  }
+
+  /** The frames the reader is about to need, ahead of the rest of the queue. */
+  function wanted() {
+    if (s.want.clip) return [Math.floor(s.want.index), Math.ceil(s.want.index)].map((k) => `${s.want.clip}-${k}`);
+    const i = Math.max(0, Math.min(TOTAL_FRAMES - 1, s.want.index));
+    return [frameName(Math.floor(i)), frameName(Math.ceil(i))];
   }
 
   function pump() {
     while (s.inflight < CONCURRENCY) {
       // whatever the reader is looking at comes first
-      let next = !loaded(s.want.name) && !s.requested.has(key(s.want.name)) ? s.want.name : undefined;
+      let next = wanted().find((n) => !loaded(n) && !s.requested.has(key(n)));
       if (!next) {
         s.queue = s.queue.filter((n) => !s.requested.has(key(n)));
         next = s.queue.shift();
@@ -107,15 +169,18 @@ export function CarFrames({ ref }: { ref: React.Ref<FramesHandle> }) {
         s.inflight--;
         pump();
       };
-      img.onload = () => {
-        s.images.set(k, img);
-        paint();
-        settle();
-      };
-      // A frame that fails stays marked as requested, so it is not fetched again
-      // in a loop; painting falls back to the nearest frame that did load.
-      img.onerror = settle;
       img.src = url(s.theme, s.size, next);
+      // decoded off the main thread before it counts as loaded, so the first draw of it is quick.
+      // A frame that fails stays marked as requested, so it is not fetched again in a loop;
+      // painting falls back to the nearest frame that did load.
+      img
+        .decode()
+        .then(() => {
+          s.images.set(k, img);
+          paint();
+        })
+        .catch(() => {})
+        .finally(settle);
     }
   }
 
@@ -134,19 +199,30 @@ export function CarFrames({ ref }: { ref: React.Ref<FramesHandle> }) {
       setLabelStep(stepId);
     },
     frame(index) {
-      const i = Math.max(0, Math.min(TOTAL_FRAMES - 1, Math.round(index)));
-      s.want = { name: frameName(i), index: i, fallback: frameName(i) };
+      const i = Math.max(0, Math.min(TOTAL_FRAMES - 1, index));
+      const wasClip = s.want.clip;
+      s.want = { clip: null, index: i };
       pump();
-      paint();
+      // the first frame, the way back from a wing clip, and reduced motion go straight there
+      if (s.shown < 0 || wasClip || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        s.shown = i;
+        paint();
+        return;
+      }
+      if (!s.raf) {
+        s.last = performance.now();
+        s.raf = requestAnimationFrame(glide);
+      }
     },
     clip(stepId, index) {
-      const step = carSteps.findIndex((c) => c.id === stepId);
-      const pose = frameName(step * FRAMES_PER_STEP);
-      // the 3D stage takes any point along the clip; the frames have only these
-      const k = Math.max(0, Math.min(CLIP_FRAMES - 1, Math.round(index)));
-      s.want = { name: `${stepId}-${k}`, index: step * FRAMES_PER_STEP, fallback: pose };
-      // fetch the rest of this clip ahead of the remaining scroll frames
-      s.queue.unshift(...Array.from({ length: CLIP_FRAMES }, (_, k) => `${stepId}-${k}`));
+      // the wing clip is already animated by the parent, so no easing; just blend its frames
+      cancelAnimationFrame(s.raf);
+      s.raf = 0;
+      if (s.want.clip !== stepId) {
+        // fetch the rest of this clip ahead of the remaining scroll frames
+        s.queue.unshift(...Array.from({ length: CLIP_FRAMES }, (_, k) => `${stepId}-${k}`));
+      }
+      s.want = { clip: stepId, index: Math.max(0, Math.min(CLIP_FRAMES - 1, index)) };
       pump();
       paint();
     },
@@ -186,6 +262,7 @@ export function CarFrames({ ref }: { ref: React.Ref<FramesHandle> }) {
     return () => {
       ro.disconnect();
       off();
+      cancelAnimationFrame(s.raf);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- set up once; the loader state lives in `s`
   }, []);
