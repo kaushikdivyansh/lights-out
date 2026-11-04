@@ -38,9 +38,16 @@ export default function Home() {
             </div>
           </div>
         </div>
+        {/* Faded at the sides, and at the foot: the render's frame ends partway through the car's shadow, which on
+            the light page left a hard grey edge under the car. The car itself ends 83% of the way down, so the fade
+            starts just below it and only the shadow thins out. The two fades multiply (intersect). */}
         <div
           className="mt-6 -mx-4 sm:-mx-6"
-          style={{ maskImage: "linear-gradient(to right, transparent, #000 10%, #000 90%, transparent)" }}
+          style={{
+            maskImage:
+              "linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(to bottom, #000 84%, rgb(0 0 0 / 0.45) 93%, transparent)",
+            maskComposite: "intersect",
+          }}
         >
           {(["light", "dark"] as const).map((theme) => (
             // eslint-disable-next-line @next/next/no-img-element -- pre-sized WebPs, no optimisation needed
