@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { chapters, getChapter, type Chapter } from "@/lib/chapters";
+import { PROGRESS_KEY as KEY, RESUME_CSS, resumeFrom } from "@/lib/resume";
 
 /*
   How far the reader has got: the chapters they've finished (scrolled to the end of) and the last one they opened.
@@ -12,7 +13,6 @@ import { chapters, getChapter, type Chapter } from "@/lib/chapters";
 
 type Progress = { read: string[]; last: string | null };
 
-const KEY = "lights-out:progress";
 const EMPTY: Progress = { read: [], last: null };
 const listeners = new Set<() => void>();
 let cache: Progress | null = null;
@@ -58,11 +58,8 @@ export function useProgress(): Progress | null {
 
 /** Where to pick up: the last chapter opened if it isn't finished, otherwise the next unread one after it. */
 export function resumeAt(p: Progress | null): Chapter | undefined {
-  if (!p || (!p.last && p.read.length === 0)) return undefined;
-  const last = p.last ? getChapter(p.last) : undefined;
-  if (last && !p.read.includes(last.slug)) return last;
-  const from = last ? chapters.indexOf(last) + 1 : 0;
-  return [...chapters.slice(from), ...chapters.slice(0, from)].find((c) => !p.read.includes(c.slug));
+  const slug = p && resumeFrom(JSON.stringify(p));
+  return slug ? getChapter(slug) : undefined;
 }
 
 /**
@@ -85,16 +82,40 @@ export function ChapterProgress({ slug }: { slug: string }) {
   return <span ref={end} aria-hidden />;
 }
 
-/** The home page's main button: start at chapter 01, or carry on where the reader left off. */
+/**
+ * The home page's main button: start at chapter 01, or carry on where the reader left off.
+ *
+ * Progress lives in localStorage, which the server can't see. So until React has read it, every version of the
+ * button is in the page and CSS shows the one RESUME_SCRIPT picked in <head>, before the first paint; then React
+ * keeps only that one. Rendering "Start with" and swapping it after hydration flashed the wrong label for returning
+ * readers.
+ */
 export function ResumeLink({ className }: { className: string }) {
-  const at = resumeAt(useProgress());
-  const c = at ?? chapters[0];
+  const progress = useProgress();
+  if (progress === null) {
+    return (
+      <>
+        <style>{RESUME_CSS}</style>
+        <Link href={`/${chapters[0].slug}`} className={className} data-resume-option="start">
+          {label(undefined)}
+        </Link>
+        {chapters.map((c) => (
+          <Link key={c.slug} href={`/${c.slug}`} className={className} data-resume-option={c.slug}>
+            {label(c)}
+          </Link>
+        ))}
+      </>
+    );
+  }
+  const at = resumeAt(progress);
   return (
-    <Link href={`/${c.slug}`} className={className}>
-      {at ? "Continue with" : "Start with"} {c.title.toLowerCase()}
+    <Link href={`/${(at ?? chapters[0]).slug}`} className={className}>
+      {label(at)}
     </Link>
   );
 }
+
+const label = (at: Chapter | undefined) => `${at ? "Continue with" : "Start with"} ${(at ?? chapters[0]).title.toLowerCase()}`;
 
 /** On a home-page chapter card once that chapter has been read. */
 export function ReadMark({ slug }: { slug: string }) {

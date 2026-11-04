@@ -7,6 +7,7 @@ import { LogoLights } from "@/components/LogoLights";
 import { SectionNav } from "@/components/SectionNav";
 import { THEME_SCRIPT, ThemeToggle } from "@/components/theme";
 import { UnitToggle } from "@/components/units";
+import { RESUME_SCRIPT } from "@/lib/resume";
 import { season } from "@/lib/season";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -78,6 +79,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${saira.variable} h-full`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        {/* picks the home page's "Continue with" label before paint (lib/resume.ts) */}
+        <script dangerouslySetInnerHTML={{ __html: RESUME_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
         {/* Every Lucide icon draws its lines 1.5px thick on screen, whatever its size, so the chevrons, the
