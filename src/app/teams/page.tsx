@@ -11,7 +11,8 @@ import { WatchFor } from "@/components/WatchFor";
 import { getChapter } from "@/lib/chapters";
 import { season } from "@/lib/season";
 import { chapterJsonLd } from "@/lib/structured-data";
-import { grid, STATS_THROUGH } from "@/lib/teams";
+import { grid } from "@/lib/teams";
+import { statsAsOf } from "@/lib/results";
 
 const chapter = getChapter("teams")!;
 const oldest = [...grid].sort((a, b) => a.since - b.since);
@@ -91,8 +92,8 @@ export default function TeamsPage() {
           wins.
         </p>
         <p>
-          The chart runs to the end of {STATS_THROUGH}. This season Kimi Antonelli has already clinched the{" "}
-          {season.year} drivers’ title for Mercedes, aged 20, the youngest champion ever.
+          The chart counts this season too. Kimi Antonelli clinched the {season.year} drivers’ title for Mercedes at the
+          Mexico City Grand Prix, aged 20, the youngest champion ever.
         </p>
       </ChapterSection>
 
@@ -130,8 +131,8 @@ export default function TeamsPage() {
 
       <WatchFor items={watchFor} />
       <p className="pb-4 text-xs text-ink-3">
-        Line-ups and team principals as of {season.rosterAsOf}. Titles and wins through {STATS_THROUGH}, counting every name
-        a team has raced under.
+        Line-ups, team principals, titles and wins up to date {statsAsOf}. Titles and wins count every name a team has
+        raced under.
       </p>
       <ChapterFooter slug="teams" />
     </article>

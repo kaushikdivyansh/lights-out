@@ -11,7 +11,10 @@
   `slug` names the track's renders in public/tracks.
 */
 
-export const CALENDAR_AS_OF = "2026-11-02";
+import { RESULTS_THROUGH } from "./results";
+
+/** The last race day results.ts covers: rounds on or before it have been run. */
+export const CALENDAR_AS_OF = RESULTS_THROUGH.date;
 
 export type TrackType = "permanent" | "street" | "hybrid";
 

@@ -1,15 +1,16 @@
 import { season } from "./season";
+import { seasonChampions, seasonWins } from "./results";
 
 /*
   The drivers on the grid, for the drivers chapter. Names match the line-ups in
   season.ts, which stays the one place a driver change is made; this file adds
   who each driver is.
 
-  Titles and wins run to the end of STATS_THROUGH (as on the teams page), so a
-  live season doesn't make them stale halfway through. Checked against
-  formula1.com's driver pages and Wikipedia, and the win totals against an
-  archived copy of Wikipedia's "List of Formula One Grand Prix winners" correct
-  as of the 2025 Abu Dhabi GP. Ages are given as of AGES_AS_OF.
+  Titles and wins below run to the end of 2025, checked against formula1.com's
+  driver pages and Wikipedia, and the win totals against an archived copy of
+  Wikipedia's "List of Formula One Grand Prix winners" correct as of the 2025
+  Abu Dhabi GP. `drivers` adds this season's from results.ts, so the totals
+  shown are current. Ages are given as of AGES_AS_OF.
 */
 
 export const AGES_AS_OF = "2026-11-01";
@@ -22,9 +23,9 @@ export type DriverFacts = {
   born: string;
   /** First season with a grand prix start. */
   debut: number;
-  /** Drivers' championships, by year, through STATS_THROUGH. */
+  /** Drivers' championships, by year, through 2025 (results.ts adds this season's). */
   titles: number[];
-  /** Grand prix wins (not sprints) through STATS_THROUGH. */
+  /** Grand prix wins (not sprints) through 2025 (results.ts adds this season's). */
   wins: number;
   /** One line a beginner can hold on to. Every claim in it is checked. */
   knownFor: string;
@@ -38,7 +39,7 @@ const facts: Record<string, DriverFacts> = {
   "Max Verstappen": { number: 3, nationality: "Dutch", born: "1997-09-30", debut: 2015, titles: [2021, 2022, 2023, 2024], wins: 71, knownFor: "The youngest grand prix winner ever, aged 18, in Spain in 2016." },
   "Isack Hadjar": { number: 6, nationality: "French", born: "2004-09-28", debut: 2025, titles: [], wins: 0, knownFor: "Took a podium in his first season, at the 2025 Dutch Grand Prix." },
   "Charles Leclerc": { number: 16, nationality: "Monégasque", born: "1997-10-16", debut: 2018, titles: [], wins: 8, knownFor: "Won his home race, the Monaco Grand Prix, in 2024." },
-  "Lewis Hamilton": { number: 44, nationality: "British", born: "1985-01-07", debut: 2007, titles: [2008, 2014, 2015, 2017, 2018, 2019, 2020], wins: 105, knownFor: "The most wins ever, 105, and seven titles, level with Michael Schumacher." },
+  "Lewis Hamilton": { number: 44, nationality: "British", born: "1985-01-07", debut: 2007, titles: [2008, 2014, 2015, 2017, 2018, 2019, 2020], wins: 105, knownFor: "The most wins ever, and seven titles, level with Michael Schumacher." },
   "Alex Albon": { number: 23, nationality: "Thai", born: "1996-03-23", debut: 2019, titles: [], wins: 0, knownFor: "The first Thai driver on an F1 podium, at the 2020 Tuscan Grand Prix." },
   "Carlos Sainz": { number: 55, nationality: "Spanish", born: "1994-09-01", debut: 2015, titles: [], wins: 4, knownFor: "Son of the two-time World Rally Champion, also called Carlos Sainz." },
   "Liam Lawson": { number: 30, nationality: "New Zealander", born: "2002-02-11", debut: 2023, titles: [], wins: 0, knownFor: "Promoted to Red Bull for 2025, then sent back after two races." },
@@ -70,11 +71,13 @@ export type Driver = DriverFacts & {
   rookie: boolean;
 };
 
-/** Every driver on the grid, team by team, in the order of season.teams. */
+/** Every driver on the grid, team by team, in the order of season.teams, with titles and wins to date. */
 export const drivers: Driver[] = season.teams.flatMap((team) =>
   team.drivers.map((name) => {
     const f = facts[name];
     if (!f) throw new Error(`No facts for ${name}: add them to drivers.ts`);
-    return { ...f, name, team, age: ageOn(f.born), rookie: f.debut === season.year };
+    const titles = seasonChampions.drivers?.name === name ? [...f.titles, season.year] : f.titles;
+    const wins = f.wins + (seasonWins[name] ?? 0);
+    return { ...f, titles, wins, name, team, age: ageOn(f.born), rookie: f.debut === season.year };
   }),
 );

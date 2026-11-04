@@ -18,8 +18,6 @@ export type Team = {
 
 export const season = {
   year: 2026,
-  /** Shown to readers next to any season fact. */
-  asOf: "the start of the 2026 season",
   /** When the line-ups and team bosses were last checked. */
   rosterAsOf: "November 2026",
 

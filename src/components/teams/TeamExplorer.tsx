@@ -4,7 +4,8 @@ import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { RichText } from "@/components/RichText";
 import { season } from "@/lib/season";
-import { grid, STATS_THROUGH, sum } from "@/lib/teams";
+import { grid, sum } from "@/lib/teams";
+import { statsAsOf } from "@/lib/results";
 
 /** Pick a team to see who they are, what they've won and who drives for them. */
 export function TeamExplorer() {
@@ -72,7 +73,7 @@ export function TeamExplorer() {
               </div>
             ))}
           </dl>
-          <p className="mt-2 text-xs text-ink-3">Under every name, through {STATS_THROUGH}.</p>
+          <p className="mt-2 text-xs text-ink-3">Under every name, up to date {statsAsOf}.</p>
 
           <dl className="mt-6 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
             <div>

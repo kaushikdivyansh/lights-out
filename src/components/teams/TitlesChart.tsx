@@ -2,7 +2,8 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
-import { type GridTeam, grid, STATS_THROUGH, split, sum } from "@/lib/teams";
+import { type GridTeam, grid, split, sum } from "@/lib/teams";
+import { statsAsOfShort } from "@/lib/results";
 
 /*
   What each team has won, counted under every name it raced as. The solid part
@@ -60,7 +61,7 @@ export function TitlesChart() {
             </button>
           ))}
         </div>
-        <p className="text-xs text-ink-3">Through {STATS_THROUGH}</p>
+        <p className="text-xs text-ink-3">{statsAsOfShort}</p>
       </div>
 
       <ol className="flex flex-col gap-1 p-4 sm:p-5" aria-label={`${METRICS.find((m) => m.key === metric)!.label} by team`}>

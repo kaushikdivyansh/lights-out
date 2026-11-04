@@ -9,13 +9,13 @@ import { TheJob } from "@/components/drivers/TheJob";
 import { JsonLd } from "@/components/JsonLd";
 import { RichText } from "@/components/RichText";
 import { WatchFor } from "@/components/WatchFor";
-import { CHAMPIONS_THROUGH, multiChampions, titles } from "@/lib/champions";
+import { multiChampions, titles } from "@/lib/champions";
 import { getChapter } from "@/lib/chapters";
 import { drivers } from "@/lib/drivers";
 import { superlicence } from "@/lib/pathway";
 import { season } from "@/lib/season";
 import { chapterJsonLd } from "@/lib/structured-data";
-import { STATS_THROUGH } from "@/lib/teams";
+import { statsAsOf } from "@/lib/results";
 
 const chapter = getChapter("drivers")!;
 const byAge = [...drivers].sort((a, b) => a.born.localeCompare(b.born));
@@ -100,20 +100,20 @@ export default function DriversPage() {
 
       <ChapterSection id="champions" title="The names to know" figure={<ChampionsGrid />}>
         <p>
-          The drivers’ world championship began in 1950. Through {CHAMPIONS_THROUGH} it has been won {titles.length} times
+          The drivers’ world championship began in 1950. So far it has been won {titles.length} times
           by {new Set(titles.map((t) => t.driver)).size} drivers, and {multiChampions.length} of them won it more than once.
           Titles tend to come in runs. A champion in the best car can win year after year, until the rules change or a
           rival catches up.
         </p>
         <p>
-          The records keep moving. In {season.year} Kimi Antonelli clinched the title aged 20, which makes him the youngest
-          champion yet. The records below run to the end of {CHAMPIONS_THROUGH}.
+          The records keep moving. At the {season.year} Mexico City Grand Prix, Kimi Antonelli clinched the title aged 20,
+          which makes him the youngest champion yet.
         </p>
       </ChapterSection>
 
       {watchFor.length > 0 && <WatchFor items={watchFor} />}
       <p className="pb-4 text-xs text-ink-3">
-        Line-ups as of {season.rosterAsOf}. Titles and wins through {STATS_THROUGH}.
+        Line-ups, titles and wins up to date {statsAsOf}.
       </p>
       <ChapterFooter slug="drivers" />
     </article>

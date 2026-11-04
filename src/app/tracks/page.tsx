@@ -9,6 +9,7 @@ import { TrackCompare } from "@/components/tracks/TrackCompare";
 import { TrackExplorer } from "@/components/tracks/TrackExplorer";
 import { WatchFor } from "@/components/WatchFor";
 import { calendar, isRun } from "@/lib/calendar";
+import { statsAsOf } from "@/lib/results";
 import { getChapter } from "@/lib/chapters";
 import { season } from "@/lib/season";
 import { chapterJsonLd } from "@/lib/structured-data";
@@ -86,7 +87,7 @@ export default function TracksPage() {
 
       <WatchFor items={watchFor} />
       <p className="pb-4 text-xs leading-relaxed text-ink-3">
-        Calendar as of {season.rosterAsOf}. Track shapes from bacinger/f1-circuits (MIT). Heights from EU-DEM (produced using
+        Calendar up to date {statsAsOf}. Track shapes from bacinger/f1-circuits (MIT). Heights from EU-DEM (produced using
         Copernicus data and information funded by the European Union), USGS NED, NASA SRTM and ASTER GDEM (a product of METI and
         NASA), via OpenTopoData. Corner numbers from MultiViewer; sector lines from qualifying laps’ sector times (OpenF1).
       </p>

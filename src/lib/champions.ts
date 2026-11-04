@@ -1,12 +1,14 @@
+import { season } from "./season";
+import { seasonChampions, seasonPoles, seasonWins } from "./results";
+
 /*
   Every Formula One world drivers' champion from 1950, and the records, through
   the end of 2025. From Wikipedia's "List of Formula One World Drivers'
   Champions" as of 31 Dec 2025 (oldid 1330433594), with 2025 confirmed by the
   FIA, and records from "List of Formula One driver records" pinned to just
-  after the 2025 Abu Dhabi GP. `team` is the chassis the title was won in.
+  after the 2025 Abu Dhabi GP, then brought up to date from results.ts. `team`
+  is the chassis the title was won in.
 */
-
-export const CHAMPIONS_THROUGH = 2025;
 
 export type Title = { year: number; driver: string; team: string };
 
@@ -90,7 +92,17 @@ const raw: [number, string, string][] = [
   [2025, "Lando Norris", "McLaren"],
 ];
 
-export const titles: Title[] = raw.map(([year, driver, team]) => ({ year, driver, team }));
+const settled = seasonChampions.drivers;
+const teamName = (slug: string) => season.teams.find((t) => t.slug === slug)!.name;
+
+/** Every title, with this season's once it can no longer be lost. */
+export const titles: Title[] = [
+  ...raw.map(([year, driver, team]) => ({ year, driver, team })),
+  ...(settled ? [{ year: season.year, driver: settled.name, team: teamName(settled.team) }] : []),
+];
+
+/** The last season with a champion. */
+export const CHAMPIONS_THROUGH = titles[titles.length - 1].year;
 
 /** Champions with more than one title, most first (ties in the order they reached it). */
 export const multiChampions = [...new Set(titles.map((t) => t.driver))]
@@ -108,11 +120,17 @@ export function shortName(driver: string) {
   return shared.size ? `${driver[0]}. ${last}` : last;
 }
 
+/*
+  Records to date. Hamilton's wins and poles are his totals at the end of 2025
+  (105 and 104) plus this season's. Antonelli clinched the 2026 title at the
+  Mexico City GP on 1 November 2026, aged 20, taking the youngest-champion
+  record from Sebastian Vettel (23, in 2010).
+*/
 export const records = [
   { label: "Most titles", value: "7", who: "Michael Schumacher and Lewis Hamilton" },
-  { label: "Most wins", value: "105", who: "Lewis Hamilton" },
-  { label: "Most pole positions", value: "104", who: "Lewis Hamilton" },
+  { label: "Most wins", value: String(105 + (seasonWins["Lewis Hamilton"] ?? 0)), who: "Lewis Hamilton" },
+  { label: "Most pole positions", value: String(104 + (seasonPoles["Lewis Hamilton"] ?? 0)), who: "Lewis Hamilton" },
   { label: "Youngest race winner", value: "18 years", who: "Max Verstappen, 2016 Spanish GP" },
-  { label: "Youngest champion", value: "23 years", who: "Sebastian Vettel, 2010" },
+  { label: "Youngest champion", value: "20 years", who: "Kimi Antonelli, 2026" },
   { label: "Oldest champion", value: "46 years", who: "Juan Manuel Fangio, 1957" },
 ];
