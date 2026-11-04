@@ -31,7 +31,7 @@ export function TeamExplorer() {
               type="button"
               aria-pressed={on}
               onClick={() => setSlug(t.slug)}
-              className={`flex min-h-11 items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-colors duration-150 ${
+              className={`flex min-h-11 items-center gap-2.5 rounded-lg px-2.5 text-left text-sm transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] ${
                 on ? "bg-surface-2 text-ink" : "text-ink-2 hover:bg-surface-2 hover:text-ink"
               }`}
             >

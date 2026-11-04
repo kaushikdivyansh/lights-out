@@ -6,6 +6,8 @@ import { CAR_LENGTH, Car, WHEELS } from "@/components/corners/Car";
 import { stateAt } from "@/components/corners/CornerSim";
 import { PlayButton, usePlayback } from "@/components/Playback";
 import type { SimResult } from "@/lib/track/sim";
+import { Segmented } from "@/components/Segmented";
+import { Range } from "@/components/Range";
 
 /*
   One corner, driven three ways. The base lap comes from the corner simulator;
@@ -221,27 +223,16 @@ export function HandlingSim({ data, label }: Props) {
   return (
     <div ref={rootRef} className="overflow-hidden rounded-2xl border border-line bg-surface">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
-        <div role="group" aria-label="Car behaviour" className="flex rounded-full border border-line-strong p-0.5">
-          {(
-            [
-              [0.15, "Understeer", "under"],
-              [0.5, "Balanced", "neutral"],
-              [0.85, "Oversteer", "over"],
-            ] as const
-          ).map(([w, text, key]) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={mode === key}
-              onClick={() => preset(w)}
-              className={`relative rounded-full px-3 py-1 text-xs font-medium transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-[''] ${
-                mode === key ? "bg-ink text-bg" : "text-ink-2 hover:text-ink"
-              }`}
-            >
-              {text}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label="Car behaviour"
+          value={mode}
+          onChange={(key) => preset(key === "under" ? 0.15 : key === "over" ? 0.85 : 0.5)}
+          options={[
+            { value: "under", label: "Understeer" },
+            { value: "neutral", label: "Balanced" },
+            { value: "over", label: "Oversteer" },
+          ]}
+        />
         <PlayButton playing={playing} onClick={() => setPlaying(!playing)} />
       </div>
 
@@ -310,16 +301,16 @@ export function HandlingSim({ data, label }: Props) {
           </label>
           <span className="label">{wing < 0.4 ? "Less front grip" : wing > 0.6 ? "More front grip" : "Balanced"}</span>
         </div>
-        <input
+        <Range
           id={`${uid}-wing`}
-          type="range"
           min={0}
           max={1}
           step={0.01}
           value={wing}
+          from={0.5}
           onChange={(e) => setWing(Number(e.target.value))}
           aria-valuetext={mode === "under" ? "Understeer" : mode === "over" ? "Oversteer" : "Balanced"}
-          className="h-11 w-full cursor-pointer accent-[var(--ink)]"
+          className="h-11 w-full"
         />
         <div className="flex justify-between">
           <span className="label">Understeer</span>

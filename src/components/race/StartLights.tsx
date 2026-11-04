@@ -1,25 +1,67 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 /*
   The start procedure: five red lights come on one by one, a second apart.
   After a random pause they all go out together, and the race starts.
   Try it: tap "Go" when the lights go out.
+
+  A reaction is timed from the frame the lights went out to the moment the finger, mouse button or key went
+  down, not from the click, which only comes when it lifts and would add however long the press was held.
+  The best time is kept between visits.
 */
+
+const BEST_KEY = "lights-out:reaction-best";
+
+// The best time, read from storage once and kept here, so it still holds for this visit if storage is unavailable.
+let kept: number | null | undefined;
+const keptListeners = new Set<() => void>();
+
+function getBest() {
+  if (kept === undefined) {
+    try {
+      const saved = Number(localStorage.getItem(BEST_KEY));
+      kept = saved > 0 ? saved : null;
+    } catch {
+      kept = null;
+    }
+  }
+  return kept;
+}
+
+function saveBest(ms: number) {
+  kept = ms;
+  try {
+    localStorage.setItem(BEST_KEY, String(ms));
+  } catch {
+    // Storage can be unavailable (private mode); the best still shows for this visit.
+  }
+  keptListeners.forEach((l) => l());
+}
+
+function subscribeBest(onChange: () => void) {
+  keptListeners.add(onChange);
+  return () => keptListeners.delete(onChange);
+}
 
 type Phase =
   | { kind: "idle" }
   | { kind: "lighting"; lit: number }
   | { kind: "armed" }
-  | { kind: "go"; at: number }
-  | { kind: "done"; ms: number }
+  | { kind: "go" }
+  | { kind: "done"; ms: number; best: boolean }
   | { kind: "jump" }
   | { kind: "late" };
 
 export function StartLights() {
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  // when the lights went out, on the same clock as event timestamps
+  const outAt = useRef(0);
+  // a press already handled on the way down, so the click that follows it is skipped
+  const pressed = useRef(false);
+  const best = useSyncExternalStore(subscribeBest, getBest, () => null);
 
   const clear = () => {
     timers.current.forEach(clearTimeout);
@@ -34,14 +76,24 @@ export function StartLights() {
     timers.current.push(setTimeout(() => setPhase({ kind: "armed" }), 5000));
     // The lights go out after a random 0.2 to 3 seconds, so nobody can anticipate it.
     const hold = 5000 + 200 + Math.random() * 2800;
-    timers.current.push(setTimeout(() => setPhase({ kind: "go", at: performance.now() }), hold));
+    timers.current.push(
+      setTimeout(() => {
+        outAt.current = performance.now();
+        setPhase({ kind: "go" });
+        // the frame that shows the lights out, which is when the reader can first see it
+        requestAnimationFrame((t) => (outAt.current = t));
+      }, hold),
+    );
     timers.current.push(setTimeout(() => setPhase({ kind: "late" }), hold + 3000));
   };
 
-  const react = () => {
+  const react = (at: number) => {
     if (phase.kind === "go") {
       clear();
-      setPhase({ kind: "done", ms: Math.round(performance.now() - phase.at) });
+      const ms = Math.max(0, Math.round(at - outAt.current));
+      const isBest = best === null || ms < best;
+      if (isBest) saveBest(ms);
+      setPhase({ kind: "done", ms, best: isBest && best !== null });
     } else if (phase.kind === "lighting" || phase.kind === "armed") {
       clear();
       setPhase({ kind: "jump" });
@@ -52,6 +104,30 @@ export function StartLights() {
 
   const lit = phase.kind === "lighting" ? phase.lit : phase.kind === "armed" ? 5 : 0;
   const waiting = phase.kind === "lighting" || phase.kind === "armed" || phase.kind === "go";
+
+  // Only a reaction is taken on the way down. Start and Try again wait for the click, which a finger that lands on the
+  // button and then scrolls the page never sends, so scrolling past can't start the lights.
+  const onPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
+    if (!waiting || e.button !== 0) return;
+    // keep the release on the button, so the press is always let go of below
+    e.currentTarget.setPointerCapture(e.pointerId);
+    pressed.current = true;
+    react(e.timeStamp);
+  };
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (!waiting || (e.key !== " " && e.key !== "Enter") || e.repeat) return;
+    e.preventDefault();
+    pressed.current = true;
+    react(e.timeStamp);
+  };
+  // A click with no press before it: a screen reader activating the button. A click that follows a press comes
+  // straight after the release, if at all (some browsers send none after a cancelled Space), so the press is let go
+  // of just after the release, once that click has had its turn.
+  const onClick = () => {
+    if (pressed.current) pressed.current = false;
+    else react(performance.now());
+  };
+  const release = () => setTimeout(() => (pressed.current = false));
 
   return (
     <div className="overflow-hidden rounded-2xl border border-line bg-surface">
@@ -76,18 +152,39 @@ export function StartLights() {
           {phase.kind === "go" && "Lights out!"}
           {phase.kind === "done" &&
             `${phase.ms} ms. ${phase.ms < 250 ? "F1 drivers react in about 0.2 seconds. You’d be right in the mix." : "F1 drivers react in about 0.2 seconds. Try again?"}`}
+          {/* seen in the best time beside the button, which lights up; said here, where it's heard */}
+          {phase.kind === "done" && phase.best && <span className="sr-only"> A new best.</span>}
           {phase.kind === "jump" && "Jump start! You went before the lights went out. In a race, that’s a penalty."}
           {phase.kind === "late" && "The lights went out a while ago. The field has gone without you!"}
         </p>
-        <button
-          type="button"
-          onClick={react}
-          className={`h-11 min-w-28 rounded-full px-5 text-sm font-medium transition-[transform,background-color] duration-150 active:scale-[0.97] ${
-            waiting ? "bg-signal text-white" : "bg-ink text-bg"
-          }`}
-        >
-          {waiting ? "Go!" : phase.kind === "idle" ? "Start" : "Try again"}
-        </button>
+        <div className="flex items-center gap-4">
+          {/* Room kept for the widest it can be (a best of up to 2999 ms), before there is one and after, so a new best
+              never pushes the button along: the time sits right-aligned over an invisible widest one in the same cell. */}
+          <p className="label tnum grid justify-items-end">
+            <span aria-hidden className="invisible col-start-1 row-start-1">
+              Best 0000 ms
+            </span>
+            <span
+              className={`col-start-1 row-start-1 transition-colors duration-150 ${best === null ? "invisible" : ""} ${phase.kind === "done" && phase.best ? "text-signal" : ""}`}
+            >
+              Best {best} ms
+            </span>
+          </p>
+          <button
+            type="button"
+            onPointerDown={onPointerDown}
+            onKeyDown={onKeyDown}
+            onPointerUp={release}
+            onPointerCancel={release}
+            onKeyUp={release}
+            onClick={onClick}
+            className={`h-11 min-w-28 rounded-full px-5 text-sm font-medium transition-[transform,background-color] duration-150 active:scale-[0.97] ${
+              waiting ? "bg-signal text-white" : "bg-ink text-bg"
+            }`}
+          >
+            {waiting ? "Go!" : phase.kind === "idle" ? "Start" : "Try again"}
+          </button>
+        </div>
       </div>
     </div>
   );

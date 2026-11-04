@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { MiniCar } from "./MiniCar";
 import { PlayButton, usePlayback } from "@/components/Playback";
 import { grid } from "@/lib/teams";
+import { Segmented } from "@/components/Segmented";
 
 /*
   One car per team, in its colours, on an oval standing in for a 5 km lap.
@@ -131,27 +132,16 @@ export function SafetyCarSim() {
   return (
     <div ref={rootRef} className="max-w-3xl overflow-hidden rounded-2xl border border-line bg-surface">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
-        <div role="group" aria-label="Track status" className="flex rounded-full border border-line-strong p-0.5">
-          {(
-            [
-              ["green", "Racing"],
-              ["vsc", "VSC"],
-              ["sc", "Safety car"],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={mode === key}
-              onClick={() => choose(key)}
-              className={`relative rounded-full px-3 py-1 text-xs font-medium transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-[''] ${
-                mode === key ? "bg-ink text-bg" : "text-ink-2 hover:text-ink"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label="Track status"
+          value={mode}
+          onChange={choose}
+          options={[
+            { value: "green", label: "Racing" },
+            { value: "vsc", label: "VSC" },
+            { value: "sc", label: "Safety car" },
+          ]}
+        />
         <div className="flex items-center gap-2">
           <button
             type="button"

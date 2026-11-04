@@ -25,7 +25,7 @@ export function CompoundRange() {
               type="button"
               aria-pressed={race === i}
               onClick={() => setRace(i)}
-              className={`relative rounded-full border px-3 py-1 text-xs font-medium transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-[''] ${
+              className={`relative rounded-full border px-3 py-1 text-xs font-medium transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.97] before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-[''] ${
                 race === i ? "border-ink bg-ink text-bg" : "border-line-strong text-ink-2 hover:text-ink"
               }`}
             >

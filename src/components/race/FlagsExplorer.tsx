@@ -139,7 +139,7 @@ export function FlagsExplorer() {
               type="button"
               aria-pressed={on}
               onClick={() => setSelected(f)}
-              className={`flex flex-col items-center gap-2 rounded-xl border p-2.5 text-center transition-colors duration-150 ${
+              className={`flex flex-col items-center gap-2 rounded-xl border p-2.5 text-center transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] ${
                 on ? "border-line-strong bg-surface-2" : "border-transparent hover:bg-surface-2"
               }`}
             >

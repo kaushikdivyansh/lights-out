@@ -84,7 +84,7 @@ export function TrackExplorer() {
           type="button"
           onClick={() => show(i - 1)}
           aria-label="Previous round"
-          className="grid size-11 shrink-0 place-items-center rounded-full border border-line-strong text-ink-2 transition-colors duration-150 hover:text-ink"
+          className="grid size-11 shrink-0 place-items-center rounded-full border border-line-strong text-ink-2 transition-[color,transform] duration-150 hover:text-ink active:scale-[0.94]"
         >
           <ChevronLeft size={18} />
         </button>
@@ -93,7 +93,7 @@ export function TrackExplorer() {
           type="button"
           onClick={() => show(i + 1)}
           aria-label="Next round"
-          className="grid size-11 shrink-0 place-items-center rounded-full border border-line-strong text-ink-2 transition-colors duration-150 hover:text-ink"
+          className="grid size-11 shrink-0 place-items-center rounded-full border border-line-strong text-ink-2 transition-[color,transform] duration-150 hover:text-ink active:scale-[0.94]"
         >
           <ChevronRight size={18} />
         </button>

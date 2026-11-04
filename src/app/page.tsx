@@ -84,7 +84,7 @@ export default function Home() {
               <ol className={`cells grid sm:grid-cols-2 ${list.length === 4 ? "lg:grid-cols-4" : list.length === 3 ? "lg:grid-cols-3" : ""}`}>
                 {list.map((c) => (
                   <li key={c.slug} className="bg-surface">
-                    <Link href={`/${c.slug}`} className="flex h-full flex-col p-5 transition-colors hover:bg-surface-2">
+                    <Link href={`/${c.slug}`} className="flex h-full flex-col p-5 transition-colors duration-150 hover:bg-surface-2 active:bg-surface-2">
                       <span className="flex h-4 items-center justify-between gap-3">
                         <span className="label tnum">{c.number}</span>
                         <ReadMark slug={c.slug} />

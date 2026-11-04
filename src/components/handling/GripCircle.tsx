@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { Range } from "@/components/Range";
 
 /*
   The grip circle. A tyre can brake, or turn, or do some of both, but the total
@@ -104,16 +105,15 @@ export function GripCircle() {
               </label>
               <span className="tnum font-mono text-sm">{Math.round(value * 100)}%</span>
             </div>
-            <input
+            <Range
               id={`${id}-${name}`}
-              type="range"
               min={0}
               max={MAX}
               step={0.01}
               value={value}
               onChange={(e) => set(Number(e.target.value))}
               aria-valuetext={`${Math.round(value * 100)}% of the tyre’s grip`}
-              className="h-11 w-full cursor-pointer accent-[var(--ink)]"
+              className="h-11 w-full"
             />
           </div>
         ))}
@@ -127,7 +127,7 @@ export function GripCircle() {
                 setBrake(p.brake);
                 setTurn(p.turn);
               }}
-              className="relative h-8 rounded-full border border-line-strong px-3 text-xs text-ink-2 transition-colors before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] hover:text-ink"
+              className="relative h-8 rounded-full border border-line-strong px-3 text-xs text-ink-2 transition-[color,transform] duration-150 active:scale-[0.97] before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] hover:text-ink"
             >
               {p.label}
             </button>

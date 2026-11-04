@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { Range } from "@/components/Range";
 
 /*
   Two drivers, one car. Each driver is quickest in their own band of car
@@ -83,16 +84,16 @@ export function SetupWindow() {
         <label htmlFor={`${id}-balance`} className="mt-4 block text-sm text-ink-2">
           The car’s setup
         </label>
-        <input
+        <Range
           id={`${id}-balance`}
-          type="range"
           min={-1}
           max={1}
           step={0.01}
           value={balance}
+          from={0}
           onChange={(e) => setBalance(Number(e.target.value))}
           aria-valuetext={balance < -0.15 ? "towards stable" : balance > 0.15 ? "towards pointy" : "neutral"}
-          className="h-11 w-full accent-[var(--ink)]"
+          className="h-11 w-full"
         />
       </div>
 

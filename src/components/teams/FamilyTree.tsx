@@ -61,7 +61,7 @@ export function FamilyTree() {
                 aria-pressed={on}
                 aria-label={`${t.name}: ${t.lineage.map((e) => `${e.name} ${e.from}${e.to > e.from ? `–${e.to}` : ""}`).join(", ")}`}
                 onClick={() => setSlug(t.slug)}
-                className={`group grid min-h-11 grid-cols-[6.5rem_1fr] items-center gap-3 rounded-lg px-1 text-left transition-colors duration-150 sm:grid-cols-[8.5rem_1fr] ${
+                className={`group grid min-h-11 grid-cols-[6.5rem_1fr] items-center gap-3 rounded-lg px-1 text-left transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.99] sm:grid-cols-[8.5rem_1fr] ${
                   on ? "bg-surface-2" : "hover:bg-surface-2"
                 }`}
               >

@@ -6,6 +6,7 @@ import { PlayButton, usePlayback } from "@/components/Playback";
 import { seeded } from "@/lib/random";
 import { season } from "@/lib/season";
 import { grid as teams } from "@/lib/teams";
+import { Segmented } from "@/components/Segmented";
 
 const { cars: CARS, outPerRound: OUT } = season.qualifying;
 const ROUNDS = ["Q1", "Q2", "Q3"] as const;
@@ -95,24 +96,16 @@ export function QualifyingKnockout() {
   return (
     <div ref={ref} className="max-w-3xl overflow-hidden rounded-2xl border border-line bg-surface">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
-        <div role="group" aria-label="Qualifying round" className="flex rounded-full border border-line-strong p-0.5">
-          {ROUNDS.map((r, i) => (
-            <button
-              key={r}
-              type="button"
-              aria-pressed={round === i}
-              onClick={() => {
-                setPlaying(false);
-                setRound(i);
-              }}
-              className={`relative rounded-full px-3.5 py-1 font-mono text-xs font-medium transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-[''] ${
-                round === i ? "bg-ink text-bg" : "text-ink-2 hover:text-ink"
-              }`}
-            >
-              {r}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label="Qualifying round"
+          value={round}
+          onChange={(i) => {
+            setPlaying(false);
+            setRound(i);
+          }}
+          options={ROUNDS.map((r, i) => ({ value: i, label: r }))}
+          itemClassName="px-3.5 font-mono"
+        />
         <PlayButton playing={playing} ended={round === 2} onClick={playing ? () => setPlaying(false) : play} labels={{ play: "Play", pause: "Pause", replay: "Replay" }} />
       </div>
 
