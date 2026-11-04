@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
+import { LucideProvider } from "lucide-react";
 import Link from "next/link";
 import { SectionNav } from "@/components/SectionNav";
 import { THEME_SCRIPT, ThemeToggle } from "@/components/theme";
@@ -72,6 +73,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
+        {/* Every Lucide icon draws its lines 1.5px thick on screen, whatever its size, so the chevrons, the
+            theme toggle and the play button read as one set (Lucide's default scales the line with the icon:
+            1px at 12px, 1.75px at 21px). Set here so a new icon gets it without asking; the arrows that
+            scale with text, and those inside the banking diagram's own units, opt out. */}
+        <LucideProvider absoluteStrokeWidth strokeWidth={1.5}>
         {/* On a phone, a chapter page's header makes room for the section menu: the wordmark shows only its lights,
             and Glossary moves to the foot of the chapter. */}
         <header className="group/header sticky top-0 z-20 border-b border-line bg-bg/80 backdrop-blur-md">
@@ -102,6 +108,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <p className="label">Speeds are simulated · Facts as of {season.asOf}</p>
           </div>
         </footer>
+        </LucideProvider>
       </body>
     </html>
   );

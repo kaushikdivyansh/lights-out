@@ -6,7 +6,8 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 
   It is an icon rather than a "→" character because Geist and Saira are loaded with only their Latin
   subset, which has no ← or →, so the characters fell back to Arial: thinner, lower and a different
-  shape from the text around them. Sized in em so it follows the text; `weight` thickens the stroke
+  shape from the text around them. Sized in em so it follows the text, its line scaling with it (so it
+  opts out of the fixed 1.5px every other icon gets from the root layout); `weight` thickens the stroke
   beside heavier type.
 */
 type ArrowProps = {
@@ -29,6 +30,7 @@ export function Arrow({ dir = "right", weight = 2, nudge = false, className = ""
   return (
     <Icon
       strokeWidth={weight}
+      absoluteStrokeWidth={false}
       className={`inline-block size-[1.1em] shrink-0 align-[-0.2em] ${nudge ? NUDGE[dir] : ""} ${className}`}
     />
   );

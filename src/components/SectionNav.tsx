@@ -1,6 +1,7 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -92,9 +93,7 @@ export function SectionNav() {
         >
           <span className="label tnum shrink-0">{chapter.number}</span>
           <span className="min-w-0 truncate font-medium">{current ? current.title : chapter.title}</span>
-          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden className="shrink-0 text-ink-3">
-            <path d="M2 3.5l3 3 3-3" stroke="currentColor" strokeWidth="1.4" fill="none" strokeLinecap="round" />
-          </svg>
+          <ChevronDown size={12} className="shrink-0 text-ink-3" />
         </Menu.Trigger>
         <Menu.Portal>
           <Menu.Positioner sideOffset={8} align="start" collisionPadding={12} className={MENU_POSITIONER}>

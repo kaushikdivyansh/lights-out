@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
@@ -85,9 +86,7 @@ export function TrackExplorer() {
           aria-label="Previous round"
           className="grid size-11 shrink-0 place-items-center rounded-full border border-line-strong text-ink-2 transition-colors duration-150 hover:text-ink"
         >
-          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M8.5 2.5 4 7l4.5 4.5" />
-          </svg>
+          <ChevronLeft size={18} />
         </button>
         <RoundPicker rounds={tracks} value={i} onChange={show} />
         <button
@@ -96,9 +95,7 @@ export function TrackExplorer() {
           aria-label="Next round"
           className="grid size-11 shrink-0 place-items-center rounded-full border border-line-strong text-ink-2 transition-colors duration-150 hover:text-ink"
         >
-          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M5.5 2.5 10 7l-4.5 4.5" />
-          </svg>
+          <ChevronRight size={18} />
         </button>
       </div>
 

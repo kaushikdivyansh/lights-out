@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { chapters, getChapter, type Chapter } from "@/lib/chapters";
@@ -100,9 +101,7 @@ export function ReadMark({ slug }: { slug: string }) {
   if (!useProgress()?.read.includes(slug)) return null;
   return (
     <span className="label flex items-center gap-1.5">
-      <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden>
-        <path d="M2 5.2l2 2 4-4.4" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      <Check size={10} />
       Read
     </span>
   );
