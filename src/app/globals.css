@@ -305,3 +305,20 @@ h3 {
     }
   }
 }
+
+/* A lamp in the header's start lights (LogoLights). Unlit, the LEDs behind the lens still show
+   faintly red, as on the race gantry; lit, a hot centre and a little glow. Reduced motion keeps
+   every lamp lit, since the sequence never runs. */
+.logo-lamp {
+  background: color-mix(in oklch, var(--lamp-red) 20%, var(--carbon-edge));
+}
+.logo-lamp[data-on] {
+  background: radial-gradient(circle at 50% 45%, oklch(0.78 0.18 38), var(--lamp-red) 70%);
+  box-shadow: 0 0 4px color-mix(in oklch, var(--lamp-red) 80%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-lamp {
+    background: radial-gradient(circle at 50% 45%, oklch(0.78 0.18 38), var(--lamp-red) 70%);
+    box-shadow: 0 0 4px color-mix(in oklch, var(--lamp-red) 80%, transparent);
+  }
+}
