@@ -11,6 +11,8 @@ Each frame is laid over the page background of each theme and written as an
 opaque WebP in two sizes: lg (desktop) and sm (phones), so frames/<theme>/<size>/.
 Opaque frames are a fraction of the size of transparent ones, and lossy alpha
 bands the soft shadows. The web player maps scroll position to a frame number.
+Browsers keep the frames for a year; next.config.ts puts a hash of them in their
+URLs, so a re-render gets new URLs on the next build.
 
 Pass --only 0,10,20 to render just those frames, --clips-only for the wing clips,
 --resume to pick up an interrupted run, --hero for the wide home-page hero, or
