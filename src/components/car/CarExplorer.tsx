@@ -13,22 +13,31 @@ import { Segmented } from "@/components/Segmented";
 
 /*
   Scrollytelling: the text steps scroll normally while the car stays pinned
-  beside them (above them on a phone held upright). The step under the reading line is the
-  active one. The car holds that step's pose while it is read, then plays the
-  frames into the next pose over the last part of the step, so scrolling back
-  and forth scrubs the car apart and together. Nothing is hijacked: scrolling is
+  beside them (above them on a phone held upright). A step stays the active one
+  until its text has scrolled out of view, so its part labels stay on the car for
+  as long as it can be read. Then the next step takes over, and the car plays the
+  frames into its pose over a short stretch of scrolling, so scrolling back and
+  forth scrubs the car apart and together. Nothing is hijacked: scrolling is
   ordinary page scrolling.
 */
 
-/** The reading line. On an upright phone the car sits on top, so it is the middle of the space below it. */
-function readingLine(stage: HTMLElement | null) {
-  const stacked = !window.matchMedia(SPLIT_MEDIA).matches;
-  const bottom = stage?.getBoundingClientRect().bottom ?? 0;
-  return stacked ? (bottom + window.innerHeight) / 2 : window.innerHeight / 2;
+/**
+  Where text goes out of view: under the site header beside the car, under the pinned car
+  on an upright phone. Taken from where the stage pins, so it holds before it has pinned too.
+*/
+function viewTop(stage: HTMLElement | null) {
+  if (!stage) return 0;
+  const pinned = parseFloat(getComputedStyle(stage).top) || 0;
+  return window.matchMedia(SPLIT_MEDIA).matches ? pinned : pinned + stage.offsetHeight;
 }
 
-/** How far through a step (0 to 1) the car starts moving to the next pose. */
-const HOLD = 0.55;
+/** How much scrolling (a share of the space the text shows in) the car takes to reach the next pose. */
+const MOVE = 0.35;
+/**
+  The car must be there before its step is read, so where the steps sit close (a phone turned sideways)
+  it takes no more scrolling than the space between them, less what keeps the step's top in view.
+*/
+const CLEAR = 24;
 const CLIP_MS = 400;
 
 export function CarExplorer() {
@@ -36,7 +45,7 @@ export function CarExplorer() {
   const [active, setActive] = useState(0);
   const [straightMode, setStraightMode] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
-  const stepRefs = useRef<(HTMLLIElement | null)[]>([]);
+  const textRefs = useRef<(HTMLDivElement | null)[]>([]);
   const frames = useRef<FramesHandle>(null);
   // the frame the scroll position asks for, and whether that is a step's pose
   const scrollFrame = useRef({ index: 0, atPose: true });
@@ -49,24 +58,30 @@ export function CarExplorer() {
     let raf = 0;
     const update = () => {
       raf = 0;
-      const line = readingLine(stageRef.current);
-      const tops = stepRefs.current.map((el) => el?.getBoundingClientRect().top ?? Infinity);
+      const top = viewTop(stageRef.current);
+      const bottoms = textRefs.current.map((el) => el?.getBoundingClientRect().bottom ?? Infinity);
+      // a step is active once every step before it has left the view
       let step = 0;
-      tops.forEach((top, i) => {
-        if (top < line) step = i;
-      });
-      let t = 0;
-      if (step < tops.length - 1) {
-        const through = (line - tops[step]) / (tops[step + 1] - tops[step]);
-        t = Math.min(1, Math.max(0, (through - HOLD) / (1 - HOLD)));
+      while (step < bottoms.length - 1 && bottoms[step] < top) step++;
+      // how far the car has come from the last pose to this one
+      let t = 1;
+      if (step > 0 && !reduced) {
+        const gap = (textRefs.current[step]?.getBoundingClientRect().top ?? Infinity) - bottoms[step - 1];
+        const move = Math.max(1, Math.min((window.innerHeight - top) * MOVE, gap - CLEAR));
+        t = Math.min(1, (top - bottoms[step - 1]) / move);
       }
-      if (reduced) t = 0;
-      const index = (step + t) * FRAMES_PER_STEP;
-      scrollFrame.current = { index, atPose: t === 0 };
+      const index = (step === 0 ? 0 : step - 1 + t) * FRAMES_PER_STEP;
+      const atPose = t === 1;
+      scrollFrame.current = { index, atPose };
       setActive((a) => (a === step ? a : step));
-      if (!(t === 0 && carSteps[step].aeroToggle && clipValue.current > 0)) frames.current?.frame(index);
+      // a wing set to Straight Mode before the car got here (a jump that landed short) shows once it arrives
+      if (atPose && carSteps[step].aeroToggle && clipValue.current > 0) {
+        frames.current?.clip(carSteps[step].id, clipValue.current * (CLIP_FRAMES - 1));
+      } else {
+        frames.current?.frame(index);
+      }
       // name the parts only while the step's pose holds; they'd trail behind a moving car
-      frames.current?.labels(t === 0 ? carSteps[step].id : null);
+      frames.current?.labels(atPose ? carSteps[step].id : null);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -96,18 +111,14 @@ export function CarExplorer() {
   }
 
   /*
-    Go to a step: far enough through it that its text is in view (it sits in the middle of the
-    step, which on a phone is below the reading line), but short of HOLD, so the car is holding
-    that step's pose when it gets there.
+    Go to a step: its text just inside the top of the view. The steps are spaced so that by
+    then the step before has left the view and the car is holding this step's pose.
   */
   const goTo = (stepIndex: number) => {
-    const el = stepRefs.current[stepIndex];
-    if (!el) return;
-    const next = stepRefs.current[stepIndex + 1];
-    const top = el.getBoundingClientRect().top;
-    const span = next ? next.getBoundingClientRect().top - top : el.offsetHeight;
-    const y = window.scrollY + top - readingLine(stageRef.current) + span * (HOLD - 0.1);
-    window.scrollTo({ top: y, behavior: reduced ? "auto" : "smooth" });
+    const text = textRefs.current[stepIndex];
+    if (!text) return;
+    const by = text.getBoundingClientRect().top - viewTop(stageRef.current) - 16;
+    window.scrollTo({ top: window.scrollY + by, behavior: reduced ? "auto" : "smooth" });
   };
 
   const chooseMode = (stepIndex: number, straight: boolean) => {
@@ -196,15 +207,13 @@ export function CarExplorer() {
         {carSteps.map((s, i) => {
           const on = i === active;
           return (
-            <li
-              key={s.id}
-              ref={(el) => {
-                stepRefs.current[i] = el;
-              }}
-              className="flex min-h-[78svh] items-center py-10 first:pt-14 last:min-h-[90svh]"
-            >
+            <li key={s.id} className="flex min-h-[78svh] items-center py-10 first:pt-14 last:min-h-[90svh]">
               {/* the steps not being read step back to the faint ink, which still reads at 4.5:1 (an opacity fade didn't) */}
-              <div>
+              <div
+                ref={(el) => {
+                  textRefs.current[i] = el;
+                }}
+              >
                 <p className="label tnum">{String(i + 1).padStart(2, "0")}</p>
                 <h2 className={`mt-3 font-display text-3xl font-semibold tracking-[-0.01em] transition-colors duration-300 ${on ? "text-ink" : "text-ink-3"}`}>
                   {s.title}
