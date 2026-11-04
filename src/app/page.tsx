@@ -1,6 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { JsonLd } from "@/components/JsonLd";
 import { ReadMark, ResumeLink } from "@/components/progress";
 import { chapters, NEW_RULES, parts } from "@/lib/chapters";
+import { siteJsonLd } from "@/lib/structured-data";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 // The rendered car (blender/render_frames.py --hero), one version per theme so
 // its background matches the page. CSS shows the one for the theme in effect.
@@ -9,6 +14,7 @@ const hero = (theme: "light" | "dark") => `/car/hero/${theme}/sm/hero.webp 1200w
 export default function Home() {
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <JsonLd data={siteJsonLd()} />
       <section className="pt-16 pb-12 sm:pt-24">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
@@ -19,7 +25,7 @@ export default function Home() {
           </div>
           <div className="max-w-sm lg:pb-2">
             <p className="text-lg leading-relaxed text-pretty text-ink-2">
-              No jargon you aren’t taught first. Small, moving graphics that show you what the commentators are talking
+              Every term is explained before you need it. Small animations show you what the commentators are talking
               about, one idea at a time.
             </p>
             <div className="mt-6 flex flex-col items-start gap-2">
@@ -32,9 +38,16 @@ export default function Home() {
             </div>
           </div>
         </div>
+        {/* Faded at the sides, and at the foot: the render's frame ends partway through the car's shadow, which on
+            the light page left a hard grey edge under the car. The car itself ends 83% of the way down, so the fade
+            starts just below it and only the shadow thins out. The two fades multiply (intersect). */}
         <div
           className="mt-6 -mx-4 sm:-mx-6"
-          style={{ maskImage: "linear-gradient(to right, transparent, #000 10%, #000 90%, transparent)" }}
+          style={{
+            maskImage:
+              "linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(to bottom, #000 84%, rgb(0 0 0 / 0.45) 93%, transparent)",
+            maskComposite: "intersect",
+          }}
         >
           {(["light", "dark"] as const).map((theme) => (
             // eslint-disable-next-line @next/next/no-img-element -- pre-sized WebPs, no optimisation needed

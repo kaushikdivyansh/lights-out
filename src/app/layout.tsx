@@ -3,9 +3,11 @@ import { Geist, Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import { LucideProvider } from "lucide-react";
 import Link from "next/link";
+import { LogoLights } from "@/components/LogoLights";
 import { SectionNav } from "@/components/SectionNav";
 import { THEME_SCRIPT, ThemeToggle } from "@/components/theme";
 import { UnitToggle } from "@/components/units";
+import { RESUME_SCRIPT } from "@/lib/resume";
 import { season } from "@/lib/season";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -53,8 +55,15 @@ export const metadata: Metadata = {
     template: `%s · ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
-  openGraph: { siteName: SITE_NAME, type: "website", locale: "en_GB" },
+  applicationName: SITE_NAME,
+  keywords: ["Formula 1", "F1", "F1 for beginners", "F1 explained", "how F1 works", "F1 rules", "F1 glossary", "2026 F1 season"],
+  category: "sports",
+  // "./" resolves against each page's own path, so every page's og:url is its own address without restating openGraph
+  openGraph: { siteName: SITE_NAME, type: "website", locale: "en_GB", url: "./" },
   twitter: { card: "summary_large_image" },
+  // lap times and car numbers aren't phone numbers
+  formatDetection: { telephone: false },
+  // the icons themselves are file conventions in this folder: favicon.ico, icon.svg, apple-icon.png
 };
 
 // Tints the phone's browser bar to match the page in either theme.
@@ -71,6 +80,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${saira.variable} h-full`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        {/* picks the home page's "Continue with" label before paint (lib/resume.ts) */}
+        <script dangerouslySetInnerHTML={{ __html: RESUME_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
         {/* Every Lucide icon draws its lines 1.5px thick on screen, whatever its size, so the chevrons, the
@@ -79,17 +90,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             scale with text, and those inside the banking diagram's own units, opt out. */}
         <LucideProvider absoluteStrokeWidth strokeWidth={1.5}>
         {/* On a phone, a chapter page's header makes room for the section menu: the wordmark shows only its lights,
-            and Glossary moves to the foot of the chapter. */}
+            and Glossary moves to the foot of the chapter. Below 370px there isn't room for the name beside the
+            controls on any page, so it shows only its lights there too. */}
         <header className="group/header sticky top-0 z-20 border-b border-line bg-bg/80 backdrop-blur-md">
           <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
             <div className="flex min-w-0 items-center gap-2 sm:gap-4">
-              <Link href="/" className="flex h-11 shrink-0 items-center gap-2.5 font-display text-base font-semibold">
-                <StartLights />
-                <span className="group-has-[[data-section-nav]]/header:max-sm:sr-only">Lights Out</span>
+              <Link href="/" className="flex h-11 shrink-0 items-center gap-2 font-display text-base font-semibold sm:gap-2.5">
+                <LogoLights />
+                <span className="group-has-[[data-section-nav]]/header:max-sm:sr-only max-[369px]:sr-only">Lights Out</span>
               </Link>
               <SectionNav />
             </div>
-            <div className="flex shrink-0 items-center gap-2 min-[360px]:gap-3 sm:gap-5">
+            <div className="flex shrink-0 items-center gap-2 min-[400px]:gap-3 sm:gap-5">
               <Link
                 href="/glossary"
                 className="flex h-11 items-center text-sm text-ink-2 transition-colors group-has-[[data-section-nav]]/header:max-sm:hidden hover:text-ink"
@@ -114,13 +126,3 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   );
 }
 
-/** Five red start lights, the brand mark. */
-function StartLights() {
-  return (
-    <span aria-hidden className="flex gap-[3px]">
-      {Array.from({ length: 5 }, (_, i) => (
-        <span key={i} className="size-[5px] rounded-full bg-signal" />
-      ))}
-    </span>
-  );
-}

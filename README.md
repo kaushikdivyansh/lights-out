@@ -11,7 +11,7 @@ pnpm install
 pnpm dev
 ```
 
-Then open http://localhost:3000. Set `NEXT_PUBLIC_SITE_URL` in production so share links and the sitemap use the real domain.
+Then open http://localhost:3000. Production builds use https://lightsout.fyi for canonical URLs, share links and the sitemap; set `NEXT_PUBLIC_SITE_URL` to override it. The icons are drawn as SVGs and rendered by `node scripts/icons/make.mjs`.
 
 ## Where things are
 
