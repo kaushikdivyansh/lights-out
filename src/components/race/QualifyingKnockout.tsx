@@ -134,7 +134,8 @@ export function QualifyingKnockout() {
               key={car.id}
               layout={!reduced}
               transition={{ type: "spring", duration: 0.6, bounce: 0.12 }}
-              className={`grid h-7 grid-cols-[2.25rem_1fr_auto_5.5rem] items-center gap-3 rounded-md px-2 text-sm transition-[opacity,background-color] duration-300 ${
+              // the narrower gap on a phone leaves room for "Verstappen" and "Hülkenberg" in full
+              className={`grid h-7 grid-cols-[2.25rem_1fr_auto_5.5rem] items-center gap-2 rounded-md sm:gap-3 px-2 text-sm transition-[opacity,background-color] duration-300 ${
                 out ? "bg-brake/10" : pole ? "bg-coast/15" : ""
               } ${isActive ? "" : "opacity-35"}`}
             >

@@ -183,13 +183,21 @@ export default function CornersPage() {
             pecking order changes from track to track.
           </p>
         </div>
-        <ol className="flex flex-col gap-3">
+        {/* Each row is one 44px tap target: the name's link stretches over its bar and speed. Names wrap rather than
+            truncate, since the phone column is too narrow for "High-speed sweeper". */}
+        <ol className="flex flex-col">
           {bySpeed.map((c) => {
             const kmh = c.sim.minKmh;
             const band = kmh < 120 ? "Slow" : kmh < 200 ? "Medium" : "Fast";
             return (
-              <li key={c.id} className="grid grid-cols-[7.5rem_1fr_4.5rem] items-center gap-3 text-sm sm:grid-cols-[11rem_1fr_6rem]">
-                <a href={`#${c.id}`} className="truncate text-ink-2 transition-colors hover:text-ink">
+              <li
+                key={c.id}
+                className="group relative grid min-h-11 grid-cols-[7.5rem_1fr_4.5rem] items-center gap-3 text-sm sm:grid-cols-[11rem_1fr_6rem]"
+              >
+                <a
+                  href={`#${c.id}`}
+                  className="leading-snug text-ink-2 transition-colors group-hover:text-ink after:absolute after:inset-0 after:content-['']"
+                >
                   {c.name}
                 </a>
                 <span className="h-2 rounded-full bg-surface-2">

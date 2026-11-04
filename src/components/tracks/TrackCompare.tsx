@@ -39,7 +39,8 @@ export function TrackCompare() {
       <ol aria-label={`Tracks by ${m.label.toLowerCase()}`} className="flex flex-col gap-1.5 p-4">
         {sorted.map((t) => (
           <li key={t.slug} className="grid grid-cols-[7.5rem_1fr_3.5rem] items-center gap-3 text-sm sm:grid-cols-[11rem_1fr_4rem]">
-            <span className="truncate">
+            {/* wraps rather than truncates: "Barcelona-Catalunya" is wider than the phone column */}
+            <span className="leading-snug">
               {/* the Bahrain race ran at Sepang this year; "Bahrain" alone would point at the wrong track */}
               {t.grandPrix.replace(" (in Malaysia)", ", at Sepang")}
               {t.type === "street" && <span className="ml-1.5 text-xs text-ink-3">street</span>}

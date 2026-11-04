@@ -19,8 +19,10 @@ export function TeamExplorer() {
   ];
 
   return (
-    <div className="grid overflow-hidden rounded-2xl border border-line bg-surface lg:grid-cols-[17rem_1fr]">
-      <div role="group" aria-label="Teams" className="grid grid-cols-2 gap-1 p-3 sm:grid-cols-3 lg:grid-cols-1 lg:content-start">
+    // Side by side only from 72rem, as in DriverExplorer: beside the chapter's text at 64rem the profile was too
+    // narrow for "Constructors’ titles"
+    <div className="grid overflow-hidden rounded-2xl border border-line bg-surface min-[72rem]:grid-cols-[17rem_1fr]">
+      <div role="group" aria-label="Teams" className="grid grid-cols-2 gap-1 p-3 sm:grid-cols-3 min-[72rem]:grid-cols-1 min-[72rem]:content-start">
         {grid.map((t) => {
           const on = t.slug === slug;
           return (
@@ -41,7 +43,7 @@ export function TeamExplorer() {
       </div>
 
       {/* min height fits the longest team (measured at 375 and 768 px wide), so switching teams doesn't move the page */}
-      <div className="relative min-h-[45rem] border-t border-line p-5 sm:min-h-[30rem] lg:border-t-0 lg:border-l">
+      <div className="relative min-h-[45rem] border-t border-line p-5 sm:min-h-[30rem] min-[72rem]:border-t-0 min-[72rem]:border-l">
         {/* announce just the team, not the whole panel */}
         <p className="sr-only" aria-live="polite">
           {team.name}
