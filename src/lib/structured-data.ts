@@ -30,7 +30,8 @@ export function siteJsonLd() {
   };
 }
 
-export function chapterJsonLd(chapter: Chapter) {
+/** A chapter, or a page written like one (What’s new in 2026). */
+export function chapterJsonLd(chapter: Pick<Chapter, "slug" | "title" | "blurb">) {
   const url = `${SITE_URL}/${chapter.slug}`;
   return {
     "@context": "https://schema.org",

@@ -58,7 +58,8 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   keywords: ["Formula 1", "F1", "F1 for beginners", "F1 explained", "how F1 works", "F1 rules", "F1 glossary", "2026 F1 season"],
   category: "sports",
-  openGraph: { siteName: SITE_NAME, type: "website", locale: "en_GB" },
+  // "./" resolves against each page's own path, so every page's og:url is its own address without restating openGraph
+  openGraph: { siteName: SITE_NAME, type: "website", locale: "en_GB", url: "./" },
   twitter: { card: "summary_large_image" },
   // lap times and car numbers aren't phone numbers
   formatDetection: { telephone: false },

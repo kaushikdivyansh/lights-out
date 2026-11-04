@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChapterLink } from "@/components/ChapterLink";
+import { JsonLd } from "@/components/JsonLd";
 import { RichText } from "@/components/RichText";
 import { chapters, NEW_RULES } from "@/lib/chapters";
 import { season } from "@/lib/season";
+import { chapterJsonLd } from "@/lib/structured-data";
 
 /* For returning fans: what the 2026 rules changed, each with the chapter that explains it. Not a chapter itself. */
 
+const description = `What changed in Formula 1 for ${season.year}: moving wings, Overtake Mode in place of DRS, half-electric engines, smaller cars and an eleventh team.`;
+
 export const metadata: Metadata = {
   title: NEW_RULES.title,
-  description: `What changed in Formula 1 for ${season.year}: moving wings, Overtake Mode in place of DRS, half-electric engines, smaller cars and an eleventh team.`,
+  description,
   alternates: { canonical: `/${NEW_RULES.slug}` },
 };
 
@@ -45,6 +49,7 @@ const changes: { title: string; body: string; more?: string }[] = [
 export default function NewRulesPage() {
   return (
     <article className="mx-auto max-w-6xl px-4 sm:px-6">
+      <JsonLd data={chapterJsonLd({ slug: NEW_RULES.slug, title: NEW_RULES.title, blurb: description })} />
       <header className="max-w-2xl pt-16 pb-12 sm:pt-24">
         <p className="label">For returning fans</p>
         <h1 className="mt-4 font-display text-5xl font-semibold tracking-[-0.015em] sm:text-6xl">{NEW_RULES.title}</h1>
