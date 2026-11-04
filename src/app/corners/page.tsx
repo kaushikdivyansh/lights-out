@@ -196,7 +196,7 @@ export default function CornersPage() {
               >
                 <a
                   href={`#${c.id}`}
-                  className="leading-snug text-ink-2 transition-colors group-hover:text-ink after:absolute after:inset-0 after:content-['']"
+                  className="row-link leading-snug text-ink-2 transition-colors group-hover:text-ink after:absolute after:inset-0 after:content-['']"
                 >
                   {c.name}
                 </a>
