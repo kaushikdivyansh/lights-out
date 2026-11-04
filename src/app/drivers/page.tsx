@@ -56,7 +56,7 @@ export default function DriversPage() {
       <ChapterSection id="grid" eyebrow={`The ${season.year} grid`} title={`${drivers.length} drivers, two per team`} figure={<DriverExplorer />}>
         <p>
           <RichText
-            text={`The oldest, ${oldest.name}, is ${oldest.age}; the youngest, ${youngest.name}, is ${youngest.age}. ${Word(champions.length)} of them have been world champion and ${word(winners.length)} have won a grand prix. ${rookies.length === 1 ? `Only ${rookies[0].name} is a [[rookie]], in his first season.` : `${rookies.length} are [[rookie|rookies]].`}`}
+            text={`The oldest, ${oldest.name}, is ${oldest.age}; the youngest, ${youngest.name}, is ${youngest.age}. ${Word(champions.length)} of them have been world champion and ${word(winners.length)} have won a grand prix. ${rookies.length === 1 ? `Only ${rookies[0].name} is a [[rookie]], in his first season.` : `${Word(rookies.length)} are [[rookie|rookies]]: ${rookies.map((d) => d.name).join(", ").replace(/, ([^,]*)$/, " and $1")}.`}`}
           />
         </p>
         <p>
