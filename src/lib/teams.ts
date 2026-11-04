@@ -1,5 +1,6 @@
 import { season, type Team } from "./season";
 import { teamColor } from "./color";
+import { seasonChampions, seasonTeamWins } from "./results";
 
 /*
   Where each team on the grid came from. Most teams have raced under several
@@ -7,10 +8,12 @@ import { teamColor } from "./color";
   Counting by factory, Mercedes started out as Tyrrell in 1970 and Aston Martin
   as Jordan in 1991.
 
-  Titles and wins are counted through the end of STATS_THROUGH, so they don't go
-  stale mid-season. The roster, principals and power units live in season.ts.
+  The histories below are written down through the end of STATS_THROUGH; `grid`
+  adds this season's wins and any title already won from results.ts. The
+  roster, principals and power units live in season.ts.
 */
 
+/** The last season the hand-checked histories below cover. */
 export const STATS_THROUGH = 2025;
 
 /** One name the team raced under, oldest first. `to` is inclusive. */
@@ -25,7 +28,7 @@ export type TeamHistory = {
   constructorTitles: { year: number; as: string }[];
   /** Drivers' championships won in this team's car. */
   driverTitles: { year: number; driver: string; as: string }[];
-  /** Grand prix wins through STATS_THROUGH, by the name they were won under. */
+  /** Grand prix wins, by the name they were won under. */
   wins: { as: string; count: number }[];
   /** A few plain sentences: who they are and what they're known for. RichText markers allowed. */
   story: string;
@@ -50,7 +53,8 @@ const NOW = season.year;
 
 /*
   Sources: the teams' Wikipedia histories and formula1.com results, checked in
-  November 2026. Win counts are each name's career total minus its 2026 wins.
+  November 2026. Win counts here stop at the end of 2025; this season's are
+  added from results.ts.
   Where an official constructor name differs from the entry name (Renault in
   2011, Sauber in 2018) the constructor name is used.
 */
@@ -255,9 +259,26 @@ const HISTORIES: Record<(typeof season.teams)[number]["slug"], TeamHistory> = {
   },
 };
 
-/** The 2026 grid, in season.ts order, with each team's history attached. */
+/** This season's wins and titles won, added to a team's history under its current name. */
+function withSeason(t: Team, h: TeamHistory): TeamHistory {
+  const won = seasonTeamWins[t.slug] ?? 0;
+  const wins = h.wins.some((w) => w.as === t.name)
+    ? h.wins.map((w) => (w.as === t.name ? { ...w, count: w.count + won } : w))
+    : won
+      ? [...h.wins, { as: t.name, count: won }]
+      : h.wins;
+  const champ = seasonChampions.drivers;
+  return {
+    ...h,
+    wins,
+    constructorTitles: seasonChampions.constructors === t.slug ? [...h.constructorTitles, { year: NOW, as: t.name }] : h.constructorTitles,
+    driverTitles: champ?.team === t.slug ? [...h.driverTitles, { year: NOW, driver: champ.name, as: t.name }] : h.driverTitles,
+  };
+}
+
+/** The 2026 grid, in season.ts order, with each team's history to date attached. */
 export const grid: GridTeam[] = season.teams.map((t) => {
-  const h = HISTORIES[t.slug];
+  const h = withSeason(t, HISTORIES[t.slug]);
   return {
     ...t,
     ...h,

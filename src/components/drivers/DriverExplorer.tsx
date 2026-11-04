@@ -4,7 +4,8 @@ import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { AGES_AS_OF, drivers } from "@/lib/drivers";
 import { season } from "@/lib/season";
-import { grid, STATS_THROUGH } from "@/lib/teams";
+import { grid } from "@/lib/teams";
+import { statsAsOf } from "@/lib/results";
 
 const colorOf = (slug: string) => grid.find((t) => t.slug === slug)?.color;
 const surname = (name: string) => name.split(" ").slice(1).join(" ");
@@ -107,7 +108,7 @@ export function DriverExplorer() {
             ))}
           </dl>
           <p className="mt-2 text-xs text-ink-3">
-            Titles and wins through {STATS_THROUGH}. Age as of {asOf}.
+            Titles and wins up to date {statsAsOf}. Age as of {asOf}.
             {d.rookie && ` ${season.year} is ${surname(d.name)}’s first season in F1.`}
           </p>
         </motion.div>

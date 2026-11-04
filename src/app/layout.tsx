@@ -8,7 +8,7 @@ import { SectionNav } from "@/components/SectionNav";
 import { THEME_SCRIPT, ThemeToggle } from "@/components/theme";
 import { UnitToggle } from "@/components/units";
 import { RESUME_SCRIPT } from "@/lib/resume";
-import { season } from "@/lib/season";
+import { statsAsOf } from "@/lib/results";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -117,7 +117,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <footer className="border-t border-line">
           <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-ink-3 sm:flex-row sm:justify-between sm:px-6">
             <p>An independent fan guide. Not affiliated with Formula 1 or the FIA.</p>
-            <p className="label">Speeds are simulated · Facts as of {season.asOf}</p>
+            <p className="label">Speeds are simulated · Facts up to date {statsAsOf}</p>
           </div>
         </footer>
         </LucideProvider>
