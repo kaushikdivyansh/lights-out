@@ -1,7 +1,9 @@
 "use client";
 
+import { Pause, Play, RotateCcw } from "lucide-react";
 import { useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { ICON_STROKE } from "./icon";
 
 /*
   One clock and one button for every animation on the site.
@@ -106,28 +108,16 @@ export function PlayButton({ playing, ended = false, onClick, labels }: { playin
   );
 }
 
+// Play and pause are solid shapes, so no line: drawn round them it made play a blob and closed the gap
+// between the pause bars at this size. Lucide's play already has rounded corners.
 function PlayIcon() {
-  return (
-    <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden>
-      <path d="M2.5 1.2v7.6a.5.5 0 0 0 .76.43l6.1-3.8a.5.5 0 0 0 0-.86l-6.1-3.8A.5.5 0 0 0 2.5 1.2Z" fill="currentColor" />
-    </svg>
-  );
+  return <Play size={11} strokeWidth={0} fill="currentColor" />;
 }
 
 function PauseIcon() {
-  return (
-    <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden>
-      <rect x="1.5" y="1" width="2.4" height="8" rx="0.6" fill="currentColor" />
-      <rect x="6.1" y="1" width="2.4" height="8" rx="0.6" fill="currentColor" />
-    </svg>
-  );
+  return <Pause size={11} strokeWidth={0} fill="currentColor" />;
 }
 
 function ReplayIcon() {
-  return (
-    <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M2 3.6A3.5 3.5 0 1 1 1.5 5.4" />
-      <path d="M1.6 1.2v2.6h2.6" />
-    </svg>
-  );
+  return <RotateCcw size={10} {...ICON_STROKE} />;
 }

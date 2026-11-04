@@ -1,8 +1,10 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
+import { ChevronUp } from "lucide-react";
 import { useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { ICON_STROKE } from "@/components/icon";
 import { MENU_ITEM, MENU_LABEL, MENU_POPUP, MENU_POSITIONER, menuDot } from "@/components/menu-styles";
 import { RichText } from "@/components/RichText";
 import { CLIP_FRAMES, FRAMES_PER_STEP, carSteps } from "@/lib/car-parts";
@@ -165,9 +167,7 @@ export function CarExplorer() {
             className="label tnum absolute bottom-2 left-1 flex h-11 items-center gap-2.5 rounded-full px-3 hover:bg-surface-2 hover:text-ink data-popup-open:bg-surface-2 data-popup-open:text-ink sm:left-3 lg:bottom-5 lg:-left-3"
           >
             {String(active + 1).padStart(2, "0")} / {String(carSteps.length).padStart(2, "0")} · {step.title}
-            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden className="shrink-0">
-              <path d="M2 6.5l3-3 3 3" stroke="currentColor" strokeWidth="1.4" fill="none" strokeLinecap="round" />
-            </svg>
+            <ChevronUp size={12} {...ICON_STROKE} className="shrink-0" />
           </Menu.Trigger>
           <Menu.Portal>
             <Menu.Positioner side="top" sideOffset={8} align="start" collisionPadding={12} className={MENU_POSITIONER}>

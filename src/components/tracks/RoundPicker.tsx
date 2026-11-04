@@ -1,6 +1,8 @@
 "use client";
 
 import { Select } from "@base-ui/react/select";
+import { ChevronDown } from "lucide-react";
+import { ICON_STROKE } from "@/components/icon";
 import { MENU_ITEM, MENU_LABEL, MENU_POPUP, MENU_POSITIONER, menuDot } from "@/components/menu-styles";
 import { isRun, raceDay } from "@/lib/calendar";
 import type { Track } from "@/lib/tracks";
@@ -23,9 +25,7 @@ export function RoundPicker({ rounds, value, onChange }: { rounds: Track[]; valu
         <Select.Value className="min-w-0 truncate" />
         <span className="label tnum ml-auto shrink-0">{raceDay(t.date)}</span>
         <Select.Icon className="shrink-0 text-ink-3">
-          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden className="block">
-            <path d="M2 3.5l3 3 3-3" stroke="currentColor" strokeWidth="1.4" fill="none" strokeLinecap="round" />
-          </svg>
+          <ChevronDown size={12} {...ICON_STROKE} className="block" />
         </Select.Icon>
       </Select.Trigger>
       <Select.Portal>
