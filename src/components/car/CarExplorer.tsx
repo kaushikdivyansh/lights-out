@@ -1,7 +1,9 @@
 "use client";
 
+import { Menu } from "@base-ui/react/menu";
 import { useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { MENU_ITEM, MENU_LABEL, MENU_POPUP, MENU_POSITIONER, menuDot } from "@/components/menu-styles";
 import { RichText } from "@/components/RichText";
 import { CLIP_FRAMES, FRAMES_PER_STEP, carSteps } from "@/lib/car-parts";
 import type { FramesHandle } from "./CarFrames";
@@ -91,17 +93,29 @@ export function CarExplorer() {
     }
   }
 
+  /*
+    Go to a step: far enough through it that its text is in view (it sits in the middle of the
+    step, which on a phone is below the reading line), but short of HOLD, so the car is holding
+    that step's pose when it gets there.
+  */
+  const goTo = (stepIndex: number) => {
+    const el = stepRefs.current[stepIndex];
+    if (!el) return;
+    const next = stepRefs.current[stepIndex + 1];
+    const top = el.getBoundingClientRect().top;
+    const span = next ? next.getBoundingClientRect().top - top : el.offsetHeight;
+    const y = window.scrollY + top - readingLine(stageRef.current) + span * (HOLD - 0.1);
+    window.scrollTo({ top: y, behavior: reduced ? "auto" : "smooth" });
+  };
+
   const chooseMode = (stepIndex: number, straight: boolean) => {
     if (stepIndex === active) {
       setStraightMode(straight);
       return;
     }
-    // Bring that step to the reading line first, so the car shows its wing.
+    // Go to that step first, so the car shows its wing.
     setPendingMode({ step: stepIndex, straight });
-    const el = stepRefs.current[stepIndex];
-    if (!el) return;
-    const y = window.scrollY + el.getBoundingClientRect().top - readingLine(stageRef.current) + 24;
-    window.scrollTo({ top: y, behavior: reduced ? "auto" : "smooth" });
+    goTo(stepIndex);
   };
 
   const step = carSteps[active];
@@ -145,9 +159,34 @@ export function CarExplorer() {
         className="sticky top-14 z-10 -mx-4 h-[46svh] border-b border-line bg-bg sm:-mx-6 lg:order-2 lg:mx-0 lg:h-[calc(100svh-3.5rem)] lg:border-b-0"
       >
         <Stage3D ref={frames} />
-        <p className="label pointer-events-none absolute bottom-3 left-4 sm:left-6 lg:left-0" aria-hidden>
-          {String(active + 1).padStart(2, "0")} / {String(carSteps.length).padStart(2, "0")} · {step.title}
-        </p>
+        {/* the step being read, and every part to jump to: the story's index */}
+        <Menu.Root modal={false}>
+          <Menu.Trigger
+            aria-label={`Part ${active + 1} of ${carSteps.length}: ${step.title}. Jump to another part`}
+            className="label tnum absolute bottom-2 left-1 flex h-11 items-center gap-2.5 rounded-full px-3 hover:bg-surface-2 hover:text-ink data-popup-open:bg-surface-2 data-popup-open:text-ink sm:left-3 lg:bottom-5 lg:-left-3"
+          >
+            {String(active + 1).padStart(2, "0")} / {String(carSteps.length).padStart(2, "0")} · {step.title}
+            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden className="shrink-0">
+              <path d="M2 6.5l3-3 3 3" stroke="currentColor" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+            </svg>
+          </Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Positioner side="top" sideOffset={8} align="start" collisionPadding={12} className={MENU_POSITIONER}>
+              <Menu.Popup className={`${MENU_POPUP} max-h-[var(--available-height)] w-72 max-w-[calc(100vw-24px)] overflow-y-auto overscroll-contain`}>
+                <Menu.Group>
+                  <Menu.GroupLabel className={MENU_LABEL}>The parts</Menu.GroupLabel>
+                  {carSteps.map((s, i) => (
+                    <Menu.Item key={s.id} onClick={() => goTo(i)} className={`${MENU_ITEM} ${i === active ? "text-ink" : ""}`}>
+                      <span aria-hidden className={menuDot(i === active ? "here" : i < active ? "done" : "ahead")} />
+                      <span className="label tnum">{String(i + 1).padStart(2, "0")}</span>
+                      {s.title}
+                    </Menu.Item>
+                  ))}
+                </Menu.Group>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
       </div>
 
       <ol className="relative lg:order-1">
@@ -161,10 +200,13 @@ export function CarExplorer() {
               }}
               className="flex min-h-[78svh] items-center py-10 first:pt-14 last:min-h-[90svh]"
             >
-              <div className={`transition-opacity duration-300 ${on ? "opacity-100" : "opacity-40"}`}>
+              {/* the steps not being read step back to the faint ink, which still reads at 4.5:1 (an opacity fade didn't) */}
+              <div>
                 <p className="label tnum">{String(i + 1).padStart(2, "0")}</p>
-                <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.01em]">{s.title}</h2>
-                <p className="mt-4 leading-relaxed text-pretty text-ink-2">
+                <h2 className={`mt-3 font-display text-3xl font-semibold tracking-[-0.01em] transition-colors duration-300 ${on ? "text-ink" : "text-ink-3"}`}>
+                  {s.title}
+                </h2>
+                <p className={`mt-4 leading-relaxed text-pretty transition-colors duration-300 ${on ? "text-ink-2" : "text-ink-3"}`}>
                   <RichText text={s.body} />
                 </p>
                 {s.aeroToggle && (
