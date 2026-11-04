@@ -2,7 +2,7 @@
 
 import { inlineName, isTermSlug } from "@/lib/glossary";
 import { Term } from "./Term";
-import { convertSpeed, unitLabel, useSpeedUnit } from "./units";
+import { BothUnits, convertSpeed } from "./units";
 
 const TOKEN = /\{\{(\d+)\}\}|\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g;
 
@@ -19,7 +19,6 @@ const TOKEN = /\{\{(\d+)\}\}|\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g;
  * because interactive elements can't nest.
  */
 export function RichText({ text, plain = false }: { text: string; plain?: boolean }) {
-  const unit = useSpeedUnit();
   const out: React.ReactNode[] = [];
   let last = 0;
 
@@ -30,10 +29,10 @@ export function RichText({ text, plain = false }: { text: string; plain?: boolea
 
     if (speed) {
       const kmh = Number(speed);
-      const value = unit === "mph" ? Math.floor(convertSpeed(kmh, unit) / 10) * 10 : kmh;
+      const mph = Math.floor(convertSpeed(kmh, "mph") / 10) * 10;
       out.push(
         <span key={m.index} className="whitespace-nowrap">
-          {value} {unitLabel(unit)}
+          <BothUnits kmh={`${kmh} km/h`} mph={`${mph} mph`} />
         </span>,
       );
     } else if (isTermSlug(slug)) {

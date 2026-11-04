@@ -5,7 +5,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import type { Markers, Phase, SimResult } from "@/lib/track/sim";
 import { PlayButton, usePlayback } from "@/components/Playback";
 import { RichText } from "@/components/RichText";
-import { convertSpeed, unitLabel, useSpeedUnit } from "@/components/units";
+import { convertSpeed, pageSpeedUnit, useSpeedUnit } from "@/components/units";
 import { CAR_LENGTH, Car, CarGhost } from "./Car";
 import { AeroLight, GAUGE_MAX_KMH, G_CIRCLE_MAX, GCircle, Pedals, SpeedGauge } from "./Telemetry";
 
@@ -98,7 +98,6 @@ export function CornerSim({ data, variant = "card", steps, label }: Props) {
   const timeRef = useRef(0);
   const placedRef = useRef(false);
   const modeRef = useRef(mode);
-  const unitRef = useRef(unit);
   const runningRef = useRef(false);
   const ghostCountRef = useRef(-1);
   const gTrail = useRef<string[]>([]);
@@ -213,7 +212,7 @@ export function CornerSim({ data, variant = "card", steps, label }: Props) {
 
       // Telemetry.
       const color = PHASE_COLOR[st.phase];
-      if (speedRef.current) speedRef.current.textContent = String(Math.round(convertSpeed(st.kmh, unitRef.current)));
+      if (speedRef.current) speedRef.current.textContent = String(Math.round(convertSpeed(st.kmh, pageSpeedUnit())));
       if (gearRef.current) gearRef.current.textContent = String(GEAR_FROM_KMH.filter((g) => st.kmh >= g).length);
       if (arcRef.current) {
         arcRef.current.style.strokeDashoffset = String(1 - clamp(st.kmh / GAUGE_MAX_KMH, 0, 1));
@@ -276,9 +275,8 @@ export function CornerSim({ data, variant = "card", steps, label }: Props) {
     runningRef.current = running;
   }, [running]);
 
-  // A new unit shows on the next frame; when paused, redraw now.
+  // The loop reads the unit from <html> each frame; when paused, redraw now so a new unit shows.
   useEffect(() => {
-    unitRef.current = unit;
     if (!runningRef.current) draw(timeRef.current, 0, false);
   }, [unit, draw]);
 
@@ -436,7 +434,7 @@ export function CornerSim({ data, variant = "card", steps, label }: Props) {
         {figure}
         {minimap}
         <div className="absolute bottom-3 left-3 flex items-center gap-1 rounded-2xl border border-line bg-bg/70 py-1.5 pr-3 pl-1.5 backdrop-blur">
-          <SpeedGauge arcRef={arcRef} speedRef={speedRef} gearRef={gearRef} unit={unitLabel(unit)} className="w-20" />
+          <SpeedGauge arcRef={arcRef} speedRef={speedRef} gearRef={gearRef} className="w-20" />
           <span className="hidden sm:block">
             <AeroLight lightRef={aeroLightRef} />
           </span>
@@ -473,7 +471,7 @@ export function CornerSim({ data, variant = "card", steps, label }: Props) {
         </div>
 
         <div className="flex items-center gap-2.5 border-t border-line px-3 py-3 sm:gap-6 sm:px-4">
-          <SpeedGauge arcRef={arcRef} speedRef={speedRef} gearRef={gearRef} unit={unitLabel(unit)} className="w-24 sm:w-28" />
+          <SpeedGauge arcRef={arcRef} speedRef={speedRef} gearRef={gearRef} className="w-24 sm:w-28" />
           <Pedals throttleRef={throttleRef} brakeRef={brakeRef} />
           <GCircle dotRef={gDotRef} trailRef={gTrailRef} />
           <div className="ml-auto flex min-w-0 flex-col items-end justify-between gap-3 self-stretch py-1">
