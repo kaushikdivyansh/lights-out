@@ -16,7 +16,7 @@ export type CarStep = {
 };
 
 /** Frames between one step's pose and the next (render_frames.py FRAMES_PER_STEP). */
-export const FRAMES_PER_STEP = 10;
+export const FRAMES_PER_STEP = 30;
 /** Frames in each wing clip, from Corner Mode to Straight Mode (CLIP_FRAMES). */
 export const CLIP_FRAMES = 8;
 

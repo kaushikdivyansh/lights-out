@@ -33,7 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build_car as B  # noqa: E402
 
-FRAMES_PER_STEP = 10
+FRAMES_PER_STEP = 30
 CLIP_FRAMES = 8
 SMALL_SIZE = 640
 
