@@ -1,5 +1,7 @@
-/** Where the site is hosted. Set NEXT_PUBLIC_SITE_URL in production so share links and sitemaps are absolute. */
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+/** Where the site is hosted, for canonical URLs, share links and the sitemap. NEXT_PUBLIC_SITE_URL overrides it;
+    without it a production build uses the real domain, so a missing variable never ships localhost links. */
+export const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.NODE_ENV === "production" ? "https://lightsout.fyi" : "http://localhost:3000");
 
 export const SITE_NAME = "Lights Out";
 

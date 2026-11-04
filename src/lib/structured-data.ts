@@ -1,8 +1,34 @@
 import type { Chapter } from "./chapters";
 import { glossary, type TermSlug } from "./glossary";
-import { SITE_NAME, SITE_URL } from "./site";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "./site";
 
 const site = { "@type": "WebSite", name: SITE_NAME, url: SITE_URL };
+
+/** The home page: the site itself, and who publishes it, with the gantry as its logo. */
+export function siteJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        name: SITE_NAME,
+        alternateName: `${SITE_NAME}: Formula 1, explained from zero`,
+        url: SITE_URL,
+        description: SITE_DESCRIPTION,
+        inLanguage: "en",
+        publisher: { "@id": `${SITE_URL}/#publisher` },
+      },
+      {
+        "@type": "Organization",
+        "@id": `${SITE_URL}/#publisher`,
+        name: SITE_NAME,
+        url: SITE_URL,
+        logo: `${SITE_URL}/icon-512.png`,
+      },
+    ],
+  };
+}
 
 export function chapterJsonLd(chapter: Chapter) {
   const url = `${SITE_URL}/${chapter.slug}`;

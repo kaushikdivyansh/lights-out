@@ -54,8 +54,14 @@ export const metadata: Metadata = {
     template: `%s · ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: ["Formula 1", "F1", "F1 for beginners", "F1 explained", "how F1 works", "F1 rules", "F1 glossary", "2026 F1 season"],
+  category: "sports",
   openGraph: { siteName: SITE_NAME, type: "website", locale: "en_GB" },
   twitter: { card: "summary_large_image" },
+  // lap times and car numbers aren't phone numbers
+  formatDetection: { telephone: false },
+  // the icons themselves are file conventions in this folder: favicon.ico, icon.svg, apple-icon.png
 };
 
 // Tints the phone's browser bar to match the page in either theme.

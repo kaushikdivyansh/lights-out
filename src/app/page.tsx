@@ -1,6 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { JsonLd } from "@/components/JsonLd";
 import { ReadMark, ResumeLink } from "@/components/progress";
 import { chapters, NEW_RULES, parts } from "@/lib/chapters";
+import { siteJsonLd } from "@/lib/structured-data";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 // The rendered car (blender/render_frames.py --hero), one version per theme so
 // its background matches the page. CSS shows the one for the theme in effect.
@@ -9,6 +14,7 @@ const hero = (theme: "light" | "dark") => `/car/hero/${theme}/sm/hero.webp 1200w
 export default function Home() {
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <JsonLd data={siteJsonLd()} />
       <section className="pt-16 pb-12 sm:pt-24">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">

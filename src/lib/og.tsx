@@ -16,6 +16,8 @@ const INK_3 = "#8a8a94";
 const RED = "#e5383b";
 const AMBER = "#f2c14e";
 const GREEN = "#5fd38d";
+const CARBON = "#1d1d22";
+const CARBON_EDGE = "#34343c";
 
 export function ogImage({ eyebrow, title, subtitle }: { eyebrow: string; title: string; subtitle?: string }) {
   return new ImageResponse(
@@ -33,9 +35,17 @@ export function ogImage({ eyebrow, title, subtitle }: { eyebrow: string; title: 
 
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "64px 72px", width: 760 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <div style={{ display: "flex", gap: 6 }}>
+            {/* the gantry, as in the header: five units of two lamps, all lit */}
+            <div style={{ display: "flex", gap: 4 }}>
               {[0, 1, 2, 3, 4].map((i) => (
-                <div key={i} style={{ width: 12, height: 12, borderRadius: 6, background: RED }} />
+                <div
+                  key={i}
+                  style={{ display: "flex", flexDirection: "column", gap: 4, padding: 4, borderRadius: 6, background: CARBON, border: `1.5px solid ${CARBON_EDGE}` }}
+                >
+                  {[0, 1].map((j) => (
+                    <div key={j} style={{ width: 12, height: 12, borderRadius: 6, background: RED, boxShadow: `0 0 8px ${RED}` }} />
+                  ))}
+                </div>
               ))}
             </div>
             <div style={{ fontSize: 30, fontWeight: 600, letterSpacing: -0.5 }}>{SITE_NAME}</div>
