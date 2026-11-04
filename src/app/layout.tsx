@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import { LucideProvider } from "lucide-react";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import Link from "next/link";
 import { LogoLights } from "@/components/LogoLights";
 import { SectionNav } from "@/components/SectionNav";
@@ -124,6 +126,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
         </footer>
         </LucideProvider>
+        {/* Vercel's visitor counts and real-user load times: cookieless, a few KB each, loaded after the page is
+            interactive and served from this domain. They record nothing outside a Vercel deployment; in
+            development they only log to the console. */}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
