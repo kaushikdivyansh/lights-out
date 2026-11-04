@@ -335,8 +335,14 @@ def dielectric(mats):
     return undo
 
 
-def bake_part(part, objs, others, size, ao_samples):
-    """Bake a part's occlusion, colour, normal and roughness into its atlas, with the rest of the car hidden."""
+def bake_part(part, objs, others, size, ao_samples, ground, out):
+    """
+    Bake a part's occlusion, colour, normal and roughness into its atlas, with the rest of the car
+    hidden, so it holds up once the car is taken apart. Then its occlusion once more with the whole
+    car in place and the ground under it, written beside the GLB as ao/<part>.webp: the shadows the
+    parts cast on each other while the car is together, which the viewer blends in by how assembled
+    the car is. (glTF has one occlusion slot, so the second can't ride in the file.)
+    """
     for o in others:
         o.hide_render = True
     for o in objs:
@@ -386,6 +392,31 @@ def bake_part(part, objs, others, size, ao_samples):
             restore()
         targets[kind].pack()
         print("BAKED", part, kind, size, flush=True)
+    # occlusion with the car assembled: every other part and the ground cast onto this one
+    for o in others:
+        o.hide_render = False
+    ground.hide_render = False
+    reach = scene.world.light_settings.distance
+    scene.world.light_settings.distance = TOGETHER_REACH
+    half = max(256, size // 2)  # occlusion between parts is soft; half the atlas is plenty
+    together = bpy.data.images.new(f"{part}_ao_together", half, half, alpha=False, float_buffer=False)
+    together.colorspace_settings.name = "Non-Color"
+    for node in holders.values():
+        node.image = together
+    scene.cycles.samples = ao_samples
+    bpy.ops.object.bake(type="AO", margin=6, use_clear=True)
+    os.makedirs(os.path.join(out, "ao"), exist_ok=True)
+    together.filepath_raw = os.path.join(out, "ao", f"{part}.webp")
+    together.file_format = "WEBP"
+    together.save(quality=85)
+    bpy.data.images.remove(together)
+    scene.world.light_settings.distance = reach
+    ground.hide_render = True
+    for o in others:
+        o.hide_render = True
+    TOGETHER_PARTS.add(part)
+    print("BAKED", part, "ao together", half, flush=True)
+
     for m, node in holders.items():
         m.node_tree.nodes.remove(node)
     return targets
@@ -624,8 +655,14 @@ def motion(shadow_extent):
         "lens": 50,
         "sensor": 36,
         "shadow": shadow_extent,
+        # ao/<part>.webp, the occlusion with the car assembled (see bake_part), on each part's atlas UVs
+        "aoTogether": sorted(TOGETHER_PARTS),
         "note": "Blender coordinates: X forward, Y left, Z up. glTF is Y up: (x, y, z) -> (x, z, -y).",
     }
+
+
+TOGETHER_REACH = 0.6  # metres: far enough for the bodywork to shade the floor beneath it
+TOGETHER_PARTS = set()
 
 
 def write_motion(out, extent):
@@ -684,13 +721,19 @@ def main():
     tiles = tile_textures()
     scene.world = scene.world or bpy.data.worlds.new("bake")
     scene.world.light_settings.distance = 0.3  # occlusion reach: creases and contact, not the whole car
+    # the ground the car stands on, for the assembled occlusion only (it isn't exported)
+    bpy.ops.mesh.primitive_plane_add(size=12, location=(0.4, 0, 0))
+    ground = bpy.context.active_object
+    ground.name = "bake_ground"
+    ground.hide_render = True
     for part, members in sorted(by_part.items()):
         area = surface_area(members)
         size = int(min(args.atlas_max, max(256, 2 ** math.ceil(math.log2(math.sqrt(area) * PX_PER_M)))))
         atlas_uvs(members)
-        atlas = bake_part(part, members, [o for o in nodes if o not in members], size, args.ao_samples)
+        atlas = bake_part(part, members, [o for o in nodes if o not in members], size, args.ao_samples, ground, out)
         for m in {s.material for o in members for s in o.material_slots if s.material}:
             rebuild(m, part, atlas, tiles)
+    bpy.data.objects.remove(ground)
     for o in nodes:
         o.hide_render = False
 

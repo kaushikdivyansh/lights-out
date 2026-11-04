@@ -50,6 +50,7 @@ type Motion = {
   lens: number;
   sensor: number;
   shadow: { x: [number, number]; y: [number, number] };
+  aoTogether?: string[];
 };
 
 export type ModelHandle = {
@@ -84,6 +85,31 @@ ${punchy}`,
 
 const STILL_MS = 300; // how long a pose holds before the path tracer takes over
 const TRACE_WHERE = "(pointer: fine) and (min-width: 1024px)";
+
+/*
+  Each part's baked occlusion comes twice. The glTF's own is the part alone, right once the car
+  is apart; ao/<part>.webp is the part with the whole car around it and the ground under it: the
+  floor in the bodywork's shade, the sidepods' undersides dark. Blend from one to the other by
+  how assembled the car is, so the whole car looks like the frames and the parts still look right.
+*/
+function withAssembledShading(mat: MeshPhysicalMaterial, map: Texture, assembled: { value: number }) {
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.assembledMap = { value: map };
+    shader.uniforms.assembled = assembled;
+    shader.fragmentShader = shader.fragmentShader
+      .replace("void main() {", "uniform sampler2D assembledMap;\nuniform float assembled;\nvoid main() {")
+      .replace(
+        "#include <aomap_fragment>",
+        ShaderChunk.aomap_fragment.replace(
+          "float ambientOcclusion = ( texture2D( aoMap, vAoMapUv ).r - 1.0 ) * aoMapIntensity + 1.0;",
+          `float aoAlone = texture2D( aoMap, vAoMapUv ).r;
+	float aoTogether = min( aoAlone, texture2D( assembledMap, vAoMapUv ).r );
+	float ambientOcclusion = ( mix( aoAlone, aoTogether, assembled ) - 1.0 ) * aoMapIntensity + 1.0;`,
+        ),
+      );
+  };
+  mat.customProgramCacheKey = () => "assembled-shading";
+}
 
 // Blender is Z up, glTF Y up: (x, y, z) -> (x, z, -y)
 const toThree = ([x, y, z]: Vec) => new Vector3(x, z, -y);
@@ -140,6 +166,8 @@ export default function CarModel3D({ ref, onReady }: { ref: React.Ref<ModelHandl
     let nodes: Node[] = [];
     let shadow: ShaderMaterial | null = null;
     let shadowMaps: Texture[] = [];
+    let assembledMaps: Record<string, Texture> = {};
+    const assembled = { value: 1 }; // how assembled the car is: 1 together, 0 taken apart
     let want = { index: 0, aero: 0 };
     let visible = true;
     let dirty = true;
@@ -157,6 +185,7 @@ export default function CarModel3D({ ref, onReady }: { ref: React.Ref<ModelHandl
       const a = m.steps[i];
       const b = m.steps[Math.min(i + 1, last)];
       const explode = lerp(a.explode, b.explode, t);
+      assembled.value = 1 - explode;
       const brakes = lerp(a.brakes ?? 0, b.brakes ?? 0, t);
       const ghosting = (s: Step, part: string) => (!s.focus.length || s.focus.includes(part) ? 0 : 1);
 
@@ -259,6 +288,15 @@ export default function CarModel3D({ ref, onReady }: { ref: React.Ref<ModelHandl
       .then(async ([gltf, m, hdr]) => {
         const tex = new TextureLoader();
         shadowMaps = await Promise.all(m.steps.map((_, k) => tex.loadAsync(`/car/3d/shadow-${k}.webp`)));
+        assembledMaps = Object.fromEntries(
+          await Promise.all(
+            (m.aoTogether ?? []).map(async (part) => {
+              const map = await tex.loadAsync(`/car/3d/ao/${part}.webp`);
+              map.flipY = false; // on the glTF's own UVs, so the glTF's orientation
+              return [part, map] as const;
+            }),
+          ),
+        );
         if (gone) return;
         motion = m;
         hdr.mapping = EquirectangularReflectionMapping;
@@ -278,6 +316,7 @@ export default function CarModel3D({ ref, onReady }: { ref: React.Ref<ModelHandl
             // each node gets its own materials, so a node can fade on its own
             const own = (Array.isArray(c.material) ? c.material : [c.material]).map((mat: Material) => {
               const copy = mat.clone() as MeshPhysicalMaterial;
+              if (copy.aoMap && assembledMaps[d.part!]) withAssembledShading(copy, assembledMaps[d.part!], assembled);
               if (copy.name.startsWith("brake_disc")) copy.emissive = new Color(1, 0.32, 0.04);
               // rough rubber picks up the studio's big softboxes as a grey haze; the frames' tyres read black
               // (envMapIntensity only counts when the material has its own envMap, not the scene's)
@@ -354,6 +393,7 @@ export default function CarModel3D({ ref, onReady }: { ref: React.Ref<ModelHandl
       });
       scene.environment?.dispose();
       for (const map of shadowMaps) map.dispose();
+      for (const map of Object.values(assembledMaps)) map.dispose();
       pmrem.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

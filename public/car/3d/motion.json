@@ -250,5 +250,17 @@
    3.5999999046325684
   ]
  },
+ "aoTogether": [
+  "brakes",
+  "cell",
+  "engineCover",
+  "floor",
+  "frontWing",
+  "nose",
+  "powerUnit",
+  "rearWing",
+  "sidepods",
+  "wheels"
+ ],
  "note": "Blender coordinates: X forward, Y left, Z up. glTF is Y up: (x, y, z) -> (x, z, -y)."
 }
